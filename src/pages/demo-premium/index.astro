@@ -4,6 +4,7 @@ import AutoHero from '@/components/premium/AutoHero.astro';
 import AutoStats from '@/components/premium/AutoStats.astro';
 import AutoMots from '@/components/premium/AutoMots.astro';
 import AutoServicesGrid from '@/components/premium/AutoServicesGrid.astro';
+import AutoFrein from '@/components/premium/AutoFrein.astro';
 import AutoEtapes from '@/components/premium/AutoEtapes.astro';
 import PremiumCta from '@/components/premium/PremiumCta.astro';
 import { chargerPrestations } from '@/components/premium/prestations';
@@ -19,8 +20,9 @@ const prestations = await chargerPrestations();
 >
 	<AutoHero />
 	<AutoStats />
+	<AutoFrein numero="02" />
 	<AutoMots />
-	<AutoServicesGrid prestations={prestations} />
-	<AutoEtapes />
-	<PremiumCta numero="04" lignes={['Votre voiture', 'au pont', 'cette semaine ?']} />
+	<AutoServicesGrid prestations={prestations} numero="03" />
+	<AutoEtapes numero="04" />
+	<PremiumCta numero="05" lignes={['Votre voiture', 'au pont', 'cette semaine ?']} />
 </PremiumLayout>
