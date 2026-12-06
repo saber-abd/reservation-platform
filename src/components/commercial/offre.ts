@@ -9,7 +9,6 @@ import {
 	calculerDevis,
 	formatEuros,
 	formatFourchette,
-	formatJours,
 	libellesFrais,
 	tarifDe,
 } from '@/lib/devis';
@@ -38,11 +37,12 @@ export interface Palier {
 	nom: string;
 	accroche: string;
 	description: string;
-	/** Main d'œuvre des prestations incluses, sans option (formatEuros). */
+	/** Prix de réalisation de la formule, sans option (formatEuros). */
 	prixBase: string;
 	/** Frais de fonctionnement estimés par mois (formatFourchette). */
 	frais: string;
-	jours: string;
+	/** Délai indicatif de mise en ligne : « 2 semaines ». */
+	delai: string;
 	maintenance?: string;
 	demo: string;
 	detail: string;
@@ -77,7 +77,7 @@ export const paliers: Palier[] = IDS.map((id, index) => {
 		description: f.description,
 		prixBase: formatEuros(totaux.mainOeuvre),
 		frais: `${formatFourchette(totaux.fraisMensuels)} / mois`,
-		jours: formatJours(totaux.jours),
+		delai: f.delai,
 		maintenance: tarifMaintenance?.mensuel ? `${formatFourchette(tarifMaintenance.mensuel)} / mois` : undefined,
 		demo: `/demo-${id}/`,
 		detail: `/galerie/${id}`,

@@ -44,7 +44,7 @@ Le RBAC Diamant (`src/lib/permissions.ts`, `useAuthedProfessional.ts`) stocke en
 
 ## 6. Produit (prochaines étapes)
 
-Annulation et report par lien dans l'email, rappel J-1, acompte Stripe, multi-employés, lecture de l'agenda Google (`freeBusy`) avant d'afficher les créneaux Standard. Faites valider les tarifs proposés (Solo 290 € + 29 €/mois, etc.) auprès de 3 ou 4 commerçants avant de les publier.
+Annulation et report par lien dans l'email, rappel J-1, acompte Stripe, multi-employés, lecture de l'agenda Google (`freeBusy`) avant d'afficher les créneaux Standard. Grille en vigueur : `Documentation/commercial/grille_tarifaire.md` (Standard 350 €, Premium 650 €, Diamant dès 1 100 €).
 
 ## 7. Images et polices (optimisation)
 

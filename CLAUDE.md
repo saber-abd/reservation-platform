@@ -30,6 +30,7 @@ Pas de lint ni de tests automatisés : `npm run build` est la seule vérificatio
 - `src/lib/` : logique métier commune (requêtes Supabase `queries.ts`, créneaux `slots.ts`, fidélité `loyalty.ts`, rôles `permissions.ts`, bannissement `ban.ts`, montants `money.ts`, `limits.ts`, devis `devis.ts`). `src/lib/server/` : code serveur uniquement.
 - `src/config/site.ts` : contenus de la vitrine. `src/data/devis.json` : source unique des prix.
 - `supabase/schema.sql` (schéma initial), `supabase/migrations/` (à appliquer à la main dans le SQL Editor Supabase, il n'y a pas de CLI Supabase configurée), `supabase/seed/`.
+- `Documentation/commercial/` : grille tarifaire, étude de marché, fiche des prix pour les prospects. Prix fixes par formule et par option (plus de taux journalier).
 - `Documentation/` : `architecture_par_demo.md` détaille l'organisation par démo, à lire avant un gros changement. `Documentation/old/` est obsolète.
 
 ## Règles établies

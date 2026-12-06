@@ -65,7 +65,7 @@ const etapes = [
 		icone: PenTool,
 		titre: 'On construit',
 		texte: 'Maquette des pages principales, validée avec vous, puis développement du site et des outils de la formule. Vos textes et vos photos sont intégrés au fur et à mesure.',
-		meta: `${standard.jours} en Standard, ${diamant.jours} en Diamant`,
+		meta: `${standard.delai} en Standard, ${diamant.delai} en Diamant`,
 	},
 	{
 		icone: Rocket,
@@ -81,7 +81,7 @@ const faq = [
 		questions: [
 			{
 				q: 'Combien de temps faut-il pour avoir mon site ?',
-				r: `Le devis compte ${standard.jours} de travail pour un site Standard, ${premium.jours} pour Premium et ${diamant.jours} pour Diamant, hors options. Le calendrier dépend surtout de la date à laquelle vos textes et vos photos sont prêts ; il est fixé avec vous au moment du devis.`,
+				r: `Comptez environ ${standard.delai} pour un site Standard, ${premium.delai} pour Premium et ${diamant.delai} pour Diamant, hors options. Le calendrier dépend surtout de la date à laquelle vos textes et vos photos sont prêts ; il est fixé avec vous au moment du devis.`,
 			},
 			{
 				q: 'Dois-je fournir les textes et les photos ?',
@@ -195,7 +195,7 @@ const metiers: Record<FormuleId, string> = { standard: 'dépannage informatique'
 		<div class="conteneur section-tete formules-intro">
 			<h2 id="formules-titre" class="titre-xl" data-reveal>Trois formules. Chacune reprend la précédente et y ajoute des outils.</h2>
 			<p class="chapo" data-reveal data-reveal-delay="100">
-				Les prix ci-dessous sont la main d’œuvre des prestations incluses, sans option. Les frais de
+				Les prix ci-dessous sont fixes : la réalisation complète de la formule, sans option. Les frais de
 				fonctionnement (hébergement, nom de domaine, e-mails) sont à votre nom et sans marge.
 			</p>
 		</div>

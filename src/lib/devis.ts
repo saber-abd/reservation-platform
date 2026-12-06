@@ -19,7 +19,9 @@ export interface TarifParUnite {
 /** Conditions d'un service dans une formule donnée. */
 export interface Tarif {
 	statut: Statut;
-	jours: number;
+	/** Prix de réalisation HT d'une option (paiement unique). Absent pour un service inclus :
+	 *  il est compris dans le prix de la formule. */
+	prix?: number;
 	fraisUniques?: number;
 	mensuel?: Fourchette;
 	annuel?: Fourchette;
@@ -43,6 +45,10 @@ export interface Formule {
 	nom: string;
 	accroche: string;
 	description: string;
+	/** Prix de réalisation HT de la formule, sans option. */
+	prix: number;
+	/** Délai indicatif de mise en ligne, une fois les contenus fournis : « 2 semaines ». */
+	delai: string;
 }
 
 export interface Categorie {
@@ -52,10 +58,9 @@ export interface Categorie {
 
 export interface DevisMeta {
 	dateTarifs: string;
-	tjm: number;
 	devise: string;
 	mentionTva: string;
-	noteTjm?: string;
+	notePrix?: string;
 	noteFrais?: string;
 }
 
@@ -77,7 +82,7 @@ export interface TotauxDevis {
 	lignes: LigneDevis[];
 	/** Nombre d'options (statut « option ») cochées et disponibles dans la formule. */
 	nbOptions: number;
-	jours: number;
+	/** Prix de réalisation HT : forfait de la formule + options cochées. */
 	mainOeuvre: number;
 	fraisMensuels: Fourchette;
 	premiereAnnee: Fourchette;
@@ -94,9 +99,10 @@ export function tarifDe(service: Service, formule: FormuleId): Tarif | undefined
 	return service.formules[formule];
 }
 
-/** Main d'œuvre (HT) : jours × taux journalier, plus les frais uniques éventuels. */
-export function mainOeuvre(tarif: Tarif, tjm: number): number {
-	return tarif.jours * tjm + (tarif.fraisUniques ?? 0);
+/** Prix de réalisation HT propre à une ligne : prix de l'option et frais uniques éventuels.
+ *  Vaut 0 pour un service inclus, déjà compté dans le prix de la formule. */
+export function mainOeuvre(tarif: Tarif): number {
+	return (tarif.prix ?? 0) + (tarif.fraisUniques ?? 0);
 }
 
 /** Frais de fonctionnement mensuels estimés (abonnements, coûts à l'usage). */
@@ -130,19 +136,17 @@ export function lignesRetenues(data: DevisData, formule: FormuleId, options: Ite
 		const tarif = tarifDe(service, formule);
 		if (!tarif) continue;
 		if (tarif.statut === 'option' && !coches.has(service.id)) continue;
-		lignes.push({ service, tarif, mainOeuvre: mainOeuvre(tarif, data.meta.tjm), fraisMensuels: fraisMensuels(tarif) });
+		lignes.push({ service, tarif, mainOeuvre: mainOeuvre(tarif), fraisMensuels: fraisMensuels(tarif) });
 	}
 	return lignes;
 }
 
 export function calculerDevis(data: DevisData, formule: FormuleId, options: Iterable<string>): TotauxDevis {
 	const lignes = lignesRetenues(data, formule, options);
-	let jours = 0;
-	let mo = 0;
+	let mo = data.formules.find((f) => f.id === formule)?.prix ?? 0;
 	const frais: Fourchette = { min: 0, max: 0 };
 	let nbOptions = 0;
 	for (const l of lignes) {
-		jours += l.tarif.jours;
 		mo += l.mainOeuvre;
 		frais.min += l.fraisMensuels.min;
 		frais.max += l.fraisMensuels.max;
@@ -151,7 +155,6 @@ export function calculerDevis(data: DevisData, formule: FormuleId, options: Iter
 	return {
 		lignes,
 		nbOptions,
-		jours,
 		mainOeuvre: mo,
 		fraisMensuels: frais,
 		premiereAnnee: { min: mo + 12 * frais.min, max: mo + 12 * frais.max },
@@ -183,11 +186,6 @@ export function formatNombre(value: number): string {
 	return nombre.format(value);
 }
 
-/** « 1,5 jour », « 3 jours ». */
-export function formatJours(value: number): string {
-	return `${nombre.format(value)} ${value >= 2 ? 'jours' : 'jour'}`;
-}
-
 /** « 30 € » si min = max (après arrondi), sinon « 0 à 5 € ». */
 export function formatFourchette(f: Fourchette): string {
 	const min = Math.round(f.min);
@@ -204,7 +202,7 @@ export function libellesFrais(tarif: Tarif): string[] {
 	if (tarif.parUnite) {
 		const u = tarif.parUnite;
 		const vol = u.volumeMin === u.volumeMax ? formatNombre(u.volumeMin) : `${formatNombre(u.volumeMin)} à ${formatNombre(u.volumeMax)}`;
-		out.push(`${formatPrixUnitaire(u.prix)} / ${u.unite} (${vol} ${u.unite} / mois, soit ${formatFourchette(fraisMensuels({ statut: tarif.statut, jours: 0, parUnite: u }))} / mois)`);
+		out.push(`${formatPrixUnitaire(u.prix)} / ${u.unite} (${vol} ${u.unite} / mois, soit ${formatFourchette(fraisMensuels({ statut: tarif.statut, parUnite: u }))} / mois)`);
 	}
 	return out;
 }

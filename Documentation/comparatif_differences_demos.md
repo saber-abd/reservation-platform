@@ -45,7 +45,7 @@ La plateforme est conçue selon une architecture modulaire permettant de répond
 | **Moteur de Recherche unifié** | Non | Non | **Recherche multi-critères instantanée** |
 | **Animations & Rendu** | AOS + Lenis Smooth Scroll | Framer Motion (Parallaxe) + GSAP (Compteurs) | Logo 3D animé vectoriel + Carrousels dédiés |
 | **Coût d'infrastructure** | **~0 € / mois** | **0 € à 25 € / mois** (selon trafic) | **0 € à 25 € / mois** (selon trafic) |
-| **Investissement initial** | Formule la plus abordable | Milieu de gamme pro | Haut de gamme sur-mesure (dès 3000 €) |
+| **Investissement initial** | 350 € | 650 € | Dès 1 100 € |
 
 ---
 

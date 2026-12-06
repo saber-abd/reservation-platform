@@ -8,7 +8,6 @@ import {
 	calculerDevis,
 	formatEuros,
 	formatFourchette,
-	formatJours,
 	formulesProposant,
 	libellesFrais,
 	mainOeuvre,
@@ -194,15 +193,15 @@ export default function DevisSimulateur({ formuleInitiale, optionsInitiales = []
 								<span className={`font-semibold ${accent.texte}`}>{formuleCourante.nom}</span>
 							</Ligne>
 							<Ligne terme="Options choisies">{totaux.nbOptions}</Ligne>
-							<Ligne terme="Durée de travail">{formatJours(totaux.jours)}</Ligne>
-							<Ligne terme="Main d’œuvre HT">{formatEuros(totaux.mainOeuvre)}</Ligne>
+							<Ligne terme="Délai indicatif">{formuleCourante.delai}</Ligne>
+							<Ligne terme="Réalisation HT">{formatEuros(totaux.mainOeuvre)}</Ligne>
 							<Ligne terme="Frais de fonctionnement">{fraisMois}</Ligne>
 						</dl>
 						<div className="mt-4 border-t border-stone-200 pt-4">
 							<p className="text-sm text-stone-600">Coût estimé la première année</p>
 							<p className="mt-1 text-2xl font-extrabold text-stone-900">{premiereAnnee}</p>
 							<p className="mt-1 text-xs text-stone-500">
-								Main d’œuvre + 12 mois de frais. {data.meta.mentionTva}.
+								Réalisation + 12 mois de frais. {data.meta.mentionTva}.
 							</p>
 						</div>
 					</div>
@@ -259,7 +258,7 @@ function LigneService({ service, formule, coche, onToggle, classeCase }: LigneSe
 	const idCase = `svc-${service.id}`;
 	const idDetail = `svc-${service.id}-detail`;
 	const frais = aDesFrais(tarif) ? libellesFrais(tarif) : [];
-	const mo = mainOeuvre(tarif, data.meta.tjm);
+	const mo = mainOeuvre(tarif);
 
 	return (
 		<li className={`flex gap-3 py-4 break-inside-avoid ${retenu ? '' : 'print:hidden'}`}>
@@ -283,14 +282,7 @@ function LigneService({ service, formule, coche, onToggle, classeCase }: LigneSe
 						)}
 					</label>
 					<p className="shrink-0 text-sm text-stone-700 sm:text-right">
-						{tarif.jours > 0 ? (
-							<>
-								<span className="text-stone-500">{formatJours(tarif.jours)} · </span>
-								<span className="font-semibold text-stone-900">{formatEuros(mo)}</span>
-							</>
-						) : tarif.fraisUniques ? (
-							<span className="font-semibold text-stone-900">{formatEuros(mo)}</span>
-						) : null}
+						{mo > 0 ? <span className="font-semibold text-stone-900">+ {formatEuros(mo)}</span> : null}
 					</p>
 				</div>
 				<div id={idDetail}>
