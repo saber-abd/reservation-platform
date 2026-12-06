@@ -475,6 +475,32 @@ html.diamant-client-banned #dashboard-content > *:not([data-ban-guard]) {
     .dia-presta__go { grid-column: 2; }
 }
 
+/* ---------- La couleur au pinceau (photo peinte au défilement) ---------- */
+.dia-peinture { padding-block: clamp(80px, 11vw, 160px); border-top: 1px solid var(--dia-filet); }
+.dia-peinture__scene { display: grid; gap: 48px; }
+.dia-peinture__etapes { margin-top: 36px; border-top: 1px solid var(--dia-filet); }
+.dia-peinture__etapes li { display: grid; grid-template-columns: 3rem minmax(0, 1fr); gap: 16px; padding: 18px 0; border-bottom: 1px solid var(--dia-filet); transition: opacity 0.5s ease; }
+.dia-peinture__etapes h3 { font-family: 'Fraunces Variable', ui-serif, serif; font-size: clamp(1.25rem, 1.6vw, 1.5rem); line-height: 1.15; letter-spacing: -0.015em; font-weight: 400; }
+.dia-peinture__etapes p { margin-top: 4px; font-size: 0.9375rem; color: var(--dia-gris); max-width: 44ch; }
+.dia-peinture__n { font-family: 'Fraunces Variable', ui-serif, serif; font-style: italic; color: var(--dia-gris); padding-top: 0.2rem; transition: color 0.4s ease; }
+.dia-peinture.is-peinture.is-epingle .dia-peinture__etapes li:not(.is-actif) { opacity: 0.42; }
+.dia-peinture:not(.is-epingle) .dia-peinture__etapes li .dia-peinture__n { color: var(--dia-terre); }
+.dia-peinture__etapes li.is-actif .dia-peinture__n { color: var(--dia-terre); }
+.dia-peinture__offre { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px 24px; margin-top: 28px; color: var(--dia-gris); font-size: 0.9375rem; }
+.dia-peinture__prix { font-family: 'Fraunces Variable', ui-serif, serif; font-size: clamp(1.6rem, 2.2vw, 2rem); letter-spacing: -0.02em; color: var(--dia-encre); margin-right: 0.4em; }
+.dia-peinture__figure { margin: 0; }
+.dia-peinture__toile { position: relative; overflow: hidden; border-radius: 6px; aspect-ratio: 2 / 3; background: var(--dia-ivoire-2); }
+.dia-peinture__toile picture, .dia-peinture__toile img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.dia-peinture__canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+@media (min-width: 992px) {
+    .dia-peinture__scene { grid-template-columns: minmax(0, 1fr) auto; column-gap: clamp(40px, 7vw, 128px); align-items: center; }
+    .dia-peinture__texte { max-width: 36rem; }
+    .dia-peinture__toile { width: min(40vw, calc(76svh * 2 / 3)); }
+    /* Variante épinglée : la scène occupe l'écran, sous la navigation flottante. */
+    .dia-peinture.is-epingle { padding-block: 0; }
+    .dia-peinture.is-epingle .dia-peinture__scene { min-height: 100svh; padding-top: calc(var(--dia-entete) * 0.6); padding-bottom: 24px; }
+}
+
 /* ---------- Le rendez-vous, étape par étape (épinglé sur bureau, empilé ailleurs) ---------- */
 .dia-etapes { background: var(--dia-nuit); color: var(--dia-creme); padding-block: clamp(80px, 11vw, 160px); }
 .dia-etapes__scene { position: relative; }
@@ -1670,6 +1696,7 @@ textarea.dx-champ { min-height: 88px; line-height: 1.5; resize: vertical; }
 .dx-pro .dx-panneau { background: #fff; border-left: 1px solid var(--dx-filet); box-shadow: -24px 0 64px -32px rgb(28 23 20 / 0.28); }
 .dx-pro .dx-panneau__tete { padding: 16px 20px 14px; background: #fff; }
 .dx-pro .dx-panneau__corps { padding: 20px; }
+.dx-pro .dx-panneau__tete .dx-h2, .dx-pro .dx-fenetre__tete .dx-h2 { font-size: 1.0625rem; }
 .dx-pro .dx-fenetre { border-radius: 12px; background: #fff; }
 .dx-pro .dx-fenetre__tete { padding: 18px 20px 12px; }
 .dx-pro .dx-fenetre__corps { padding: 0 20px 18px; }

@@ -21,6 +21,16 @@ export const images = {
 	boucles: { fichier: 'boucles', largeurs: [640, 960], ratio: [3, 2], alt: 'Boucles réalisées au fer sur des cheveux blond vénitien' },
 	outils: { fichier: 'outils', largeurs: [768, 1280], ratio: [2, 3], alt: 'Brosses et ciseaux rangés dans un support en bois' },
 	brushing: { fichier: 'brushing', largeurs: [768, 1280], ratio: [3, 2], alt: 'Brushing en cours : séchoir et brosse ronde sur des cheveux mi-longs' },
+	// Section « peinture » de l'accueil (photo dévoilée au pinceau sur un canvas).
+	peinture: { fichier: 'peinture', largeurs: [720, 1080, 1440], ratio: [2, 3], alt: 'Cheveux longs vus de dos après un balayage miel et beige, ondulés sur les pointes' },
+	// Galerie de la page « Le salon ».
+	galerieArches: { fichier: 'galerie-arches', largeurs: [640, 1024, 1600], ratio: [9, 16], alt: 'Le salon en noir et blanc : miroirs en arche, fauteuils de coupe et parquet' },
+	galerieSalon: { fichier: 'galerie-salon', largeurs: [640, 1024, 1600], ratio: [2, 3], alt: 'Une coiffeuse fait un brushing à une cliente assise, vue de dos, près de la vitrine' },
+	galeriePinceau: { fichier: 'galerie-pinceau', largeurs: [640, 1024, 1600], ratio: [3, 2], alt: 'Balayage à la planche : une mèche posée sur une planchette reçoit l’éclaircissant au pinceau, entre deux feuilles d’aluminium' },
+	galerieFauteuil: { fichier: 'galerie-fauteuil', largeurs: [640, 1024, 1600], ratio: [3, 2], alt: 'Un fauteuil de coupe noir près de la fenêtre, desserte à côté, mur de briques blanches' },
+	galerieOndule: { fichier: 'galerie-ondule', largeurs: [640, 1024, 1600], ratio: [2, 3], alt: 'Ombré châtain vers blond cendré sur cheveux longs ondulés, vus de dos' },
+	galeriePince: { fichier: 'galerie-pince', largeurs: [640, 1024, 1600], ratio: [16, 9], alt: 'Mèches du dessus relevées et tenues par une pince avant une mise en forme' },
+	galerieMatiere: { fichier: 'galerie-matiere', largeurs: [640, 1024, 1600], ratio: [3, 2], alt: 'Gros plan sur des cheveux châtain cuivré dans la lumière' },
 } satisfies Record<string, DiamantImage>;
 
 export type CleImage = keyof typeof images;

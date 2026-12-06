@@ -1,12 +1,14 @@
 ---
 // Accueil Diamant. Sections : héros, bandeau des prestations, carte des prestations (colonne
-// collante), le rendez-vous étape par étape (épinglé), avis (diagonale), accès.
-// ScrollTrigger sur la page : parallaxe du héros, ligne active des prestations, épinglage des étapes,
-// diagonale des avis, titres découpés (prestations, avis, accès) et nom du pied de page : 8 au total.
+// collante), la couleur au pinceau (photo peinte au défilement, épinglée), le rendez-vous étape par
+// étape (épinglé), avis (diagonale), accès.
+// ScrollTrigger sur la page : parallaxe du héros, ligne active des prestations, peinture, épinglage des
+// étapes, diagonale des avis, titres découpés (prestations, avis, accès) et nom du pied de page : 9.
 import DiamantLayout from '@/layouts/diamant/DiamantLayout.astro';
 import DiamantHero from '@/components/diamant/DiamantHero.astro';
 import DiamantBandeau from '@/components/diamant/DiamantBandeau.astro';
 import DiamantPrestations from '@/components/diamant/DiamantPrestations.astro';
+import DiamantPeinture from '@/components/diamant/DiamantPeinture.astro';
 import DiamantEtapes from '@/components/diamant/DiamantEtapes.astro';
 import DiamantTemoignages from '@/components/diamant/DiamantTemoignages.astro';
 import DiamantAcces from '@/components/diamant/DiamantAcces.astro';
@@ -24,7 +26,8 @@ const prestations = await chargerPrestations();
 	<DiamantHero nbPrestations={prestations.length} />
 	<DiamantBandeau mots={prestations.map((p) => p.nom)} />
 	<DiamantPrestations prestations={prestations} limite={8} numero="01" />
-	<DiamantEtapes numero="02" />
-	<DiamantTemoignages avis={siteConfig.testimonials} numero="03" />
-	<DiamantAcces numero="04" />
+	<DiamantPeinture prestations={prestations} numero="02" />
+	<DiamantEtapes numero="03" />
+	<DiamantTemoignages avis={siteConfig.testimonials} numero="04" />
+	<DiamantAcces numero="05" />
 </DiamantLayout>
