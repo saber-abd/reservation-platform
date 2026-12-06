@@ -1770,7 +1770,7 @@ textarea.dx-champ { min-height: 88px; line-height: 1.5; resize: vertical; }
     color: var(--dx-encre-2);
 }
 .dx-pro .dx-pastille::before { display: none; }
-.dx-pro .dx-pastille[data-ton='ok'] { background: none; color: var(--dx-ok); }
+.dx-pro .dx-pastille[data-ton='ok'] { background: none; color: var(--dx-encre-2); border-left-color: var(--dx-ok); }
 .dx-pro .dx-pastille[data-ton='attente'] { background: none; color: var(--dx-terre); }
 .dx-pro .dx-pastille[data-ton='alerte'] { background: none; color: var(--dx-alerte); }
 .dx-pro .dx-pastille[data-ton='terre'] { background: none; color: var(--dx-encre); border-left-color: var(--dx-filet-fort); }

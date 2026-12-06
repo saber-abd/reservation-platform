@@ -67,20 +67,20 @@ const ROLE_OPTIONS: { role: ProRole; label: string }[] = [
 type Access = 'full' | 'read' | 'none';
 
 const PERMISSION_ROWS: { label: string; icon: typeof Calendar; admin: string; employee: string; employeeAccess: Access; reason: string }[] = [
-	{ label: 'Planning & RDV', icon: Calendar, admin: 'Lecture et modification', employee: 'Prise et modification des RDV', employeeAccess: 'full', reason: "Nécessaire à l'activité quotidienne du salon" },
+	{ label: 'Planning', icon: Calendar, admin: 'Lecture et modification', employee: 'Prise et modification des RDV', employeeAccess: 'full', reason: "Nécessaire à l'activité quotidienne du salon" },
 	{ label: 'Clientèle', icon: User, admin: 'Accès complet', employee: 'Accès complet', employeeAccess: 'full', reason: "Historique et notes techniques des clients" },
-	{ label: 'Messagerie', icon: MessageSquare, admin: 'Accès complet', employee: 'Accès complet', employeeAccess: 'full', reason: 'Échanges directs avec la clientèle' },
+	{ label: 'Messages', icon: MessageSquare, admin: 'Accès complet', employee: 'Accès complet', employeeAccess: 'full', reason: 'Échanges directs avec la clientèle' },
 	{ label: 'Recherche', icon: Search, admin: 'Accès complet', employee: 'Accès complet', employeeAccess: 'full', reason: 'Retrouver rapidement un RDV ou un client' },
-	{ label: 'Profil Maison', icon: Settings, admin: 'Modification', employee: 'Masqué', employeeAccess: 'none', reason: "Les informations de l'établissement restent au gérant" },
-	{ label: 'Gestion des prestations', icon: Scissors, admin: 'Ajout, modification, prix', employee: 'Masqué', employeeAccess: 'none', reason: 'Tarifs fixés par le propriétaire' },
+	{ label: 'Profil du salon', icon: Settings, admin: 'Modification', employee: 'Masqué', employeeAccess: 'none', reason: "Les informations de l'établissement restent au gérant" },
+	{ label: 'Prestations', icon: Scissors, admin: 'Ajout, modification, prix', employee: 'Masqué', employeeAccess: 'none', reason: 'Tarifs fixés par le propriétaire' },
 	{ label: 'Statistiques', icon: BarChart3, admin: "Chiffre d'affaires et bilans", employee: 'Masqué', employeeAccess: 'none', reason: 'Données financières confidentielles' },
-	{ label: 'Gestion des droits', icon: ShieldCheck, admin: 'Gestion complète', employee: 'Masqué', employeeAccess: 'none', reason: "Réservé à l'administrateur" },
+	{ label: 'Équipe et droits', icon: ShieldCheck, admin: 'Gestion complète', employee: 'Masqué', employeeAccess: 'none', reason: "Réservé à l'administrateur" },
 ];
 
 function AccessCell({ access, label }: { access: Access; label: string }) {
 	if (access === 'full') {
 		return (
-			<span className="inline-flex items-center gap-1.5 font-medium text-dx-ok">
+			<span className="inline-flex items-center gap-1.5 font-medium text-dx-encre">
 				<Check size={14} className="shrink-0" />
 				<span>{label}</span>
 			</span>
@@ -96,7 +96,7 @@ function AccessCell({ access, label }: { access: Access; label: string }) {
 	}
 	return (
 		<span className="inline-flex items-center gap-1.5 font-medium text-dx-gris">
-			<X size={14} className="shrink-0 text-dx-alerte" />
+			<X size={14} className="shrink-0 text-dx-sable" />
 			<span>{label}</span>
 		</span>
 	);
@@ -623,9 +623,9 @@ export default function DiamantRightsPanel() {
 							role="radio"
 							aria-checked={actif}
 							onClick={() => changer(o.r)}
-							className={`rounded-xl border p-3 text-left transition-colors ${actif ? 'border-dx-terre bg-dx-terre-pale/60 shadow-[0_0_0_1px_var(--dx-terre)]' : 'border-dx-filet-fort hover:border-dx-encre'}`}
+							className={`rounded-lg border p-3 text-left transition-colors duration-150 ${actif ? 'border-dx-encre bg-dx-papier shadow-[0_0_0_1px_var(--dx-encre)]' : 'border-dx-filet-fort hover:border-dx-encre'}`}
 						>
-							<span className={`flex items-center gap-1.5 text-sm font-semibold ${actif ? 'text-dx-terre-fonce' : 'text-dx-encre'}`}>
+							<span className={`flex items-center gap-1.5 text-sm font-semibold text-dx-encre`}>
 								{o.icon} {o.titre}
 							</span>
 							<span className="mt-0.5 block text-xs text-dx-gris">{o.aide}</span>
@@ -641,7 +641,7 @@ export default function DiamantRightsPanel() {
 			{/* En-tête : titre de la page et aperçu de l'espace selon le rôle */}
 			<header className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
 				<div className="min-w-0">
-					<h1 className="dx-titre">Gestion <em>des droits</em></h1>
+					<h1 className="dx-titre">Équipe et droits</h1>
 					<p className="dx-sous-titre">
 						Comptes de l'équipe, modération des clients et règles d'accès à l'espace pro.
 					</p>
@@ -649,7 +649,7 @@ export default function DiamantRightsPanel() {
 
 				{realRole === 'admin' && (
 				<div className="shrink-0">
-					<p id="diamant-role-preview" className="mb-2 text-sm font-semibold text-dx-encre">Voir l'espace en tant que</p>
+					<p id="diamant-role-preview" className="mb-1.5 text-xs text-dx-gris">Voir l'espace en tant que</p>
 					<div role="radiogroup" aria-labelledby="diamant-role-preview" className="dx-segments">
 						{ROLE_OPTIONS.map((option) => {
 							const selected = activeRole === option.role;
@@ -687,7 +687,7 @@ export default function DiamantRightsPanel() {
 			<div role="tablist" aria-label="Sections de la gestion des droits" className="dx-onglets">
 				{([
 					{ key: 'team', label: 'Équipe', count: members.length, icon: <UserCheck size={16} /> },
-					{ key: 'clients', label: 'Clients & modération', count: clients.length, icon: <UserX size={16} /> },
+					{ key: 'clients', label: 'Clients et modération', count: clients.length, icon: <UserX size={16} /> },
 					{ key: 'matrix', label: 'Permissions', count: null, icon: <ShieldCheck size={16} /> },
 				] as const).map((tab) => {
 					const selected = activeTab === tab.key;
@@ -700,13 +700,13 @@ export default function DiamantRightsPanel() {
 							onClick={() => setActiveTab(tab.key)}
 							className="dx-onglet"
 						>
-							<span className={selected ? 'text-dx-terre' : 'text-dx-sable'}>{tab.icon}</span>
+							<span className={selected ? 'text-dx-encre' : 'text-dx-sable'}>{tab.icon}</span>
 							<span>{tab.label}</span>
 							{tab.count !== null && <span className="dx-compte">{tab.count}</span>}
 							{tab.key === 'clients' && bannedCount > 0 && (
-								<Pastille ton="alerte" nu className="!py-0 !text-[11px]">
+								<span className="text-xs font-semibold text-dx-alerte">
 									{bannedCount} {bannedCount > 1 ? 'bannis' : 'banni'}
-								</Pastille>
+								</span>
 							)}
 							{selected && (
 								<motion.span
@@ -766,14 +766,14 @@ export default function DiamantRightsPanel() {
 										<tr key={member.id}>
 											<td>
 												<div className="flex items-center gap-3">
-													<Avatar nom={member.name} taille={38} ton={isAdmin ? 'encre' : isDemo ? undefined : 'terre'} />
+													<Avatar nom={member.name} taille={30} ton={isAdmin ? 'encre' : undefined} />
 													<div className="min-w-0 max-w-[18rem]">
 														<div className="flex flex-wrap items-center gap-2">
 															<p className="break-words font-semibold text-dx-encre">{member.name}</p>
-															{isAdmin && <Pastille ton="encre" nu className="!py-0 !text-[11px]">Gérant</Pastille>}
-															{isDemo && <Pastille ton="neutre" nu className="!py-0 !text-[11px]">Visite Démo</Pastille>}
+															{isAdmin && <span className="text-xs text-dx-gris">Gérant</span>}
+															{isDemo && <span className="text-xs text-dx-gris">Visite démo</span>}
 														</div>
-														<p className="mt-0.5 break-all text-xs text-dx-gris">{[member.specialty, member.email].filter(Boolean).join(' · ')}</p>
+														<p className="mt-0.5 break-all text-xs text-dx-gris">{[member.specialty, member.email].filter(Boolean).join(', ')}</p>
 													</div>
 												</div>
 											</td>
@@ -781,7 +781,7 @@ export default function DiamantRightsPanel() {
 												{isAdmin ? (
 													<div>
 														<span className="inline-flex items-center gap-1.5 text-sm font-semibold text-dx-encre">
-															<ShieldCheck size={14} className="text-dx-terre" /> Administrateur
+															<ShieldCheck size={14} className="text-dx-gris" /> Administrateur
 														</span>
 														<p className="mt-0.5 text-xs text-dx-gris">Tous les onglets, modifications autorisées</p>
 													</div>
@@ -795,13 +795,9 @@ export default function DiamantRightsPanel() {
 												) : (
 													<div>
 														<span className="inline-flex items-center gap-1.5 text-sm font-semibold text-dx-encre">
-															<UserCheck size={14} className="text-dx-terre" /> Employé
+															<UserCheck size={14} className="text-dx-gris" /> Employé
 														</span>
-														<div className="mt-1.5 flex flex-wrap gap-1">
-															{['Planning', 'Clientèle', 'Messagerie', 'Recherche'].map((t) => (
-																<span key={t} className="rounded-md bg-dx-ivoire-2 px-1.5 py-0.5 text-[11px] font-medium text-dx-encre-2">{t}</span>
-															))}
-														</div>
+														<p className="mt-0.5 text-xs text-dx-gris">Planning, clientèle, messages, recherche</p>
 													</div>
 												)}
 											</td>
@@ -1042,7 +1038,7 @@ export default function DiamantRightsPanel() {
 									<tr key={row.label}>
 										<th scope="row" className="!border-b !border-dx-filet !bg-transparent !px-4 !py-3 text-left font-semibold text-dx-encre">
 											<span className="flex items-center gap-2">
-												<row.icon size={15} className="shrink-0 text-dx-terre" />
+												<row.icon size={15} className="shrink-0 text-dx-sable" />
 												<span>{row.label}</span>
 											</span>
 										</th>
@@ -1092,9 +1088,9 @@ export default function DiamantRightsPanel() {
 								key={option.key}
 								type="button"
 								onClick={() => (option.key === 'client' ? setConfirmClientSignup(true) : chooseAccountType(option.key))}
-								className="group flex w-full items-center gap-3 rounded-xl border border-dx-filet p-3 text-left transition-colors hover:border-dx-encre hover:bg-dx-ivoire"
+								className="group flex w-full items-center gap-3 rounded-lg border border-dx-filet p-3 text-left transition-colors duration-150 hover:border-dx-filet-fort hover:bg-dx-papier"
 							>
-								<span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-dx-ivoire-2 text-dx-terre">{option.icon}</span>
+								<span className="shrink-0 text-dx-gris">{option.icon}</span>
 								<span className="flex-1">
 									<span className="block text-sm font-semibold text-dx-encre">{option.label}</span>
 									<span className="block text-xs text-dx-gris">{option.desc}</span>
