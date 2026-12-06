@@ -2,10 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { supabase } from '@/lib/supabase';
 import { getPrimaryProfessional, getDemoTag, type Professional } from '@/lib/queries';
 import { getActiveProRole, type ProRole } from '@/lib/permissions';
-import { User, Mail, Phone, MapPin, Building2, Save, CreditCard, RefreshCw, Camera, Lock, ArrowRight } from 'lucide-react';
+import { User, Mail, Phone, MapPin, Building2, Save, CreditCard, RefreshCw, Camera, Lock } from 'lucide-react';
 import { AvatarDisplay } from '@/components/diamant/ui/DiamantAvatarPicker';
 import AvatarPicker from '@/components/diamant/ui/DiamantAvatarChoix';
-import { EnChargement, Pastille, Squelette } from './kit/primitives';
+import { EnChargement, Squelette } from './kit/primitives';
 import { avertirLectureSeule, confirmer, informer, signalerErreur } from './kit/notifier';
 
 export default function DiamantProProfile() {
@@ -199,136 +199,126 @@ export default function DiamantProProfile() {
 
 	if (loading) {
 		return (
-			<EnChargement label="Chargement du profil..." className="grid gap-6 lg:grid-cols-12">
-				<Squelette className="h-[560px] !rounded-[14px] lg:col-span-8" />
-				<Squelette className="h-[360px] !rounded-[14px] lg:col-span-4" />
+			<EnChargement label="Chargement du profil..." className="max-w-4xl space-y-6">
+				<Squelette className="h-24 w-full" />
+				<Squelette className="h-[320px] w-full" />
+				<Squelette className="h-24 w-full" />
 			</EnChargement>
 		);
 	}
 
 	const champs: { id: string; label: string; icon: typeof User; value: string; set: (v: string) => void; type?: string; large?: boolean }[] = [
 		{ id: 'pro-etab', label: "Nom de l'établissement", icon: Building2, value: businessName, set: setBusinessName },
-		{ id: 'pro-nom', label: 'Nom du gérant / Praticien', icon: User, value: name, set: setName },
+		{ id: 'pro-nom', label: 'Nom du gérant ou praticien', icon: User, value: name, set: setName },
 		{ id: 'pro-adresse', label: 'Adresse postale', icon: MapPin, value: address, set: setAddress, large: true },
 		{ id: 'pro-tel', label: 'Téléphone', icon: Phone, value: phone, set: setPhone, type: 'tel' },
 		{ id: 'pro-email', label: 'Email de contact', icon: Mail, value: email, set: setEmail, type: 'email' },
 	];
 
+	// Une rubrique de réglages : intitulé et explication à gauche, contenu à droite (sur bureau).
+	const rubrique = (titre: string, texte: string, contenu: React.ReactNode) => (
+		<section className="grid gap-4 border-t border-dx-filet py-7 first:border-t-0 first:pt-0 md:grid-cols-[15rem_minmax(0,1fr)] md:gap-10">
+			<div>
+				<h2 className="dx-h2">{titre}</h2>
+				<p className="mt-1 text-[0.8125rem] leading-relaxed text-dx-gris">{texte}</p>
+			</div>
+			<div className="min-w-0">{contenu}</div>
+		</section>
+	);
+
 	return (
-		<div className="space-y-6">
-			{/* Alerte Mode Employé ou Démo */}
+		<div className="max-w-4xl">
+			{/* Lecture seule : employé ou compte de démonstration */}
 			{lectureSeule && (
-				<div className="dx-bandeau" data-ton={role === 'demo' ? 'lecture' : 'attente'}>
-					<Lock size={17} className={role === 'demo' ? 'mt-0.5 flex-none text-dx-terre-clair' : 'mt-0.5 flex-none'} />
+				<div className="dx-bandeau mb-8" data-ton={role === 'demo' ? 'lecture' : 'attente'}>
+					<Lock size={15} className="mt-0.5 flex-none" />
 					<p>
-						<b className="block">{role === 'demo' ? 'Mode Démo Commercial — Consultation Seule' : 'Mode Employé — Modification Verrouillée'}</b>
+						<b>{role === 'demo' ? 'Lecture seule.' : 'Modification réservée au gérant.'}</b>{' '}
 						{role === 'demo'
-							? "Vous explorez le profil en mode Démo Commercial. Toutes les informations sont visibles pour vos prospects, mais les modifications sont désactivées."
-							: "Vous êtes connecté avec les droits Employé. Vous n'avez pas la permission de modifier les informations de l'établissement."}
+							? 'Tout se consulte ; les modifications sont désactivées sur le compte de démonstration.'
+							: "Les droits Employé ne permettent pas de modifier les informations de l'établissement."}
 					</p>
 				</div>
 			)}
 
-			<div className="grid items-start gap-6 lg:grid-cols-12">
-				<section className="dx-carte overflow-hidden lg:col-span-8">
-					{/* Carte identité */}
-					<div className="flex flex-col gap-5 border-b border-dx-filet bg-dx-papier p-6 sm:flex-row sm:items-center sm:p-8">
-						<div className="relative shrink-0">
-							<AvatarDisplay avatarKey={avatar} nom={businessName || name || 'O'} size={96} className="!bg-dx-encre !text-dx-creme italic" />
-							<button
-								type="button"
-								onClick={() => setChoixAvatar(true)}
-								className="absolute -bottom-1 -right-1 grid h-9 w-9 place-items-center rounded-full bg-dx-carte text-dx-encre shadow-[0_6px_14px_-6px_rgb(31_24_19/0.5)] ring-1 ring-dx-filet transition-colors hover:text-dx-terre"
-								aria-label="Changer la photo de l'établissement"
-								title={lectureSeule ? 'Photo (lecture seule)' : 'Changer la photo'}
-							>
-								{lectureSeule ? <Lock size={15} /> : <Camera size={16} />}
-							</button>
-						</div>
-						<div className="min-w-0">
-							<h2 className="font-heading text-[clamp(1.8rem,3vw,2.5rem)] font-light leading-none tracking-[-0.03em] text-dx-encre">{businessName || 'Mon Établissement'}</h2>
-							<p className="mt-2 text-sm text-dx-gris">{pro?.description || 'Professionnel'}</p>
-						</div>
+			{rubrique(
+				'Identité',
+				'Le nom et la photo de l’établissement.',
+				<div className="flex items-center gap-4">
+					<AvatarDisplay avatarKey={avatar} nom={businessName || name || 'O'} size={56} className="!bg-dx-encre !text-dx-creme" />
+					<div className="min-w-0 flex-1">
+						<p className="truncate text-[0.9375rem] font-semibold text-dx-encre">{businessName || 'Mon établissement'}</p>
+						<p className="mt-0.5 text-[0.8125rem] text-dx-gris">{pro?.description || 'Professionnel'}</p>
+					</div>
+					<button
+						type="button"
+						onClick={() => setChoixAvatar(true)}
+						className="dx-btn dx-btn--sm dx-btn--ligne shrink-0"
+						aria-label="Changer la photo de l'établissement"
+						title={lectureSeule ? 'Photo (lecture seule)' : 'Changer la photo'}
+					>
+						{lectureSeule ? <Lock size={14} /> : <Camera size={14} />}
+						<span className="hidden sm:inline">Changer la photo</span>
+					</button>
+				</div>
+			)}
+
+			{rubrique(
+				'Informations publiques',
+				'Les coordonnées de l’établissement.',
+				<form onSubmit={handleSave}>
+					<div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+						{champs.map((c) => {
+							const Icon = c.icon;
+							return (
+								<div key={c.id} className={c.large ? 'md:col-span-2' : ''}>
+									<label htmlFor={c.id} className="dx-champ-label flex items-center gap-1.5">
+										<Icon size={13} className="text-dx-sable" /> {c.label}
+									</label>
+									<input
+										id={c.id}
+										type={c.type || 'text'}
+										disabled={lectureSeule}
+										value={c.value}
+										onChange={(e) => c.set(e.target.value)}
+										className="dx-champ"
+									/>
+								</div>
+							);
+						})}
 					</div>
 
-					<div className="p-6 sm:p-8">
-						<div className="mb-5 flex items-center justify-between gap-3">
-							<h3 className="dx-h2">Informations Publiques</h3>
-							{lectureSeule && (
-								<Pastille ton="neutre" nu><Lock size={11} /> Lecture Seule</Pastille>
-							)}
-						</div>
-						<form onSubmit={handleSave}>
-							<div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-								{champs.map((c) => {
-									const Icon = c.icon;
-									return (
-										<div key={c.id} className={c.large ? 'md:col-span-2' : ''}>
-											<label htmlFor={c.id} className="dx-champ-label flex items-center gap-2">
-												<Icon size={13} className="text-dx-terre" /> {c.label}
-											</label>
-											<input
-												id={c.id}
-												type={c.type || 'text'}
-												disabled={lectureSeule}
-												value={c.value}
-												onChange={(e) => c.set(e.target.value)}
-												className="dx-champ"
-											/>
-										</div>
-									);
-								})}
-							</div>
-
-							<div className="mt-7 flex justify-end border-t border-dx-filet pt-6">
-								{lectureSeule ? (
-									<span className="inline-flex items-center gap-2 rounded-full bg-dx-ivoire px-5 py-3 text-sm font-semibold text-dx-gris">
-										<Lock size={14} />
-										{role === 'demo' ? 'Lecture seule (Mode Démo)' : "Modification réservée à l'administrateur"}
-									</span>
-								) : (
-									<button type="submit" disabled={saving} className="dx-btn">
-										{saving ? <RefreshCw size={16} className="animate-spin" /> : <Save size={16} />}
-										{saving ? 'Enregistrement...' : 'Enregistrer les modifications'}
-									</button>
-								)}
-							</div>
-						</form>
-					</div>
-				</section>
-
-				<aside className="space-y-6 lg:col-span-4">
-					<section className="dx-carte dx-carte--nuit p-6">
-						<div className="flex items-center justify-between gap-3">
-							<p className="text-sm text-dx-sable">Abonnement</p>
-							<span className="inline-flex items-center gap-1.5 rounded-full bg-[#2c3a2f] px-2.5 py-0.5 text-xs font-semibold text-[#b7d4bd]">
-								<span className="h-1.5 w-1.5 rounded-full bg-[#9fc4a7]" /> Actif
+					<div className="mt-5 flex items-center justify-end gap-3">
+						{lectureSeule ? (
+							<span className="inline-flex items-center gap-2 text-[0.8125rem] text-dx-gris">
+								<Lock size={13} />
+								{role === 'demo' ? 'Lecture seule (compte de démonstration)' : "Modification réservée à l'administrateur"}
 							</span>
-						</div>
-						<p className="mt-3 font-heading text-[2rem] font-light leading-none tracking-[-0.03em] text-dx-creme">Plan <em className="text-dx-terre-clair">Prestige</em></p>
-						<p className="mt-3 text-sm text-dx-sable">Toutes les fonctionnalités premium sont activées.</p>
-						<button type="button" onClick={handleBilling} className="dx-btn dx-btn--clair mt-6 w-full">
-							<CreditCard size={16} /> Gérer la facturation
-						</button>
-					</section>
+						) : (
+							<button type="submit" disabled={saving} className="dx-btn">
+								{saving ? <RefreshCw size={15} className="animate-spin" /> : <Save size={15} />}
+								{saving ? 'Enregistrement...' : 'Enregistrer'}
+							</button>
+						)}
+					</div>
+				</form>
+			)}
 
-					<section className="dx-carte p-6">
-						<h4 className="dx-h3 mb-3">Accès rapide</h4>
-						<ul className="divide-y divide-dx-filet">
-							<li>
-								<a href="/demo-diamant/dashboard" className="group flex items-center justify-between py-3 text-sm font-medium text-dx-encre-2 hover:text-dx-terre">
-									Tableau de bord <ArrowRight size={15} className="text-dx-sable transition-transform group-hover:translate-x-0.5 group-hover:text-dx-terre" />
-								</a>
-							</li>
-							<li>
-								<a href="/demo-diamant/dashboard/services" className="group flex items-center justify-between py-3 text-sm font-medium text-dx-encre-2 hover:text-dx-terre">
-									Gérer les prestations <ArrowRight size={15} className="text-dx-sable transition-transform group-hover:translate-x-0.5 group-hover:text-dx-terre" />
-								</a>
-							</li>
-						</ul>
-					</section>
-				</aside>
-			</div>
+			{rubrique(
+				'Abonnement',
+				'La formule du site et la facturation.',
+				<div className="flex flex-wrap items-center justify-between gap-4 rounded-[10px] border border-dx-filet px-4 py-3.5">
+					<div>
+						<p className="text-[0.9375rem] font-semibold text-dx-encre">Plan Prestige</p>
+						<p className="mt-0.5 text-[0.8125rem] text-dx-gris">
+							<span className="font-medium text-dx-ok">Actif.</span> Toutes les fonctionnalités sont activées.
+						</p>
+					</div>
+					<button type="button" onClick={handleBilling} className="dx-btn dx-btn--sm dx-btn--ligne">
+						<CreditCard size={14} /> Gérer la facturation
+					</button>
+				</div>
+			)}
 
 			<AvatarPicker
 				ouvert={choixAvatar}
