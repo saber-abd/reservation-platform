@@ -1,6 +1,6 @@
 ---
 // Layout du site public Diamant (salon de coiffure) : ivoire chaud, Fraunces + Hanken Grotesk,
-// défilement lissé (Lenis) raccordé à GSAP ScrollTrigger. Animations communes à toutes les pages
+// défilement lissé (Lenis) raccordé à GSAP ScrollTrigger, curseur personnalisé (pointeur fin seulement). Animations communes à toutes les pages
 // dans le script plus bas ; les sections animées de l'accueil ont leur propre script.
 import '@fontsource-variable/fraunces/opsz.css';
 import '@fontsource-variable/fraunces/opsz-italic.css';
@@ -10,6 +10,7 @@ import DiamantHeader from '@/components/diamant/DiamantHeader.astro';
 import DiamantFooter from '@/components/diamant/DiamantFooter.astro';
 import CookieBanner from '@/components/shared/CookieBanner.astro';
 import SmoothScroll from '@/components/shared/SmoothScroll.astro';
+import DiamantCurseur from '@/components/diamant/DiamantCurseur.astro';
 import { getSiteConfig } from '@/config/site';
 
 const siteConfig = await getSiteConfig(Astro.url.pathname, Astro.cookies);
@@ -67,6 +68,7 @@ const canonicalURL = new URL(Astro.url.pathname, siteConfig.url);
 		<DiamantFooter />
 
 		<SmoothScroll />
+		<DiamantCurseur />
 		<CookieBanner policyHref="/cookies" />
 		<script>
 			// Animations communes du site public : apparitions (data-reveal), titres découpés en lignes

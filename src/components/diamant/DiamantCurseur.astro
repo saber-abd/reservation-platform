@@ -1,0 +1,111 @@
+---
+// Curseur du site public : un petit rond terre cuite qui suit la souris avec un léger retard.
+// Sur un lien ou un bouton, il s'élargit en disque clair ; sur un élément marqué data-curseur="Mot"
+// (ou un lien vers la réservation), il devient un disque plein qui affiche le mot (« Réserver », « Voir »).
+// Seulement si le pointeur est fin et le mouvement autorisé. Le curseur natif est masqué par la classe
+// .dia-curseur-actif, posée par ce script : si le script ne tourne pas, rien ne change. Le curseur natif
+// revient sur les champs, les formulaires (.dia-panneau), la carte et tout élément [data-curseur-natif].
+---
+
+<div class="dia-curseur" aria-hidden="true">
+	<span class="dia-curseur__rond"></span>
+	<span class="dia-curseur__mot"></span>
+</div>
+
+<script>
+	const racine = document.documentElement;
+	const curseur = document.querySelector<HTMLElement>('.dia-curseur');
+	const mot = curseur?.querySelector<HTMLElement>('.dia-curseur__mot');
+	const fin = window.matchMedia('(hover: hover) and (pointer: fine)');
+	const reduit = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+	const ZONES_NATIVES = 'input, textarea, select, [contenteditable=""], [contenteditable="true"], .dia-panneau, .leaflet-container, [data-curseur-natif], iframe';
+	const CLIQUABLES = 'a[href], button, [role="button"], label[for], summary, [data-curseur]';
+
+	if (curseur && mot) {
+		let actif = false;
+		let x = -100;
+		let y = -100;
+		let cx = -100;
+		let cy = -100;
+		let boucle = 0;
+		let etat = '';
+
+		const poser = () => {
+			curseur.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
+		};
+		// Suivi amorti : la boucle s'arrête dès que le rond a rejoint la souris.
+		const suivre = () => {
+			cx += (x - cx) * 0.24;
+			cy += (y - cy) * 0.24;
+			if (Math.abs(x - cx) < 0.1 && Math.abs(y - cy) < 0.1) {
+				cx = x;
+				cy = y;
+				boucle = 0;
+			} else {
+				boucle = requestAnimationFrame(suivre);
+			}
+			poser();
+		};
+
+		const changerEtat = (nouveau: string, texte = '') => {
+			if (texte && mot.textContent !== texte) mot.textContent = texte;
+			if (nouveau === etat) return;
+			etat = nouveau;
+			curseur.dataset.etat = nouveau;
+		};
+
+		const analyser = (cible: Element | null) => {
+			if (!cible) return changerEtat('cache');
+			if (cible.closest(ZONES_NATIVES)) return changerEtat('cache');
+			const el = cible.closest<HTMLElement>(CLIQUABLES);
+			if (!el) return changerEtat('');
+			const etiquette = el.dataset.curseur ?? (el.matches('a[href*="/reservation"]') ? 'Réserver' : '');
+			if (etiquette) return changerEtat('mot', etiquette);
+			changerEtat('lien');
+		};
+
+		const bouger = (e: PointerEvent) => {
+			if (e.pointerType !== 'mouse') return changerEtat('cache');
+			x = e.clientX;
+			y = e.clientY;
+			if (curseur.dataset.vu !== 'oui') {
+				// Premier mouvement : le rond apparaît sous la souris, sans glisser depuis le coin.
+				cx = x;
+				cy = y;
+				curseur.dataset.vu = 'oui';
+				poser();
+			}
+			if (!boucle) boucle = requestAnimationFrame(suivre);
+		};
+		const survoler = (e: PointerEvent) => {
+			if (e.pointerType === 'mouse') analyser(e.target as Element);
+		};
+		const sortir = (e: PointerEvent) => {
+			if (!e.relatedTarget) changerEtat('cache');
+		};
+		const presser = () => curseur.classList.add('is-presse');
+		const relacher = () => curseur.classList.remove('is-presse');
+
+		const activer = () => {
+			const doit = fin.matches && !reduit.matches;
+			if (doit === actif) return;
+			actif = doit;
+			racine.classList.toggle('dia-curseur-actif', actif);
+			const methode = actif ? 'addEventListener' : 'removeEventListener';
+			window[methode]('pointermove', bouger as EventListener, { passive: true } as AddEventListenerOptions);
+			document[methode]('pointerover', survoler as EventListener);
+			document[methode]('pointerout', sortir as EventListener);
+			window[methode]('pointerdown', presser);
+			window[methode]('pointerup', relacher);
+			if (!actif) {
+				cancelAnimationFrame(boucle);
+				boucle = 0;
+				changerEtat('cache');
+			}
+		};
+		activer();
+		fin.addEventListener('change', activer);
+		reduit.addEventListener('change', activer);
+	}
+</script>

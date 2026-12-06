@@ -744,6 +744,58 @@ html.diamant-client-banned #dashboard-content > *:not([data-ban-guard]) {
 
 } /* fin @layer components */
 
+/* ---------- Curseur personnalisé (DiamantCurseur.astro) ----------
+   Rien n'est masqué tant que le script n'a pas posé .dia-curseur-actif sur <html>. */
+.dia-curseur { display: none; }
+html.dia-curseur-actif .dia-curseur {
+    display: block;
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 2147483000;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+}
+.dia-curseur:not([data-vu='oui']), .dia-curseur[data-etat='cache'] { opacity: 0; }
+.dia-curseur__rond {
+    --s: 0.12;
+    position: absolute;
+    left: -44px;
+    top: -44px;
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    background: var(--dia-terre);
+    transform: scale(var(--s));
+    transition: transform 0.5s var(--dia-ease), background-color 0.3s ease;
+}
+.dia-curseur.is-presse .dia-curseur__rond { transform: scale(calc(var(--s) * 0.82)); }
+.dia-curseur__mot {
+    position: absolute;
+    left: 0;
+    top: 0;
+    color: #fff;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.6);
+    transition: opacity 0.2s ease, transform 0.5s var(--dia-ease);
+}
+.dia-curseur[data-etat='lien'] .dia-curseur__rond { --s: 0.46; background: rgb(168 75 37 / 0.2); }
+.dia-curseur[data-etat='mot'] .dia-curseur__rond { --s: 1; background: var(--dia-encre); }
+.dia-curseur[data-etat='mot'] .dia-curseur__mot { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+
+html.dia-curseur-actif body,
+html.dia-curseur-actif :is(a, button, [role='button'], label, summary, [data-curseur]) { cursor: none; }
+/* Curseur natif conservé : champs, formulaires, carte (Leaflet garde sa main), zones marquées. */
+html.dia-curseur-actif :is(input, textarea, select, [contenteditable], .dia-panneau, [data-curseur-natif]) { cursor: auto; }
+html.dia-curseur-actif :is(.dia-panneau, [data-curseur-natif], .leaflet-container) :is(a, button, [role='button'], label, summary, select) { cursor: pointer; }
+
+
 /* ---------- Animations continues (CSS) ---------- */
 @keyframes dia-tourne { to { transform: rotate(360deg); } }
 @keyframes dia-coupe {
