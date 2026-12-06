@@ -1565,6 +1565,11 @@ textarea.dx-champ { min-height: 88px; line-height: 1.5; resize: vertical; }
 
 /* ---------- Coque ---------- */
 .dx-pro .dx-side { background: var(--dx-papier); border-right-color: var(--dx-filet); transition-duration: 0.22s; }
+/* La barre ne se laisse jamais comprimer par un contenu large (tableaux). */
+@media (min-width: 768px) {
+    .dx-pro .dx-side { min-width: var(--dx-side); transition: width 0.22s var(--dx-ease), min-width 0.22s var(--dx-ease); }
+    html.dx-pro[data-dx-replie='true'] .dx-side { min-width: var(--dx-side-replie); }
+}
 .dx-pro .dx-monogramme {
     width: 26px;
     height: 26px;

@@ -339,7 +339,7 @@ export default function DiamantDashboardOverview() {
 										<p className="text-[0.8125rem] text-dx-gris">Panier moyen</p>
 										<p><Chiffre valeur={vus.panier} euros className="mt-1 text-[1.375rem] text-dx-encre" /></p>
 									</a>
-									<button type="button" onClick={() => setShowNewClientsModal(true)} className="dx-ligne-survol block px-4 py-3.5 text-left" aria-haspopup="dialog">
+									<button type="button" onClick={() => setShowNewClientsModal(true)} className="dx-ligne-survol flex flex-col justify-start px-4 py-3.5 text-left" aria-haspopup="dialog">
 										<p className="text-[0.8125rem] text-dx-gris">Clients</p>
 										<p><Chiffre valeur={vus.newClients} className="mt-1 text-[1.375rem] text-dx-encre" /></p>
 									</button>

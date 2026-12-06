@@ -5,7 +5,7 @@ import { bornesPeriode, chargerRdvPeriode, libellePeriode, serieParCase } from '
 import DiamantNewClientsModal, { type PeriodClientDetail } from './DiamantNewClientsModal';
 import { ArrowUpRight } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
-import { Chiffre, Courbe, EASE, EnChargement, Pastille, Segments, Squelette } from './kit/primitives';
+import { Chiffre, Courbe, EASE, EnChargement, Segments, Squelette } from './kit/primitives';
 import { formatEuros, roundMoney } from '@/lib/money';
 
 // recharts (~350 Ko) n'est chargé que lorsque le graphique est affiché.
@@ -136,35 +136,32 @@ export default function DiamantPerformancePanel() {
 		reduit
 			? {}
 			: {
-				initial: { opacity: 0, y: 14 },
+				initial: { opacity: 0, y: 6 },
 				animate: { opacity: 1, y: 0 },
-				transition: { duration: 0.6, ease: EASE, delay: 0.05 * i },
+				transition: { duration: 0.3, ease: EASE, delay: 0.04 * i },
 			};
 
 	// Petite courbe : les mêmes points que le graphique (zéros compris).
 	const courbe = useMemo(() => serie.map((p) => p.ca), [serie]);
 
 	const ARC = 2 * Math.PI * 38;
+	const libelle = getRangeLabel(range);
 
 	return (
 		<div className="space-y-6">
-			{/* Sélecteur de période */}
-			<div className="flex flex-wrap items-center justify-between gap-3">
-				<div className="flex flex-wrap items-center gap-3">
-					<span className="text-sm font-semibold text-dx-encre">Période :</span>
-					<Segments<TimeRange>
-						label="Période"
-						value={range}
-						onChange={setRange}
-						options={[
-							{ value: 'week', label: '7 jours' },
-							{ value: 'month', label: '30 jours' },
-							{ value: 'year', label: '1 an' },
-							{ value: 'custom', label: 'Personnalisé' },
-						]}
-					/>
-				</div>
-
+			{/* Période */}
+			<div className="flex flex-wrap items-center gap-3">
+				<Segments<TimeRange>
+					label="Période"
+					value={range}
+					onChange={setRange}
+					options={[
+						{ value: 'week', label: '7 jours' },
+						{ value: 'month', label: '30 jours' },
+						{ value: 'year', label: '1 an' },
+						{ value: 'custom', label: 'Personnalisé' },
+					]}
+				/>
 				{range === 'custom' && (
 					<div className="flex flex-wrap items-center gap-2">
 						<input
@@ -172,7 +169,7 @@ export default function DiamantPerformancePanel() {
 							aria-label="Début de la période"
 							value={customStart}
 							onChange={e => setCustomStart(e.target.value)}
-							className="dx-champ !min-h-9 !w-auto !py-1.5 text-sm"
+							className="dx-champ !min-h-8 !w-auto !py-1 text-sm"
 						/>
 						<span className="text-sm text-dx-gris">au</span>
 						<input
@@ -180,162 +177,155 @@ export default function DiamantPerformancePanel() {
 							aria-label="Fin de la période"
 							value={customEnd}
 							onChange={e => setCustomEnd(e.target.value)}
-							className="dx-champ !min-h-9 !w-auto !py-1.5 text-sm"
+							className="dx-champ !min-h-8 !w-auto !py-1 text-sm"
 						/>
 					</div>
 				)}
+				<p className="text-[0.8125rem] text-dx-gris first-letter:uppercase sm:ml-auto">{libelle}</p>
 			</div>
 
 			{!pret ? (
-				<EnChargement label="Chargement des statistiques…" className="grid gap-4 lg:grid-cols-12">
-					<Squelette className="h-[260px] !rounded-[14px] lg:col-span-7" />
-					<Squelette className="h-[260px] !rounded-[14px] lg:col-span-5" />
-					<Squelette className="h-[380px] !rounded-[14px] lg:col-span-12" />
+				<EnChargement label="Chargement des statistiques…" className="space-y-6">
+					<Squelette className="h-[150px] w-full" />
+					<Squelette className="h-[360px] w-full" />
+					<div className="grid gap-6 lg:grid-cols-12">
+						<Squelette className="h-[260px] lg:col-span-7" />
+						<Squelette className="h-[260px] lg:col-span-5" />
+					</div>
 				</EnChargement>
 			) : (
-				<div className="grid gap-4 lg:grid-cols-12" aria-busy={loading}>
-					{/* Chiffre d'affaires */}
-					<motion.section {...apparition(0)} className="dx-carte flex flex-col p-6 sm:p-7 lg:col-span-7">
-						<div className="flex flex-wrap items-center justify-between gap-3">
-							<p className="text-sm font-semibold text-dx-encre">Chiffre d'Affaires</p>
-							<Pastille ton="terre" nu>{getRangeLabel(range)}</Pastille>
-						</div>
-						<Chiffre valeur={vus.ca} euros className="mt-6 text-[clamp(3rem,6vw,5rem)] text-dx-encre" />
-						<div className="mt-auto pt-6">
-							{courbe.length > 1 ? <Courbe valeurs={courbe} hauteur={64} /> : <div className="h-16 border-b border-dashed border-dx-filet-fort" />}
-						</div>
-					</motion.section>
-
-					{/* Activité, clients, panier */}
-					<motion.section {...apparition(1)} className="dx-carte flex flex-col divide-y divide-dx-filet lg:col-span-5">
-						<div className="flex items-end justify-between gap-4 px-6 py-5">
-							<div>
-								<p className="text-sm font-semibold text-dx-encre">Rendez-vous réalisés</p>
-								<p className="dx-meta mt-0.5">Activité</p>
+				<div className="space-y-6" aria-busy={loading}>
+					{/* Bande des chiffres clés */}
+					<motion.section {...apparition(0)} className="dx-carte grid overflow-hidden sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr]" aria-label="Chiffres clés">
+						<div className="border-b border-dx-filet p-4 sm:col-span-2 lg:col-span-1 lg:border-b-0 lg:border-r">
+							<p className="text-[0.8125rem] text-dx-gris">Chiffre d'affaires</p>
+							<Chiffre valeur={vus.ca} euros className="mt-1.5 text-[2rem] text-dx-encre" />
+							<div className="mt-2">
+								{courbe.length > 1 ? <Courbe valeurs={courbe} hauteur={36} /> : <div className="h-9 border-b border-dashed border-dx-filet-fort" />}
 							</div>
-							<Chiffre valeur={vus.rdv} className="text-[2.75rem] text-dx-encre" />
+						</div>
+						<div className="border-b border-dx-filet p-4 sm:border-r lg:border-b-0">
+							<p className="text-[0.8125rem] text-dx-gris">Rendez-vous réalisés</p>
+							<Chiffre valeur={vus.rdv} className="mt-1.5 text-[1.625rem] text-dx-encre" />
+						</div>
+						<div className="border-b border-dx-filet p-4 sm:border-b-0 lg:border-r">
+							<p className="text-[0.8125rem] text-dx-gris">Panier moyen</p>
+							<Chiffre valeur={vus.panier} euros className="mt-1.5 text-[1.625rem] text-dx-encre" />
 						</div>
 						<button
 							type="button"
 							onClick={() => setShowNewClientsModal(true)}
-							className="group flex items-end justify-between gap-4 px-6 py-5 text-left transition-colors hover:bg-dx-ivoire"
+							className="dx-ligne-survol flex flex-col justify-start p-4 text-left sm:border-l sm:border-dx-filet lg:border-l-0"
+							aria-haspopup="dialog"
 						>
-							<div>
-								<p className="text-sm font-semibold text-dx-encre">Nouveaux Clients</p>
-								<p className="mt-0.5 inline-flex items-center gap-1 text-xs font-semibold text-dx-gris group-hover:text-dx-terre">
-									Voir liste <ArrowUpRight size={12} />
-								</p>
-							</div>
-							<Chiffre valeur={vus.clients} className="text-[2.75rem] text-dx-encre" />
+							<p className="flex items-center justify-between gap-2 text-[0.8125rem] text-dx-gris">
+								Nouveaux clients <ArrowUpRight size={13} />
+							</p>
+							<Chiffre valeur={vus.clients} className="mt-1.5 text-[1.625rem] text-dx-encre" />
 						</button>
-						<div className="flex items-end justify-between gap-4 px-6 py-5">
-							<div>
-								<p className="text-sm font-semibold text-dx-encre">Panier Moyen</p>
-								<p className="dx-meta mt-0.5">Moyenne</p>
-							</div>
-							<Chiffre valeur={vus.panier} euros className="text-[2.75rem] text-dx-encre" />
-						</div>
 					</motion.section>
 
 					{/* Graphique d'évolution du CA */}
-					<motion.section {...apparition(2)} className="dx-carte p-6 sm:p-7 lg:col-span-12">
-						<div className="mb-6 flex flex-wrap items-start justify-between gap-3">
-							<div>
-								<h2 className="dx-h2">Évolution du Chiffre d'Affaires</h2>
-								<p className="dx-meta mt-1">Historique des recettes sur : {getRangeLabel(range)}</p>
-							</div>
-							<Pastille ton="neutre" nu>
+					<motion.section {...apparition(1)} className="dx-carte overflow-hidden">
+						<div className="dx-section-tete">
+							<h2 className="dx-h2">Évolution du chiffre d'affaires</h2>
+							<p className="dx-tabulaire text-xs text-dx-gris">
 								{appointments.length} prestation{appointments.length > 1 ? 's' : ''}
-							</Pastille>
+							</p>
 						</div>
 						{/* Graphique chargé à la demande : jamais pendant le rendu serveur (pret y vaut false). */}
-						<div className={loading ? 'opacity-50 transition-opacity' : 'transition-opacity'}>
-							<Suspense fallback={<Squelette className="h-[300px] w-full !rounded-xl" />}>
+						<div className={`px-2 pb-3 pt-5 sm:px-4 ${loading ? 'opacity-50 transition-opacity' : 'transition-opacity'}`}>
+							<Suspense fallback={<Squelette className="h-[280px] w-full" />}>
 								<DiamantRevenueChart serie={serie} />
 							</Suspense>
 						</div>
 					</motion.section>
 
-					{/* Top prestations */}
-					<motion.section {...apparition(3)} className="dx-carte p-6 sm:p-7 lg:col-span-7">
-						<h2 className="dx-h2">Top Prestations</h2>
-						<p className="dx-meta mt-1">{getRangeLabel(range)}</p>
-						<ol className="mt-6 space-y-5">
-							{topServices.length === 0 ? (
-								<li className="py-6 text-center text-sm text-dx-gris">Aucune prestation sur la période</li>
-							) : (
-								topServices.map((svc, i) => (
-									<li key={svc.name}>
-										<div className="mb-2 flex items-baseline justify-between gap-3">
-											<span className="flex min-w-0 items-baseline gap-3">
-												<span className="font-heading text-sm italic text-dx-terre">{String(i + 1).padStart(2, '0')}</span>
-												<span className="truncate text-[0.9375rem] font-medium text-dx-encre">{svc.name} <span className="text-dx-gris">({svc.count}x)</span></span>
-											</span>
-											<span className="dx-tabulaire shrink-0 text-sm">
-												<span className="font-semibold text-dx-encre">{svc.percentage}%</span>
-												<span className="ml-2 text-dx-gris">({formatEuros(svc.ca)})</span>
-											</span>
-										</div>
-										<div className="h-1.5 w-full overflow-hidden rounded-full bg-dx-ivoire-2">
-											<motion.div
-												className="h-full rounded-full bg-dx-terre"
-												initial={reduit ? false : { width: 0 }}
-												animate={{ width: `${svc.percentage}%` }}
-												transition={{ duration: 0.9, ease: EASE, delay: 0.2 + i * 0.08 }}
-												style={reduit ? { width: `${svc.percentage}%` } : undefined}
-											/>
-										</div>
-									</li>
-								))
-							)}
-						</ol>
-					</motion.section>
+					<div className="grid items-start gap-6 lg:grid-cols-12">
+						{/* Prestations les plus demandées */}
+						<motion.section {...apparition(2)} className="dx-carte overflow-hidden lg:col-span-7">
+							<div className="dx-section-tete">
+								<h2 className="dx-h2">Prestations les plus demandées</h2>
+							</div>
+							<ol className="dx-liste">
+								{topServices.length === 0 ? (
+									<li className="px-4 py-8 text-center text-sm text-dx-gris">Aucune prestation sur la période.</li>
+								) : (
+									topServices.map((svc, i) => (
+										<li key={svc.name} className="px-4 py-3">
+											<div className="mb-2 flex items-baseline justify-between gap-3">
+												<span className="flex min-w-0 items-baseline gap-3">
+													<span className="dx-tabulaire text-xs text-dx-sable">{String(i + 1).padStart(2, '0')}</span>
+													<span className="truncate text-sm font-medium text-dx-encre">
+														{svc.name} <span className="font-normal text-dx-gris">({svc.count} fois)</span>
+													</span>
+												</span>
+												<span className="dx-tabulaire shrink-0 text-sm">
+													<span className="font-semibold text-dx-encre">{svc.percentage} %</span>
+													<span className="ml-2 text-dx-gris">{formatEuros(svc.ca)}</span>
+												</span>
+											</div>
+											<div className="h-1 w-full overflow-hidden bg-dx-ivoire-2">
+												<motion.div
+													className="h-full bg-dx-terre"
+													initial={reduit ? false : { width: 0 }}
+													animate={{ width: `${svc.percentage}%` }}
+													transition={{ duration: 0.6, ease: EASE, delay: 0.1 + i * 0.05 }}
+													style={reduit ? { width: `${svc.percentage}%` } : undefined}
+												/>
+											</div>
+										</li>
+									))
+								)}
+							</ol>
+						</motion.section>
 
-					{/* Fidélité */}
-					<motion.section {...apparition(4)} className="dx-carte dx-carte--nuit flex flex-col p-6 sm:p-7 lg:col-span-5">
-						<h2 className="font-heading text-[1.375rem] font-normal tracking-[-0.02em] text-dx-creme">Fidélité Clientèle</h2>
-						<p className="mt-1 text-sm text-dx-sable">Part des clients venus plus d'une fois sur la période</p>
-						<div className="my-6 flex items-center justify-center">
-							<div className="relative grid h-48 w-48 place-items-center">
-								<svg className="absolute inset-0 h-full w-full -rotate-90" viewBox="0 0 100 100" aria-hidden="true">
-									<circle cx="50" cy="50" r="38" fill="none" stroke="var(--dx-filet-nuit)" strokeWidth="7" />
-									<motion.circle
-										cx="50"
-										cy="50"
-										r="38"
-										fill="none"
-										stroke="var(--dx-terre-clair)"
-										strokeWidth="7"
-										strokeLinecap="round"
-										strokeDasharray={ARC}
-										initial={reduit ? false : { strokeDashoffset: ARC }}
-										animate={{ strokeDashoffset: ARC * (1 - retentionRate / 100) }}
-										transition={{ duration: 1.3, ease: EASE, delay: 0.3 }}
-										style={reduit ? { strokeDashoffset: ARC * (1 - retentionRate / 100) } : undefined}
-									/>
-								</svg>
-								<div className="text-center">
-									<Chiffre valeur={vus.retention} suffixe="%" className="block text-5xl text-white" />
-									<span className="mt-1 block text-xs text-dx-sable">Rétention</span>
+						{/* Fidélité */}
+						<motion.section {...apparition(3)} className="dx-carte overflow-hidden lg:col-span-5">
+							<div className="dx-section-tete">
+								<h2 className="dx-h2">Fidélité</h2>
+							</div>
+							<div className="flex items-center gap-5 px-4 py-5">
+								<div className="relative grid h-28 w-28 flex-none place-items-center">
+									<svg className="absolute inset-0 h-full w-full -rotate-90" viewBox="0 0 100 100" aria-hidden="true">
+										<circle cx="50" cy="50" r="38" fill="none" stroke="var(--dx-ivoire-2)" strokeWidth="6" />
+										<motion.circle
+											cx="50"
+											cy="50"
+											r="38"
+											fill="none"
+											stroke="var(--dx-terre)"
+											strokeWidth="6"
+											strokeDasharray={ARC}
+											initial={reduit ? false : { strokeDashoffset: ARC }}
+											animate={{ strokeDashoffset: ARC * (1 - retentionRate / 100) }}
+											transition={{ duration: 0.9, ease: EASE, delay: 0.2 }}
+											style={reduit ? { strokeDashoffset: ARC * (1 - retentionRate / 100) } : undefined}
+										/>
+									</svg>
+									<Chiffre valeur={vus.retention} suffixe=" %" className="text-[1.375rem] text-dx-encre" />
 								</div>
+								<p className="text-sm leading-relaxed text-dx-encre-2">
+									<b className="font-semibold text-dx-encre">Taux de retour.</b> Part des clients venus plus d'une fois sur la période.
+								</p>
 							</div>
-						</div>
-						<div className="mt-auto grid grid-cols-2 gap-px overflow-hidden rounded-xl bg-dx-filet-nuit">
-							<div className="bg-dx-nuit-2 p-4 text-center">
-								<Chiffre valeur={vus.rdv} className="text-3xl text-dx-creme" />
-								<p className="mt-1 text-xs text-dx-sable">Visites totales</p>
+							<div className="grid grid-cols-2 divide-x divide-dx-filet border-t border-dx-filet">
+								<div className="px-4 py-3">
+									<p className="text-[0.8125rem] text-dx-gris">Visites</p>
+									<Chiffre valeur={vus.rdv} className="mt-1 text-[1.375rem] text-dx-encre" />
+								</div>
+								<button
+									type="button"
+									onClick={() => setShowNewClientsModal(true)}
+									className="dx-ligne-survol px-4 py-3 text-left"
+									title="Voir la liste des clients"
+								>
+									<p className="text-[0.8125rem] text-dx-gris">Nouveaux clients</p>
+									<Chiffre valeur={vus.clients} prefixe="+" className="mt-1 text-[1.375rem] text-dx-encre" />
+								</button>
 							</div>
-							<button
-								type="button"
-								onClick={() => setShowNewClientsModal(true)}
-								className="bg-dx-nuit-2 p-4 text-center transition-colors hover:bg-[#30261f]"
-								title="Cliquer pour voir la liste"
-							>
-								<Chiffre valeur={vus.clients} prefixe="+" className="text-3xl text-dx-terre-clair" />
-								<p className="mt-1 text-xs text-dx-sable">Nouveaux clients</p>
-							</button>
-						</div>
-					</motion.section>
+						</motion.section>
+					</div>
 				</div>
 			)}
 
