@@ -185,8 +185,8 @@ export default function ServicesPanel() {
 			<EnChargement>
 				<div className="dx-carte divide-y divide-dx-filet overflow-hidden">
 					{[0, 1, 2, 3].map((i) => (
-						<div key={i} className="flex items-center gap-4 p-4">
-							<Squelette className="h-14 w-14 !rounded-xl" />
+						<div key={i} className="flex items-center gap-4 px-4 py-3">
+							<Squelette className="h-10 w-10" />
 							<div className="flex-1 space-y-2">
 								<Squelette className="h-4 w-1/3" />
 								<Squelette className="h-3 w-1/2" />
@@ -206,15 +206,12 @@ export default function ServicesPanel() {
 		<div>
 			{/* Carte des prestations, sur toute la largeur */}
 			<section>
-				<div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-					<div>
-						<h2 className="dx-h2">Mes prestations</h2>
-						<p className="dx-meta mt-1">
-							<span className="dx-tabulaire font-semibold text-dx-encre">{services.length}</span> prestation{services.length > 1 ? 's' : ''} · {actives} visible{actives > 1 ? 's' : ''} sur le site
-						</p>
-					</div>
+				<div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+					<p className="dx-meta">
+						<span className="dx-tabulaire font-semibold text-dx-encre">{services.length}</span> prestation{services.length > 1 ? 's' : ''}, dont {actives} visible{actives > 1 ? 's' : ''} sur le site
+					</p>
 					<button type="button" onClick={nouvellePrestation} className="dx-btn">
-						<Plus size={16} />
+						<Plus size={15} />
 						Nouvelle prestation
 					</button>
 				</div>
@@ -228,40 +225,52 @@ export default function ServicesPanel() {
 							action={<button type="button" onClick={nouvellePrestation} className="dx-btn dx-btn--sm"><Plus size={14} /> Ajouter</button>}
 						/>
 					) : (
+						<>
+						{/* En-têtes de colonnes (bureau) */}
+						<div className="hidden grid-cols-[minmax(0,1fr)_6rem_6rem_8.5rem_2.5rem] items-center gap-x-4 border-b border-dx-filet bg-dx-papier px-4 py-2 text-xs font-medium text-dx-gris sm:grid" aria-hidden="true">
+							<span>Prestation</span>
+							<span className="text-right">Durée</span>
+							<span className="text-right">Prix</span>
+							<span>Sur le site</span>
+							<span />
+						</div>
 						<ul className="divide-y divide-dx-filet">
 							{services.map((service, i) => (
 								<motion.li
 									key={service.id}
-									initial={reduit ? false : { opacity: 0, y: 8 }}
-									animate={{ opacity: 1, y: 0 }}
-									transition={{ duration: 0.45, ease: EASE, delay: Math.min(i * 0.05, 0.4) }}
+									initial={reduit ? false : { opacity: 0 }}
+									animate={{ opacity: 1 }}
+									transition={{ duration: 0.25, ease: EASE, delay: Math.min(i * 0.03, 0.2) }}
 									className={cx(
-										'grid grid-cols-[3.5rem_1fr_auto] items-center gap-x-4 gap-y-2 px-4 py-4 transition-colors sm:grid-cols-[4rem_1fr_auto_auto_auto] sm:px-5',
-										editingId === service.id && 'bg-dx-terre-pale/60',
-										!service.is_active && 'opacity-70'
+										'grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-4 gap-y-2 px-4 py-3 transition-colors duration-150 hover:bg-dx-papier sm:grid-cols-[minmax(0,1fr)_6rem_6rem_8.5rem_2.5rem]',
+										editingId === service.id && '!bg-[#efece8]'
 									)}
 								>
-									<img
-										src={service.image_url || getServiceImageFallback(service.name)}
-										alt={service.name}
-										width={64}
-										height={64}
-										loading="lazy"
-										decoding="async"
-										className="h-14 w-14 rounded-xl object-cover sm:h-16 sm:w-16"
-									/>
-									<div className="min-w-0">
-										<p className="dx-h3 truncate">{service.name}</p>
-										<p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-dx-gris">
-											<span>{service.category || 'Femmes'}</span>
-											<span aria-hidden="true">·</span>
-											<span className="inline-flex items-center gap-1 dx-tabulaire"><Clock size={13} /> {service.duration_minutes} min</span>
-										</p>
+									<div className={cx('flex min-w-0 items-center gap-3', !service.is_active && 'opacity-60')}>
+										<img
+											src={service.image_url || getServiceImageFallback(service.name)}
+											alt=""
+											width={40}
+											height={40}
+											loading="lazy"
+											decoding="async"
+											className="h-10 w-10 flex-none rounded-md object-cover"
+										/>
+										<div className="min-w-0">
+											<p className="truncate text-sm font-semibold text-dx-encre">{service.name}</p>
+											<p className="mt-0.5 text-xs text-dx-gris">
+												{service.category || 'Femmes'}
+												<span className="dx-tabulaire sm:hidden">, {service.duration_minutes} min</span>
+											</p>
+										</div>
 									</div>
-									<p className="dx-chiffre text-right text-[1.75rem] text-dx-encre sm:order-none">
-										{service.price}<span className="ml-0.5 text-lg">€</span>
+									<p className="dx-tabulaire hidden items-center justify-end gap-1 text-sm text-dx-encre-2 sm:flex">
+										<Clock size={13} className="text-dx-sable" /> {service.duration_minutes} min
 									</p>
-									<div className="col-span-2 col-start-2 flex items-center gap-2 sm:col-span-1 sm:col-start-auto">
+									<p className="dx-tabulaire text-right text-sm font-semibold text-dx-encre">
+										{service.price} €
+									</p>
+									<div className="col-span-2 col-start-1 flex items-center gap-2 pl-[52px] sm:col-span-1 sm:col-start-auto sm:pl-0">
 										<button
 											type="button"
 											role="switch"
@@ -270,15 +279,15 @@ export default function ServicesPanel() {
 											className="group inline-flex items-center gap-2 rounded-full py-1 pr-1 text-xs font-semibold"
 											title={service.is_active ? 'Masquer du site' : 'Afficher sur le site'}
 										>
-											<span aria-hidden="true" className={cx('relative inline-block h-5 w-9 flex-none rounded-full transition-colors', service.is_active ? 'bg-dx-ok' : 'bg-dx-filet-fort')}>
-												<span className={cx('absolute left-0 top-0.5 block h-4 w-4 rounded-full bg-white shadow transition-transform', service.is_active ? 'translate-x-[18px]' : 'translate-x-0.5')} />
+											<span aria-hidden="true" className={cx('relative inline-block h-[18px] w-8 flex-none rounded-full transition-colors duration-150', service.is_active ? 'bg-dx-encre' : 'bg-dx-filet-fort')}>
+												<span className={cx('absolute left-0 top-[2px] block h-[14px] w-[14px] rounded-full bg-white transition-transform duration-150', service.is_active ? 'translate-x-[16px]' : 'translate-x-[2px]')} />
 											</span>
-											<span className={cx('w-14 text-left', service.is_active ? 'text-dx-ok' : 'text-dx-gris')}>
-												{service.is_active ? 'Active' : 'Masquée'}
+											<span className={cx('w-16 text-left font-medium', service.is_active ? 'text-dx-encre' : 'text-dx-gris')}>
+												{service.is_active ? 'Visible' : 'Masquée'}
 											</span>
 										</button>
 									</div>
-									<div className="row-start-1 col-start-3 justify-self-end sm:row-start-auto sm:col-start-auto">
+									<div className="col-start-3 row-start-1 justify-self-end sm:col-start-auto sm:row-start-auto">
 										<MenuActions label={`Actions pour ${service.name}`}>
 											<button type="button" role="menuitem" onClick={() => handleEdit(service)}>
 												<Pencil size={15} /> Modifier
@@ -291,6 +300,7 @@ export default function ServicesPanel() {
 								</motion.li>
 							))}
 						</ul>
+						</>
 					)}
 				</div>
 			</section>
@@ -300,7 +310,7 @@ export default function ServicesPanel() {
 				ouvert={panneauOuvert}
 				onClose={fermerFormulaire}
 				largeur={520}
-				entete={<p className="mb-1 text-sm text-dx-gris">{modeEdition ? 'Modification' : 'Nouvelle entrée'}</p>}
+				entete={<p className="mb-1 text-xs text-dx-gris">Prestations</p>}
 				titre={modeEdition ? 'Modifier la prestation' : 'Ajouter une prestation'}
 				pied={
 					<div className="flex flex-wrap items-center gap-3">
@@ -346,7 +356,7 @@ export default function ServicesPanel() {
 					<div className="sm:col-span-2">
 						<span className="dx-champ-label">Photo (optionnelle)</span>
 						{imageFile ? (
-							<div className="flex items-center gap-4 rounded-xl border border-dx-filet bg-dx-ivoire p-3">
+							<div className="flex items-center gap-4 rounded-lg border border-dx-filet bg-dx-papier p-3">
 								<img src={URL.createObjectURL(imageFile)} alt="Aperçu de la photo" className="h-16 w-16 rounded-lg object-cover" />
 								<button type="button" onClick={() => setImageFile(null)} className="dx-btn dx-btn--sm dx-btn--fantome !text-dx-alerte">
 									Retirer la photo
@@ -355,9 +365,9 @@ export default function ServicesPanel() {
 						) : (
 							<label
 								htmlFor="image"
-								className="flex cursor-pointer items-center gap-3 rounded-xl border border-dashed border-dx-filet-fort bg-dx-ivoire px-4 py-4 text-sm text-dx-gris transition-colors hover:border-dx-terre hover:text-dx-encre focus-within:border-dx-terre"
+								className="flex cursor-pointer items-center gap-3 rounded-lg border border-dashed border-dx-filet-fort bg-dx-papier px-4 py-3.5 text-sm text-dx-gris transition-colors hover:border-dx-encre hover:text-dx-encre focus-within:border-dx-terre"
 							>
-								<ImagePlus size={20} className="text-dx-terre" />
+								<ImagePlus size={18} className="text-dx-gris" />
 								<span>Choisir une photo, recadrée au carré avant l'envoi</span>
 								<input id="image" type="file" accept="image/*" onChange={handleFileChange} className="sr-only" />
 							</label>
