@@ -11,8 +11,7 @@ const siteConfig = await getSiteConfig(Astro.url.pathname, Astro.cookies);
 	<section class="dia-tetepage min-h-[80svh]">
 		<div class="dia-wrap dia-grille items-end">
 			<div class="dia-col-texte">
-				<p class="dia-num mb-8"><b>404</b> Page introuvable</p>
-				<h1 class="dia-display" data-split="load">Cette page <em>n'existe pas.</em></h1>
+				<h1 class="dia-display" data-split="load">Cette page <em>n'existe pas.</em><sup class="dia-renvoi" aria-hidden="true">404</sup></h1>
 				<p class="dia-lead mt-8" data-reveal="fade">Le lien est peut-être ancien, ou l'adresse mal recopiée.</p>
 				<div class="mt-10 flex flex-wrap gap-3" data-reveal data-reveal-delay="100">
 					<a href="/demo-diamant/" class="dia-btn">Retour à l'accueil</a>

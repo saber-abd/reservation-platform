@@ -1,5 +1,5 @@
 ---
-// En-tête des pages intérieures : repère, très grand titre révélé ligne par ligne au chargement
+// En-tête des pages intérieures : très grand titre (numéro de rubrique en exposant) révélé ligne par ligne au chargement
 // (data-split="load", script du layout), chapeau à droite, photo facultative dévoilée par un masque
 // (data-masque : le conteneur est observé, son enfant découvert de haut en bas).
 import DiamantPicture from '@/components/diamant/DiamantPicture.astro';
@@ -14,11 +14,10 @@ interface Props {
 const { rubrique, numero, image } = Astro.props;
 ---
 
-<header class="dia-tetepage">
+<header class="dia-tetepage" aria-label={rubrique}>
 	<div class="dia-wrap">
-		<p class="dia-num mb-8">{numero && <b>{numero}</b>} {rubrique}</p>
 		<div class="dia-tetepage__grille">
-			<h1 class="dia-h1" data-split="load"><slot name="titre" /></h1>
+			<h1 class="dia-h1" data-split="load"><slot name="titre" />{numero && <sup class="dia-renvoi" aria-hidden="true">{numero}</sup>}</h1>
 			<div class="dia-lead" data-reveal="fade" data-reveal-delay="250"><slot /></div>
 		</div>
 		{image && (

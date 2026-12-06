@@ -210,7 +210,7 @@ export default function ReservationForm() {
 		<form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-8">
 			{/* Étape 1 : service */}
 			<div>
-				<p className="text-sm font-semibold text-stone-900">1. Choisissez une prestation</p>
+				<p className="flex items-baseline gap-3 border-b border-border pb-3 font-heading text-xl leading-tight text-stone-900"><span className="italic text-primary">01</span>Choisissez une prestation</p>
 				<div className="mt-3">
 					<select
 						value={selectedServiceId}
@@ -232,7 +232,7 @@ export default function ReservationForm() {
 
 			{/* Étape 2 : date + créneau */}
 			<div>
-				<p className="text-sm font-semibold text-stone-900">2. Choisissez un jour puis un créneau</p>
+				<p className="flex items-baseline gap-3 border-b border-border pb-3 font-heading text-xl leading-tight text-stone-900"><span className="italic text-primary">02</span>Choisissez un jour puis un créneau</p>
 				<div className="mt-3 flex flex-wrap items-end gap-3">
 					<div>
 						<label className="text-sm text-stone-700" htmlFor="date">
@@ -291,7 +291,7 @@ export default function ReservationForm() {
 
 			{/* Étape 3 : coordonnées */}
 			<div>
-				<p className="text-sm font-semibold text-stone-900">3. Vos coordonnées</p>
+				<p className="flex items-baseline gap-3 border-b border-border pb-3 font-heading text-xl leading-tight text-stone-900"><span className="italic text-primary">03</span>Vos coordonnées</p>
 				<div className="mt-3 flex flex-col gap-4">
 					<div>
 						<label className="text-sm text-stone-700" htmlFor="clientName">

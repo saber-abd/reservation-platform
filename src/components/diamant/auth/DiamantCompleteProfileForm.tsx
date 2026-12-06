@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { enrollClientInDemo, getDemoTag } from '@/lib/queries';
-import { Sparkles, ArrowRight, Phone, User, Mail, Scissors } from 'lucide-react';
+import { ArrowRight, Phone, User, Mail, Scissors } from 'lucide-react';
 import { MAX_NAME_LENGTH } from '@/lib/limits';
 
 interface CompleteProfileFormProps {
@@ -87,11 +87,8 @@ export default function CompleteProfileForm({ user, targetDemo, onCompleted }: C
 						alt="Avatar" 
 						className="w-full h-full rounded-full object-cover border-2 border-primary shadow-md bg-white p-0.5" 
 					/>
-					<div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-deep-teal-600 text-white flex items-center justify-center text-xs shadow-sm">
-						<Sparkles size={12} />
-					</div>
 				</div>
-				<h2 className="text-2xl font-black text-stone-900 tracking-tight">Finaliser votre compte</h2>
+				<h2 className="font-heading text-3xl leading-tight text-stone-900">Finaliser votre compte</h2>
 				<p className="text-xs text-stone-500 mt-1 max-w-sm mx-auto leading-relaxed">
 					Quelques informations complémentaires pour préparer au mieux vos futures réservations et vos rappels de rendez-vous.
 				</p>

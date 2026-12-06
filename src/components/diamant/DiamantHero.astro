@@ -23,13 +23,13 @@ const tel = business.phone.replace(/[^\d+]/g, '');
 	<div class="dia-wrap">
 		<div class="dia-hero__haut">
 			<div>
-				<p class="dia-num mb-8" data-hero-fade><b>{business.activity}</b> {ville}</p>
 				<h1 id="hero-titre" class="dia-display" data-hero-titre>
 					Coupe, couleur,<br />coiffage.<br /><em>Sans attente.</em>
 				</h1>
 			</div>
 			<div class="dia-hero__infos">
 				<p class="dia-lead" data-hero-fade>
+					<span class="dia-lead__fort">{business.activity} à {ville}.</span>
 					On vous reçoit à l'heure réservée. La prestation, sa durée et son prix
 					s'affichent avant de valider le créneau.
 				</p>
@@ -69,7 +69,7 @@ const tel = business.phone.replace(/[^\d+]/g, '');
 					<DiamantPicture {...images.hero} sizes="(min-width: 1440px) 1340px, 94vw" prioritaire />
 				</div>
 			</div>
-			<a href={`${base}/reservation`} class="dia-hero__badge" aria-label="Réserver un rendez-vous">
+			<a href={`${base}/reservation`} class="dia-hero__badge" aria-label="Réserver un rendez-vous" data-curseur="Réserver">
 				<span class="block h-full w-full" data-hero-fade><Diamant3DLogo name={business.name} /></span>
 			</a>
 		</div>

@@ -282,25 +282,18 @@ export default function SignupForm({ basePath: propBasePath }: SignupFormProps =
 	if (pendingConfirmationEmail) {
 		const basePath = getEffectiveBasePath();
 		return (
-			<div className="flex flex-col gap-5 rounded-2xl bg-stone-50 border border-stone-200 p-6 text-stone-800">
-				<div className="flex items-center gap-3">
-					<div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-100 text-amber-700">
-						<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-							<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
-						</svg>
-					</div>
-					<div>
-						<h3 className="text-base font-bold text-stone-900">Vérifiez votre boîte mail</h3>
-						<p className="text-xs text-stone-500">{pendingConfirmationEmail}</p>
-					</div>
+			<div className="flex flex-col gap-5 text-stone-800">
+				<div>
+					<h3 className="font-heading text-2xl leading-tight text-stone-900">Vérifiez votre boîte mail</h3>
+					<p className="mt-1 text-sm text-stone-500">{pendingConfirmationEmail}</p>
 				</div>
 
 				<p className="text-sm text-stone-600 leading-relaxed">
 					Un lien d'activation a été envoyé. Cliquez dessus pour finaliser la création de votre compte.
 				</p>
 
-				<div className="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-900">
-					<p className="font-semibold mb-1">⚠️ Important : vérifiez vos Spams / Courriers indésirables</p>
+				<div className="border-l-2 border-primary pl-4 text-sm text-stone-700">
+					<p className="font-semibold mb-1 text-stone-900">Pensez à regarder dans les courriers indésirables</p>
 					<p>L'email d'activation peut parfois être classé automatiquement comme spam par votre messagerie.</p>
 				</div>
 
@@ -332,7 +325,7 @@ export default function SignupForm({ basePath: propBasePath }: SignupFormProps =
 							<path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335" />
 							<path d="M1 1h22v22H1z" fill="none" />
 						</svg>
-						Continuer avec Google (Instantané)
+						Continuer avec Google
 					</button>
 				</div>
 			</div>

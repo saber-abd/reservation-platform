@@ -18,9 +18,8 @@ const fmt = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 });
 	<section class="dia-avis dia-sombre" data-avis aria-labelledby="avis-titre">
 		<div class="dia-wrap dia-avis__tete">
 			<div>
-				<p class="dia-num"><b>{numero}</b> Avis des clients</p>
-				<h2 id="avis-titre" class="dia-h2 mt-6" data-split>
-					Ce qu'on en dit <em>en sortant.</em>
+				<h2 id="avis-titre" class="dia-h2" data-split>
+					Ce qu'on en dit <em>en sortant.</em><sup class="dia-renvoi" aria-hidden="true">{numero}</sup>
 				</h2>
 			</div>
 			<p class="dia-lead">
@@ -34,9 +33,8 @@ const fmt = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 });
 				{avis.map((a) => (
 					<li class="dia-avis__carte">
 						<figure class="contents">
-							<p class="dia-avis__etoiles" aria-label={`Note : ${a.rating} sur 5`}>{'★'.repeat(a.rating)}{'☆'.repeat(Math.max(0, 5 - a.rating))}</p>
 							<blockquote class="dia-avis__citation">« {a.comment} »</blockquote>
-							<figcaption>{a.name}<span class="dia-chiffre">{a.rating}/5</span></figcaption>
+							<figcaption>{a.name}<span class="dia-chiffre"><span class="sr-only">Note : </span>{a.rating}<span class="dia-avis__sur">/5</span></span></figcaption>
 						</figure>
 					</li>
 				))}

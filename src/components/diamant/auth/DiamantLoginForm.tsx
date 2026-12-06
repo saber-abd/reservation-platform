@@ -9,7 +9,6 @@ import { getBannedClientRecord, checkIsClientBannedInDb, loadProContext } from '
 import { clearRejectedSession, consumeBanErrorFromUrl, fetchBanNotice, isBannedAuthError, takeStoredBanNotice, type BanNotice } from '@/lib/ban';
 import BanNoticeDiamant from '@/components/diamant/auth/DiamantBanNotice';
 import CompleteProfileForm from '@/components/diamant/auth/DiamantCompleteProfileForm';
-import { ShieldAlert } from 'lucide-react';
 
 const schema = z.object({
 	email: z.string().email('Email invalide'),
@@ -323,16 +322,15 @@ export default function LoginForm({ basePath: propBasePath }: LoginFormProps = {
 			</div>
 			{ban && <BanNoticeDiamant notice={ban} basePath={getEffectiveBasePath()} />}
 			{error && (
-				<div className="rounded-2xl bg-rose-50 border border-rose-200 p-4 text-xs md:text-sm text-rose-800 animate-in fade-in">
-					<div className="font-bold flex items-center gap-2 mb-1 text-rose-900">
-						<ShieldAlert size={16} className="text-primary shrink-0" />
+				<div className="border-l-2 border-rose-700 bg-white py-3 pl-4 pr-3 text-sm text-rose-900 animate-in fade-in">
+					<div className="font-semibold mb-1 text-rose-950">
 						<span>{error.includes('suspendu') || error.includes('refusée') ? 'Accès suspendu' : 'Erreur'}</span>
 					</div>
 					<p className="leading-relaxed">{error}</p>
 				</div>
 			)}
 			{unconfirmedEmail && (
-				<div className="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-800">
+				<div className="border-l-2 border-primary bg-white py-3 pl-4 pr-3 text-sm text-stone-700">
 					<p className="mb-2">Le message de confirmation a pu être filtré comme spam.</p>
 					<button
 						type="button"

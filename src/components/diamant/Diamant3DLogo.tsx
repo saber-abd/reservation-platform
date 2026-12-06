@@ -15,7 +15,7 @@ interface Props {
 const RAYON = 80;
 const CIRCONFERENCE = 2 * Math.PI * RAYON;
 
-export default function Diamant3DLogo({ name, suffix = 'coupe · couleur · coiffage', className = '' }: Props) {
+export default function Diamant3DLogo({ name, suffix = 'coupe, couleur, coiffage', className = '' }: Props) {
 	const idChemin = 'dia-logo-cercle';
 	return (
 		<svg className={`dia-logo ${className}`} viewBox="0 0 200 200" role="img" aria-label={`Logo de ${name}`}>
@@ -27,7 +27,7 @@ export default function Diamant3DLogo({ name, suffix = 'coupe · couleur · coif
 				<text>
 					<textPath href={`#${idChemin}`} textLength={CIRCONFERENCE - 6} lengthAdjust="spacing">
 						<tspan data-diamant-business-name>{name}</tspan>
-						{` — ${suffix} — `}
+						{` / ${suffix} / `}
 					</textPath>
 				</text>
 			</g>

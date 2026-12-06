@@ -17,8 +17,7 @@ const itineraire = `https://www.openstreetmap.org/directions?to=${business.lat}%
 <section class="dia-section" aria-labelledby="acces-titre">
 	<div class="dia-wrap dia-grille items-start">
 		<div class="dia-col-moitie-g">
-			<p class="dia-num"><b>{numero}</b> Accès</p>
-			<h2 id="acces-titre" class="dia-h2 mt-6" data-split>Venir <em>au salon.</em></h2>
+			<h2 id="acces-titre" class="dia-h2" data-split>Venir <em>au salon.</em><sup class="dia-renvoi" aria-hidden="true">{numero}</sup></h2>
 			<p class="dia-acces__adresse mt-10" data-reveal>{business.address}</p>
 			<p class="mt-4 flex flex-wrap gap-x-6 gap-y-2" data-reveal data-reveal-delay="80">
 				<a href={`tel:${tel}`} class="dia-lien dia-chiffre">{business.phone}</a>
@@ -33,7 +32,7 @@ const itineraire = `https://www.openstreetmap.org/directions?to=${business.lat}%
 				))}
 			</dl>
 			<div class="mt-10 flex flex-wrap gap-3" data-reveal data-reveal-delay="200">
-				<a href="/demo-diamant/reservation" class="dia-btn">
+				<a href="/demo-diamant/reservation" class="dia-btn" data-curseur="Réserver">
 					Réserver
 					<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" /></svg>
 				</a>

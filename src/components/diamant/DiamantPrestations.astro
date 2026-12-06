@@ -42,9 +42,8 @@ const Titre = titreH1 ? 'h1' : 'h2';
 		</div>
 
 		<div>
-			<p class="dia-num"><b>{numero}</b> Prestations et tarifs</p>
-			<Titre id="presta-titre" class="dia-h2 mt-6" data-split={titreH1 ? 'load' : ''}>
-				La carte du salon, <em>prix affichés.</em>
+			<Titre id="presta-titre" class="dia-h2" data-split={titreH1 ? 'load' : ''}>
+				La carte du salon, <em>prix affichés.</em><sup class="dia-renvoi" aria-hidden="true">{numero}</sup>
 			</Titre>
 			<p class="dia-texte mt-6">
 				Les prix comprennent le shampoing et le coiffage, sauf mention contraire. Une coloration
@@ -63,7 +62,7 @@ const Titre = titreH1 ? 'h1' : 'h2';
 							<span class="dia-presta__prix">{p.prix}</span>
 							<span class="dia-presta__duree">{p.duree}</span>
 						</div>
-						<a href={p.id ? `${base}/reservation?service=${p.id}` : `${base}/reservation`} class="dia-lien dia-presta__go text-[0.9375rem]" aria-label={`Réserver : ${p.nom}`}>
+						<a href={p.id ? `${base}/reservation?service=${p.id}` : `${base}/reservation`} class="dia-lien dia-presta__go text-[0.9375rem]" aria-label={`Réserver : ${p.nom}`} data-curseur="Réserver">
 							Réserver
 							<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" /></svg>
 						</a>
