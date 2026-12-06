@@ -260,6 +260,23 @@
     pointer-events: none;
 }
 
+/* ---------- Curseur réticule (script du layout, souris et mouvement autorisé seulement) ----------
+ * Quatre traits de 1 px autour du pointeur ; sur un élément cliquable ils se resserrent et pivotent
+ * de 45°. Traits blancs à liseré sombre : lisibles sur le carbone, le rouge et le blanc. Le curseur natif n'est masqué que sous .pa-curseur-actif (posée par le script). */
+.pa-curseur { display: none; }
+.pa-curseur-actif .pa-curseur { display: block; position: fixed; left: 0; top: 0; z-index: 95; width: 0; height: 0; pointer-events: none; transform: translate3d(-100px, -100px, 0); }
+.pa-curseur__in { position: absolute; left: 0; top: 0; --e: 8px; --l: 9px; transition: transform 0.35s var(--pa-ease), opacity 0.2s ease; }
+.pa-curseur__in i { position: absolute; left: 0; top: 0; background: var(--pa-blanc); box-shadow: 0 0 0 0.5px rgb(13 14 15 / 0.55); transition: transform 0.35s var(--pa-ease); }
+.pa-curseur__in i:nth-child(odd) { width: 1px; height: var(--l); margin-left: -0.5px; }
+.pa-curseur__in i:nth-child(even) { width: var(--l); height: 1px; margin-top: -0.5px; }
+.pa-curseur__in i:nth-child(1) { transform: translateY(calc(-1 * (var(--e) + var(--l)))); }
+.pa-curseur__in i:nth-child(3) { transform: translateY(var(--e)); }
+.pa-curseur__in i:nth-child(2) { transform: translateX(var(--e)); }
+.pa-curseur__in i:nth-child(4) { transform: translateX(calc(-1 * (var(--e) + var(--l)))); }
+.pa-curseur.is-lien .pa-curseur__in { --e: 3px; --l: 7px; transform: rotate(45deg) scale(1.15); }
+.pa-curseur.is-appui .pa-curseur__in { transform: rotate(45deg) scale(0.8); }
+.pa-curseur.is-cache .pa-curseur__in, .pa-curseur.is-hors .pa-curseur__in { opacity: 0; }
+
 /* ---------- Lien d'évitement ---------- */
 .pa-skip {
     position: fixed;
@@ -820,6 +837,15 @@
 .pa-carte .leaflet-tile-pane { filter: grayscale(0.9) contrast(1.05); }
 
 } /* fin @layer components */
+
+/* Curseur natif masqué sous le réticule (hors couche : doit battre les utilitaires cursor-pointer des îlots). */
+.pa-curseur-actif, .pa-curseur-actif body, .pa-curseur-actif a, .pa-curseur-actif button, .pa-curseur-actif [role='button'], .pa-curseur-actif summary, .pa-curseur-actif label[for] { cursor: none; }
+.pa-curseur-actif :is(p, li, dd, td, th, figcaption, blockquote) { cursor: auto; }
+.pa-curseur-actif :is(p, li, dd, td, th, figcaption, blockquote) a { cursor: none; }
+.pa-curseur-actif :is(input, textarea, [contenteditable]) { cursor: text; }
+.pa-curseur-actif :is(.pa-fiche, .pa-auth-shell__form, .leaflet-container) { cursor: auto; }
+.pa-curseur-actif :is(.pa-fiche, .pa-auth-shell__form, .leaflet-container) :is(a, button, select, label[for], [role='button']) { cursor: pointer; }
+.pa-curseur-actif :is(.pa-fiche, .pa-auth-shell__form) :is(input, textarea) { cursor: text; }
 
 /* États de départ des titres découpés en lignes (hors couche : doivent battre les utilitaires). */
 .js [data-lines] .pa-line > span { transform: translateY(110%); }

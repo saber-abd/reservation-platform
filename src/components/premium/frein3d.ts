@@ -27,9 +27,9 @@ type Pose = { ry: number; rx: number; ecart: number; tour: number; recul: number
 const POSES: Pose[] = [
 	{ ry: -0.38, rx: 0.1, ecart: 0, tour: 0, recul: 5.4 },
 	{ ry: -0.8, rx: 0.06, ecart: 0.08, tour: 0.9, recul: 5.2 },
-	{ ry: -1.36, rx: 0.02, ecart: 0.95, tour: 1.8, recul: 5.6 },
-	{ ry: -2.25, rx: 0.14, ecart: 1.05, tour: 2.5, recul: 5.3 },
-	{ ry: -2.7, rx: 0.24, ecart: 1.1, tour: 3.0, recul: 4.6 },
+	{ ry: -1.12, rx: 0.06, ecart: 0.9, tour: 1.8, recul: 5.6 },
+	{ ry: -2.25, rx: 0.14, ecart: 1.05, tour: 2.5, recul: 5.6 },
+	{ ry: -2.7, rx: 0.24, ecart: 1.1, tour: 3.0, recul: 5.4 },
 ];
 
 const lisse = (t: number) => t * t * (3 - 2 * t);

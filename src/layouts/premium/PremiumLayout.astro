@@ -42,6 +42,7 @@ const canonicalURL = new URL(Astro.url.pathname, siteConfig.url);
 	<body class="flex min-h-screen flex-col">
 		<a href="#contenu" class="pa-skip">Aller au contenu</a>
 		<div class="pa-progress" data-progress aria-hidden="true"></div>
+		<div class="pa-curseur" data-curseur aria-hidden="true"><span class="pa-curseur__in"><i></i><i></i><i></i><i></i></span></div>
 		<PremiumHeader />
 		<main id="contenu" class="flex-1 overflow-x-clip">
 			<slot />
@@ -93,6 +94,37 @@ const canonicalURL = new URL(Astro.url.pathname, siteConfig.url);
 						{ target: cadre, offset: ['start end', 'end start'] },
 					);
 				});
+
+				// Curseur réticule (souris seulement) : quatre traits fins qui se resserrent et pivotent sur ce qui
+				// se clique. Le curseur natif reste sur les champs, les formulaires et le texte courant ; sans ce
+				// script, rien n'est masqué (la classe pa-curseur-actif n'est posée qu'ici).
+				const curseur = document.querySelector<HTMLElement>('[data-curseur]');
+				if (curseur && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+					const CLIQUABLE = 'a[href], button, [role="button"], summary, select, label[for], [data-magnetic]';
+					const NATIF = 'input, textarea, select, [contenteditable], .pa-fiche, .pa-auth-shell__form, .leaflet-container, p, li, dd, td, th, figcaption, blockquote';
+					document.documentElement.classList.add('pa-curseur-actif');
+					document.addEventListener(
+						'pointermove',
+						(e) => {
+							if (e.pointerType !== 'mouse') return curseur.classList.add('is-hors');
+							curseur.classList.remove('is-hors');
+							curseur.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
+						},
+						{ passive: true },
+					);
+					document.addEventListener('pointerover', (e) => {
+						const cible = e.target instanceof Element ? e.target : null;
+						const lien = cible?.closest(CLIQUABLE);
+						const natif = cible?.closest(NATIF);
+						// Un lien dans un formulaire garde le curseur natif ; un lien dans un paragraphe prend le réticule.
+						const dansFormulaire = cible?.closest('.pa-fiche, .pa-auth-shell__form, .leaflet-container');
+						curseur.classList.toggle('is-lien', Boolean(lien) && !dansFormulaire);
+						curseur.classList.toggle('is-cache', Boolean(dansFormulaire) || (Boolean(natif) && !lien));
+					});
+					document.addEventListener('pointerdown', () => curseur.classList.add('is-appui'));
+					document.addEventListener('pointerup', () => curseur.classList.remove('is-appui'));
+					document.documentElement.addEventListener('mouseleave', () => curseur.classList.add('is-hors'));
+				}
 
 				// Boutons « magnétiques » : ils suivent un peu le pointeur (souris uniquement).
 				if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
