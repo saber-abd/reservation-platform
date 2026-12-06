@@ -1,6 +1,8 @@
 ---
 import DiamantDashboardLayout from '@/layouts/diamant/DiamantDashboardLayout.astro';
-import DiamantClientNav from '@/components/diamant/dashboard/DiamantClientNav';
+import DiamantClientNav from '@/components/diamant/client/DiamantClientNav';
+// Messagerie partagée avec l'espace pro (isPro={false}) : composant du dossier dashboard, habillé
+// pour l'espace client par le bloc « Espace client (tour 2) » de diamant.css.
 import DiamantMessenger from '@/components/diamant/dashboard/DiamantMessenger';
 import DiamantPageHead from '@/components/diamant/dashboard/kit/DiamantPageHead.astro';
 ---
@@ -8,7 +10,7 @@ import DiamantPageHead from '@/components/diamant/dashboard/kit/DiamantPageHead.
 <DiamantDashboardLayout title="Messagerie">
 	<DiamantClientNav slot="sidebar" basePath="/demo-diamant" client:load />
 
-	<DiamantPageHead titre="Messagerie" sousTitre="Échangez directement avec votre artisan coiffeur : décaler un rendez-vous, poser une question avant une couleur." />
+	<DiamantPageHead titre="Messagerie" sousTitre="Écrivez au salon : décaler un rendez-vous, poser une question avant une couleur." />
 
 	<DiamantMessenger isPro={false} client:only="react" />
 </DiamantDashboardLayout>

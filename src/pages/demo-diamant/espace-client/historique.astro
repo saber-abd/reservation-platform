@@ -1,14 +1,14 @@
 ---
 import DiamantDashboardLayout from '@/layouts/diamant/DiamantDashboardLayout.astro';
-import DiamantClientNav from '@/components/diamant/dashboard/DiamantClientNav';
-import DiamantClientHistory from '@/components/diamant/dashboard/DiamantClientHistory';
+import DiamantClientNav from '@/components/diamant/client/DiamantClientNav';
+import DiamantClientHistory from '@/components/diamant/client/DiamantClientHistory';
 import DiamantPageHead from '@/components/diamant/dashboard/kit/DiamantPageHead.astro';
 ---
 
-<DiamantDashboardLayout title="Historique des Rendez-vous">
+<DiamantDashboardLayout title="Historique des rendez-vous">
 	<DiamantClientNav slot="sidebar" basePath="/demo-diamant" client:load />
 
-	<DiamantPageHead titre="Historique" accent="des rendez-vous" sousTitre="Consultez vos prestations passées, téléchargez vos reçus et reprenez facilement vos soins préférés." />
+	<DiamantPageHead titre="Historique" sousTitre="Vos prestations passées, leurs reçus, et de quoi reprendre un soin en un clic." />
 
 	<DiamantClientHistory client:load />
 </DiamantDashboardLayout>

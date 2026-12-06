@@ -1,14 +1,14 @@
 ---
 import DiamantDashboardLayout from '@/layouts/diamant/DiamantDashboardLayout.astro';
-import DiamantClientNav from '@/components/diamant/dashboard/DiamantClientNav';
-import DiamantClientFidelite from '@/components/diamant/dashboard/DiamantClientFidelite';
+import DiamantClientNav from '@/components/diamant/client/DiamantClientNav';
+import DiamantClientFidelite from '@/components/diamant/client/DiamantClientFidelite';
 import DiamantPageHead from '@/components/diamant/dashboard/kit/DiamantPageHead.astro';
 ---
 
-<DiamantDashboardLayout title="Fidélité & Privilèges">
+<DiamantDashboardLayout title="Fidélité">
 	<DiamantClientNav slot="sidebar" basePath="/demo-diamant" client:load />
 
-	<DiamantPageHead titre="Fidélité" accent="& privilèges" sousTitre="Chaque euro dépensé au salon vaut un point. Les privilèges se débloquent au fil de vos visites." />
+	<DiamantPageHead titre="Fidélité" sousTitre="Chaque euro dépensé au salon vaut un point. Les privilèges se débloquent au fil de vos visites." />
 
 	<DiamantClientFidelite client:load />
 </DiamantDashboardLayout>
