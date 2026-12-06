@@ -1,0 +1,196 @@
+---
+/*
+ * Vue éclatée d'un ordinateur portable, dessinée en SVG (perspective isométrique).
+ * Au défilement, sur grand écran et si le navigateur gère animation-timeline, la section
+ * se fige (position: sticky) et les six couches se séparent l'une de l'autre.
+ * Sans cette prise en charge, sur mobile ou en mouvement réduit : le dessin est déjà éclaté.
+ * Tout est en CSS (standard.css, section « Vue éclatée ») : aucun script.
+ */
+import { getSiteConfig } from '@/config/site';
+
+const { services } = await getSiteConfig(Astro.url.pathname);
+
+const prixDe = (motif: RegExp) => {
+	const s = services.find((x) => motif.test(x.name));
+	if (!s) return undefined;
+	return s.price > 0 ? `${s.price} €` : 'Sur devis';
+};
+const diagnostic = services.find((s) => /diagnostic/i.test(s.name));
+
+// ---------- Géométrie isométrique ----------
+const C = 0.866; // cos 30°
+const S = 0.5; // sin 30°
+const OX = 205; // origine horizontale du coin arrière gauche
+const W = 300; // largeur de l'appareil (axe u)
+const D = 200; // profondeur (axe v)
+const ECART = 88; // écart vertical entre deux couches, dessin éclaté
+const HAUT = 40; // marge au-dessus de la première couche
+const PILE = 7; // épaisseur d'une couche quand l'appareil est fermé
+
+const r = (n: number) => Math.round(n * 10) / 10;
+const iso = (u: number, v: number, z = 0): [number, number] => [r(OX + (u - v) * C), r((u + v) * S + z)];
+const pts = (list: [number, number][]) => list.map((p) => p.join(',')).join(' ');
+
+/** Plaque rectangulaire posée à plat : face supérieure et deux chants visibles. */
+function plaque(u0: number, v0: number, u1: number, v1: number, ep: number, cls: string) {
+	const dessus = pts([iso(u0, v0), iso(u1, v0), iso(u1, v1), iso(u0, v1)]);
+	const avant = pts([iso(u0, v1), iso(u1, v1), iso(u1, v1, ep), iso(u0, v1, ep)]);
+	const cote = pts([iso(u1, v0), iso(u1, v1), iso(u1, v1, ep), iso(u1, v0, ep)]);
+	return `<polygon class="ec-side" points="${avant}"/><polygon class="ec-side ec-side--dark" points="${cote}"/><polygon class="${cls}" points="${dessus}"/>`;
+}
+/** Rectangle dessiné sur la face supérieure (touche, puce, cellule…). */
+function rect(u0: number, v0: number, u1: number, v1: number, cls: string) {
+	return `<polygon class="${cls}" points="${pts([iso(u0, v0), iso(u1, v0), iso(u1, v1), iso(u0, v1)])}"/>`;
+}
+/** Cercle posé à plat (ventilateur, vis), approché par un polygone. */
+function rond(cu: number, cv: number, rayon: number, cls: string, pas = 28) {
+	const l: [number, number][] = [];
+	for (let i = 0; i < pas; i++) {
+		const t = (i / pas) * Math.PI * 2;
+		l.push(iso(cu + rayon * Math.cos(t), cv + rayon * Math.sin(t)));
+	}
+	return `<polygon class="${cls}" points="${pts(l)}"/>`;
+}
+function trait(u0: number, v0: number, u1: number, v1: number, cls = 'ec-line') {
+	const [x1, y1] = iso(u0, v0);
+	const [x2, y2] = iso(u1, v1);
+	return `<line class="${cls}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+}
+
+// ---------- Couches, de haut en bas ----------
+function ecran() {
+	return plaque(0, 0, W, D, 6, 'ec-top') + rect(14, 14, W - 14, D - 22, 'ec-screen') + trait(40, 30, 120, 30, 'ec-glint');
+}
+function clavier() {
+	let s = plaque(0, 0, W, D, 6, 'ec-top');
+	const cols = 13;
+	const lignes = 5;
+	const u0 = 26;
+	const v0 = 20;
+	const lu = (W - 2 * u0) / cols;
+	const lv = 17;
+	for (let l = 0; l < lignes; l++) {
+		for (let c = 0; c < cols; c++) {
+			// Barre d'espace sur la dernière rangée
+			if (l === lignes - 1 && c > 3 && c < 9) {
+				if (c === 4) s += rect(u0 + c * lu + 2, v0 + l * lv + 2, u0 + 9 * lu - 2, v0 + (l + 1) * lv - 2, 'ec-key');
+				continue;
+			}
+			s += rect(u0 + c * lu + 2, v0 + l * lv + 2, u0 + (c + 1) * lu - 2, v0 + (l + 1) * lv - 2, 'ec-key');
+		}
+	}
+	return s + rect(105, 118, 195, 178, 'ec-pad');
+}
+function carteMere() {
+	let s = plaque(14, 10, W - 14, 122, 4, 'ec-board');
+	s += rect(130, 34, 172, 76, 'ec-chip');
+	s += rond(232, 66, 34, 'ec-fan');
+	s += rond(232, 66, 10, 'ec-fan-hub');
+	for (let i = 0; i < 7; i++) {
+		const t = (i / 7) * Math.PI * 2;
+		s += trait(232 + 12 * Math.cos(t), 66 + 12 * Math.sin(t), 232 + 30 * Math.cos(t + 0.5), 66 + 30 * Math.sin(t + 0.5), 'ec-board-line');
+	}
+	s += trait(30, 96, 110, 96, 'ec-board-line') + trait(30, 104, 96, 104, 'ec-board-line') + trait(60, 30, 60, 84, 'ec-board-line');
+	return s;
+}
+function memoire() {
+	// Barrette de mémoire et SSD au format M.2
+	let s = plaque(190, 132, 282, 152, 3, 'ec-part');
+	for (let i = 0; i < 4; i++) s += rect(196 + i * 21, 136, 211 + i * 21, 148, 'ec-chip ec-chip--small');
+	s += plaque(40, 136, 150, 158, 3, 'ec-part');
+	s += rect(48, 140, 78, 154, 'ec-chip ec-chip--small') + rect(84, 140, 104, 154, 'ec-chip ec-chip--small');
+	return s;
+}
+function batterie() {
+	let s = plaque(22, 128, W - 22, 192, 9, 'ec-battery');
+	for (let i = 1; i < 4; i++) s += trait(22 + i * 64, 132, 22 + i * 64, 188, 'ec-battery-line');
+	return s;
+}
+function coque() {
+	let s = plaque(0, 0, W, D, 10, 'ec-top ec-top--base');
+	for (const [u, v] of [[14, 14], [W - 14, 14], [W - 14, D - 14], [14, D - 14], [W / 2, 14]]) s += rond(u, v, 4.5, 'ec-screw', 12);
+	return s;
+}
+
+// Point d'attache du repère numéroté : coin droit de la couche (u max, v min).
+const couches = [
+	{ nom: 'Écran', svg: ecran(), ancre: [W, 0] },
+	{ nom: 'Clavier', svg: clavier(), ancre: [W, 0] },
+	{ nom: 'Carte mère', svg: carteMere(), ancre: [W - 14, 10] },
+	{ nom: 'Mémoire et SSD', svg: memoire(), ancre: [282, 132] },
+	{ nom: 'Batterie', svg: batterie(), ancre: [W - 22, 128] },
+	{ nom: 'Coque', svg: coque(), ancre: [W, D] },
+];
+const N = couches.length;
+const centre = HAUT + ((N - 1) * ECART) / 2;
+
+const dessin = couches.map((c, k) => {
+	const y = HAUT + k * ECART; // position éclatée
+	const yFerme = centre + (k - (N - 1) / 2) * PILE; // position appareil fermé
+	const [ax, ay] = iso(c.ancre[0], c.ancre[1]);
+	return { ...c, k, y, dy0: r(yFerme - y), ax, ay };
+});
+// Les numéros sont alignés en colonne à droite du dessin.
+const COL_REPERES = iso(W, 0)[0] + 52;
+const hauteur = HAUT + (N - 1) * ECART + (W + D) * S + 30;
+
+const pieces = [
+	{ titre: 'Écran', texte: 'Dalle fissurée ou image noire : la dalle se change seule.' },
+	{ titre: 'Clavier et pavé tactile', texte: 'Touches mortes après un café renversé : clavier remplacé.' },
+	{ titre: 'Carte mère et ventilateur', texte: 'Surchauffe, arrêts brusques : nettoyage, pâte thermique neuve.' },
+	{ titre: 'Mémoire et SSD', texte: 'Un SSD et de la mémoire redonnent de la vitesse.', prix: prixDe(/composant|ssd|m[ée]moire/i) },
+	{ titre: 'Batterie', texte: 'Autonomie en baisse ou batterie gonflée : batterie neuve.', prix: prixDe(/batterie/i) },
+	{ titre: 'Coque et charnières', texte: 'Charnière cassée, vis perdues : pièces pour votre modèle.' },
+];
+---
+
+<section class="st-eclate st-rule-top" aria-labelledby="eclate-titre">
+	<div class="st-eclate-sticky">
+		<div class="st-container st-eclate-grid">
+			<div class="st-eclate-text">
+				<h2 id="eclate-titre" class="st-h2 max-w-[20ch]">Un portable, six couches. On change celle qui lâche.</h2>
+				<p class="st-lead mt-4 max-w-[44ch]">
+					La plupart des pannes se règlent en remplaçant une seule pièce, sans toucher au reste.{' '}
+					{diagnostic && <>Si vous ne savez pas laquelle, le diagnostic coûte <span class="st-num">{diagnostic.price}&nbsp;€</span>.</>}
+				</p>
+				<ol class="st-eclate-list">
+					{pieces.map((p, i) => (
+						<li style={`--k:${i}`}>
+							<span class="st-eclate-n st-num" aria-hidden="true">0{i + 1}</span>
+							<div class="min-w-0">
+								<h3 class="st-eclate-name">{p.titre}</h3>
+								<p class="st-eclate-desc">{p.texte}</p>
+							</div>
+							{p.prix && <p class="st-eclate-price st-num"><span class="sr-only">Prix : </span>{p.prix}</p>}
+						</li>
+					))}
+				</ol>
+			</div>
+
+			<figure class="st-eclate-figure">
+				<svg
+					class="st-eclate-svg"
+					viewBox={`0 0 560 ${Math.ceil(hauteur)}`}
+					role="img"
+					aria-label="Vue éclatée d'un ordinateur portable : écran, clavier, carte mère, mémoire et SSD, batterie, coque."
+				>
+					{[...dessin].reverse().map((c) => (
+						<g class="st-eclate-layer" style={`--k:${c.k};--dy0:${c.dy0}px`}>
+							<g transform={`translate(0 ${c.y})`}>
+								<Fragment set:html={c.svg} />
+								<g class="st-eclate-tag">
+									<line class="ec-leader" x1={c.ax + 8} y1={c.ay} x2={COL_REPERES - 8} y2={c.ay} />
+									<text class="ec-label" x={COL_REPERES} y={c.ay + 5}>0{c.k + 1}</text>
+								</g>
+							</g>
+						</g>
+					))}
+				</svg>
+				<figcaption class="st-caption">
+					<span>Ordinateur portable, vue éclatée. Les numéros renvoient à la liste.</span>
+					<span class="st-num shrink-0">Fig. 3</span>
+				</figcaption>
+			</figure>
+		</div>
+	</div>
+</section>

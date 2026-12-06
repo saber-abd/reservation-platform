@@ -2,6 +2,7 @@
 import StandardLayout from '@/layouts/standard/StandardLayout.astro';
 import Map from '@/components/standard/StandardMap.astro';
 import StandardCta from '@/components/standard/StandardCta.astro';
+import StandardEclate from '@/components/standard/StandardEclate.astro';
 import { getSiteConfig } from '@/config/site';
 
 const siteConfig = await getSiteConfig(Astro.url.pathname);
@@ -211,6 +212,9 @@ const openDays = business.openingHours.filter((slot) => !/ferm/i.test(slot.hours
 			</div>
 		</div>
 	</section>
+
+	<!-- Vue éclatée d'un portable : les couches se séparent au défilement (CSS seul) -->
+	<StandardEclate />
 
 	<!-- Carte des prix -->
 	<section class="st-rule-top bg-surface">

@@ -5,6 +5,7 @@ import '../../styles/standard.css';
 import StandardHeader from '@/components/standard/StandardHeader.astro';
 import Footer from '@/components/standard/StandardFooter.astro';
 import CookieBanner from '@/components/shared/CookieBanner.astro';
+import StandardCursor from '@/components/standard/StandardCursor.astro';
 import { getSiteConfig } from '@/config/site';
 
 const siteConfig = await getSiteConfig(Astro.url.pathname);
@@ -52,6 +53,7 @@ const basePath = "/demo-standard";
 			initCounters();
 			pauseOffscreen('.marquee');
 		</script>
+		<StandardCursor />
 		<CookieBanner policyHref="/cookies" />
 	</body>
 </html>

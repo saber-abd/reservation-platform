@@ -710,6 +710,172 @@ a:hover > .st-logo-mark { background: var(--color-brand); }
 @keyframes st-line-fill { to { transform: scaleY(1); } }
 @keyframes st-step-on { to { opacity: 1; } }
 
+/* ---------- Vue éclatée d'un portable (StandardEclate.astro) ---------- */
+
+.st-eclate { padding-block: 4.5rem; }
+@media (min-width: 768px) {
+    .st-eclate { padding-block: 7rem; }
+}
+.st-eclate-grid {
+    display: grid;
+    gap: 3rem 4rem;
+    align-items: center;
+}
+@media (min-width: 992px) {
+    .st-eclate-grid { grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); }
+}
+.st-eclate-list {
+    margin-top: 2rem;
+    border-top: 1px solid var(--color-ink);
+}
+.st-eclate-list li {
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr) auto;
+    gap: 0 1rem;
+    align-items: baseline;
+    padding-block: 0.85rem;
+    border-bottom: 1px solid var(--color-rule);
+}
+.st-eclate-n { font-size: 0.875rem; font-weight: 600; color: var(--color-brand); }
+.st-eclate-name { font-size: 1.05rem; font-weight: 600; letter-spacing: -0.012em; color: var(--color-ink); }
+.st-eclate-desc { margin-top: 0.2rem; font-size: 0.9rem; line-height: 1.45; color: var(--color-ink-mute); max-width: 52ch; }
+.st-eclate-price { font-weight: 650; color: var(--color-ink); white-space: nowrap; }
+
+.st-eclate-figure { margin: 0; }
+.st-eclate-svg {
+    display: block;
+    width: 100%;
+    max-width: 560px;
+    height: auto;
+    margin-inline: auto;
+    overflow: visible;
+}
+/* Dessin : papier, encre, un seul accent bleu (la carte mère) */
+.st-eclate-svg polygon,
+.st-eclate-svg line { stroke-linejoin: round; stroke-linecap: round; }
+.ec-top { fill: var(--color-surface); stroke: var(--color-ink); stroke-width: 1.2; }
+.ec-top--base { fill: #ecebe5; }
+.ec-side { fill: #d9d5ca; stroke: var(--color-ink); stroke-width: 1.2; }
+.ec-side--dark { fill: #c2c1bb; }
+.ec-screen { fill: var(--color-ink); }
+.ec-glint { stroke: #3a4766; stroke-width: 6; }
+.ec-key { fill: #ecebe5; stroke: #8a90a0; stroke-width: 0.8; }
+.ec-pad { fill: none; stroke: var(--color-ink); stroke-width: 1; }
+.ec-board { fill: var(--color-brand-tint); stroke: var(--color-brand); stroke-width: 1.2; }
+.ec-board-line { stroke: var(--color-brand); stroke-width: 1; opacity: 0.7; }
+.ec-chip { fill: var(--color-ink); stroke: var(--color-ink); stroke-width: 1; }
+.ec-chip--small { fill: #414c66; }
+.ec-fan { fill: var(--color-surface); stroke: var(--color-brand); stroke-width: 1.2; }
+.ec-fan-hub { fill: var(--color-brand); }
+.ec-part { fill: #d4ddf7; stroke: var(--color-ink); stroke-width: 1.1; }
+.ec-battery { fill: #ecebe5; stroke: var(--color-ink); stroke-width: 1.2; }
+.ec-battery-line { stroke: #8a90a0; stroke-width: 1; }
+.ec-screw { fill: none; stroke: #646d82; stroke-width: 1; }
+.ec-leader { stroke: var(--color-ink-mute); stroke-width: 1; }
+.ec-label {
+    font-size: 15px;
+    font-weight: 600;
+    fill: var(--color-brand);
+    font-variant-numeric: tabular-nums;
+}
+
+/*
+ * Grand écran, pointeur ou non, mouvement autorisé et animation-timeline gérée :
+ * la section devient haute, son contenu reste collé sous l'en-tête et les couches,
+ * empilées au départ, se séparent au fil du défilement. Partout ailleurs, le dessin
+ * est éclaté d'emblée (état par défaut ci-dessus).
+ */
+@media (min-width: 992px) and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+        .st-eclate {
+            height: 290svh;
+            padding-block: 0;
+            view-timeline: --eclate block;
+        }
+        .st-eclate-sticky {
+            position: sticky;
+            top: 3.5rem;
+            display: flex;
+            align-items: center;
+            min-height: calc(100svh - 3.5rem);
+            padding-block: 2rem;
+        }
+        .st-eclate-svg { height: min(calc(100svh - 10rem), 720px); width: auto; }
+        .st-eclate .st-h2 { font-size: clamp(1.85rem, 1rem + 1.6vw, 2.5rem); }
+        .st-eclate .st-lead { font-size: 1.05rem; }
+        .st-eclate-list { margin-top: 1.5rem; }
+        .st-eclate-list li { padding-block: 0.6rem; }
+        .st-eclate-layer {
+            animation: st-eclate-open linear both;
+            animation-timeline: --eclate;
+            animation-range: contain calc(4% + var(--k) * 5%) contain 62%;
+        }
+        .st-eclate-tag {
+            animation: st-eclate-fade linear both;
+            animation-timeline: --eclate;
+            animation-range: contain calc(30% + var(--k) * 5%) contain calc(40% + var(--k) * 5%);
+        }
+        .st-eclate-list li {
+            animation: st-eclate-item linear both;
+            animation-timeline: --eclate;
+            animation-range: contain calc(30% + var(--k) * 5%) contain calc(40% + var(--k) * 5%);
+        }
+    }
+}
+@keyframes st-eclate-open { from { translate: 0 var(--dy0); } }
+@keyframes st-eclate-fade { from { opacity: 0; } }
+@keyframes st-eclate-item { from { opacity: 0.3; } }
+
+/* ---------- Curseur d'accompagnement (StandardCursor.astro) ---------- */
+
+/* Masqué tant que le script ne l'a pas activé : sans script, rien ne change. */
+.st-cursor { display: none; }
+.st-has-cursor .st-cursor {
+    position: fixed;
+    z-index: 70;
+    top: 0;
+    left: 0;
+    display: block;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+    color: #fff;
+    mix-blend-mode: difference;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    will-change: transform;
+}
+.st-has-cursor .st-cursor[data-visible] { opacity: 1; }
+.st-has-cursor .st-cursor[data-state='off'] { opacity: 0; }
+.st-cursor svg {
+    position: absolute;
+    left: -13px;
+    top: -13px;
+    width: 26px;
+    height: 26px;
+    transition: transform 0.35s var(--st-ease), opacity 0.2s ease;
+}
+/* Règle de lecture sur les lignes de prix */
+.st-cursor::after {
+    content: '';
+    position: absolute;
+    left: -36px;
+    top: -1px;
+    width: 72px;
+    height: 2px;
+    background: currentColor;
+    transform: scaleX(0);
+    transition: transform 0.35s var(--st-ease);
+}
+/* Sur un lien : accent bleu, liseré clair pour rester lisible sur un bouton bleu ou un fond sombre */
+.st-has-cursor .st-cursor[data-state='link'] { mix-blend-mode: normal; color: var(--color-brand); }
+.st-cursor[data-state='link'] svg {
+    transform: scale(1.55) rotate(45deg);
+    filter: drop-shadow(0 0 0.6px #fff) drop-shadow(0 0 0.6px #fff);
+}
+.st-cursor[data-state='rule'] svg { transform: scale(0.4); opacity: 0; }
+.st-cursor[data-state='rule']::after { transform: scaleX(1); }
+
 /* ---------- Avis ---------- */
 
 .st-quote {
