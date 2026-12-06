@@ -9,8 +9,8 @@ interface Props {
 export default function PremiumBanNotice({ notice, basePath }: Props) {
 	const hasDetails = !!(notice.reason || notice.bannedAt || notice.bannedUntil);
 	return (
-		<div role="alert" className="overflow-hidden rounded-xl border border-primary/40 bg-stone-950 text-white ">
-			<div className="flex items-center gap-2 bg-primary px-4 py-2 text-xs font-black uppercase tracking-widest">
+		<div role="alert" className="overflow-hidden rounded-[2px] border border-primary/40 bg-stone-950 text-white ">
+			<div className="flex items-center gap-2 border-l-4 border-primary px-4 pt-4 text-base font-extrabold [font-stretch:115%]">
 				<ShieldAlert size={14} className="shrink-0" />
 				Compte suspendu
 			</div>
@@ -22,19 +22,19 @@ export default function PremiumBanNotice({ notice, basePath }: Props) {
 					<dl className="mt-3 space-y-2 text-xs">
 						{notice.reason && (
 							<div>
-								<dt className="font-bold uppercase tracking-widest text-primary">Motif</dt>
+								<dt className="font-semibold text-primary">Motif</dt>
 								<dd className="mt-0.5 text-white">« {notice.reason} »</dd>
 							</div>
 						)}
 						<div className="flex gap-6">
 							{notice.bannedAt && (
 								<div>
-									<dt className="font-bold uppercase tracking-widest text-stone-400">Depuis le</dt>
+									<dt className="font-semibold text-stone-400">Depuis le</dt>
 									<dd className="mt-0.5">{formatBanDate(notice.bannedAt)}</dd>
 								</div>
 							)}
 							<div>
-								<dt className="font-bold uppercase tracking-widest text-stone-400">Fin</dt>
+								<dt className="font-semibold text-stone-400">Fin</dt>
 								<dd className="mt-0.5">{notice.bannedUntil ? formatBanDate(notice.bannedUntil) : 'Non définie'}</dd>
 							</div>
 						</div>
@@ -42,7 +42,7 @@ export default function PremiumBanNotice({ notice, basePath }: Props) {
 				)}
 				<a
 					href={`${basePath}/contact`}
-					className="mt-4 inline-block text-xs font-bold uppercase tracking-widest text-primary hover:underline"
+					className="mt-4 inline-block text-xs font-semibold text-primary hover:underline"
 				>
 					Contacter l'établissement →
 				</a>

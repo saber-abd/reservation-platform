@@ -152,7 +152,7 @@ export default function PremiumStatsPanel() {
 				{/* Chiffre d'affaires + courbe */}
 				<article className="pe-card pe-card--sombre pe-b-8 pe-b-haut flex flex-col">
 					<div className="pe-card__tete">
-						<h2 className="pe-tech">Chiffre d'affaires · {daysPreset} jours</h2>
+						<h2 className="pe-tech">Chiffre d'affaires sur {daysPreset} jours</h2>
 						{evolution !== null && (
 							<span className={`pe-tech !text-[0.8rem] ${evolution >= 0 ? '!text-[#8fd0a7]' : '!text-[#ff7a6e]'}`}>
 								{evolution >= 0 ? '+' : ''}

@@ -316,7 +316,7 @@ export default function AppointmentsClientPanel() {
 						Historique
 					</h2>
 					<span className="pe-tech">
-						{appointments.length} rendez-vous · {aVenir.length} à venir
+						{appointments.length} rendez-vous, dont {aVenir.length} à venir
 					</span>
 				</div>
 				{loadingAppointments ? (

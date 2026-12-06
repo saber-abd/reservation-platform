@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { enrollClientInDemo, getDemoTag } from '@/lib/queries';
-import { Sparkles, ArrowRight, Phone, User, Mail, Scissors } from 'lucide-react';
+import { ArrowRight, Phone, User, Mail } from 'lucide-react';
 import { MAX_NAME_LENGTH } from '@/lib/limits';
 
 interface CompleteProfileFormProps {
@@ -87,9 +87,6 @@ export default function CompleteProfileForm({ user, targetDemo, onCompleted }: C
 						alt="Avatar" 
 						className="w-full h-full rounded-full object-cover border-2 border-primary shadow-md bg-white p-0.5" 
 					/>
-					<div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-primary text-white flex items-center justify-center text-xs shadow-sm">
-						<Sparkles size={12} />
-					</div>
 				</div>
 				<h2 className="text-2xl font-black text-stone-900 tracking-tight">Finaliser votre compte</h2>
 				<p className="text-xs text-stone-500 mt-1 max-w-sm mx-auto leading-relaxed">
@@ -99,13 +96,13 @@ export default function CompleteProfileForm({ user, targetDemo, onCompleted }: C
 
 			<form onSubmit={handleSubmit} className="space-y-4">
 				{error && (
-					<div className="rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs text-rose-800 font-medium">
+					<div className="rounded-[2px] bg-rose-50 border border-rose-200 p-3 text-xs text-rose-800 font-medium">
 						{error}
 					</div>
 				)}
 
 				<div>
-					<label className="text-xs font-bold text-stone-700 uppercase tracking-wider block mb-1">
+					<label className="text-sm font-semibold text-stone-700 block mb-1">
 						Prénom & Nom <span className="text-primary">*</span>
 					</label>
 					<div className="relative">
@@ -117,13 +114,13 @@ export default function CompleteProfileForm({ user, targetDemo, onCompleted }: C
 							maxLength={MAX_NAME_LENGTH}
 							onChange={e => setFullName(e.target.value)}
 							placeholder="Ex : Sarah Bernard"
-							className="w-full pl-9 pr-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50 text-sm text-stone-900 focus:bg-white focus:border-primary focus:outline-none transition-all"
+							className="w-full pl-9 pr-3.5 py-2.5 rounded-[2px] border border-stone-200 bg-stone-50 text-sm text-stone-900 focus:bg-white focus:border-primary focus:outline-none transition-all"
 						/>
 					</div>
 				</div>
 
 				<div>
-					<label className="text-xs font-bold text-stone-700 uppercase tracking-wider block mb-1">
+					<label className="text-sm font-semibold text-stone-700 block mb-1">
 						Adresse Email
 					</label>
 					<div className="relative">
@@ -132,13 +129,13 @@ export default function CompleteProfileForm({ user, targetDemo, onCompleted }: C
 							type="email" 
 							disabled
 							value={initialEmail}
-							className="w-full pl-9 pr-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-100 text-sm text-stone-500 cursor-not-allowed"
+							className="w-full pl-9 pr-3.5 py-2.5 rounded-[2px] border border-stone-200 bg-stone-100 text-sm text-stone-500 cursor-not-allowed"
 						/>
 					</div>
 				</div>
 
 				<div>
-					<label className="text-xs font-bold text-stone-700 uppercase tracking-wider block mb-1">
+					<label className="text-sm font-semibold text-stone-700 block mb-1">
 						Numéro de Téléphone <span className="text-primary">*</span>
 					</label>
 					<div className="relative">
@@ -149,14 +146,14 @@ export default function CompleteProfileForm({ user, targetDemo, onCompleted }: C
 							value={phone}
 							onChange={e => setPhone(e.target.value)}
 							placeholder="Ex : 06 12 34 56 78"
-							className="w-full pl-9 pr-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50 text-sm text-stone-900 focus:bg-white focus:border-primary focus:outline-none transition-all"
+							className="w-full pl-9 pr-3.5 py-2.5 rounded-[2px] border border-stone-200 bg-stone-50 text-sm text-stone-900 focus:bg-white focus:border-primary focus:outline-none transition-all"
 						/>
 					</div>
 					<p className="text-[11px] text-stone-400 mt-1">Utilisé pour la confirmation et les rappels de vos rendez-vous.</p>
 				</div>
 
 				<div>
-					<label className="text-xs font-bold text-stone-700 uppercase tracking-wider block mb-1">
+					<label className="text-sm font-semibold text-stone-700 block mb-1">
 						Votre véhicule (Optionnel)
 					</label>
 					<div className="relative">
@@ -165,7 +162,7 @@ export default function CompleteProfileForm({ user, targetDemo, onCompleted }: C
 							value={preferences}
 							onChange={e => setPreferences(e.target.value)}
 							placeholder="Marque, modèle, année, remarques particulières..."
-							className="w-full px-3.5 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-900 focus:bg-white focus:border-primary focus:outline-none transition-all resize-none"
+							className="w-full px-3.5 py-2 rounded-[2px] border border-stone-200 bg-stone-50 text-xs text-stone-900 focus:bg-white focus:border-primary focus:outline-none transition-all resize-none"
 						/>
 					</div>
 				</div>
@@ -173,7 +170,7 @@ export default function CompleteProfileForm({ user, targetDemo, onCompleted }: C
 				<button
 					type="submit"
 					disabled={submitting}
-					className="w-full mt-2 py-3 px-5 rounded-xl bg-primary text-white font-bold text-xs uppercase tracking-widest hover:bg-primary/90 active:scale-[0.99] transition-all shadow-xs cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50"
+					className="w-full mt-2 py-3 px-5 rounded-[2px] bg-primary text-white font-bold text-sm hover:bg-primary/90 active:scale-[0.99] transition-all shadow-xs cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50"
 				>
 					{submitting ? (
 						<span>Enregistrement en cours...</span>

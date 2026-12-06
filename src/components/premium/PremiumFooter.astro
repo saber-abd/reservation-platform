@@ -11,7 +11,7 @@ const annee = new Date().getFullYear();
 <footer class="pa-footer">
 	<div class="pa-wrap pa-footer__cols">
 		<div>
-			<a href={`${basePath}/`} class="pa-logo"><span class="pa-logo__mark" aria-hidden="true"></span>{business.name}</a>
+			<a href={`${basePath}/`} class="pa-logo">{business.name}</a>
 			<p class="pa-text mt-5 max-w-[38ch]">
 				Garage indépendant : entretien, diagnostic, mécanique, pneumatiques et lavage. Devis écrit avant chaque intervention.
 			</p>
@@ -61,7 +61,7 @@ const annee = new Date().getFullYear();
 	</div>
 
 	<div class="pa-wrap pa-footer__bas">
-		<p class="pa-tech">© {annee} {business.name} · Démonstration, commerce fictif</p>
+		<p class="pa-tech">© {annee} {business.name}, démonstration d’un commerce fictif</p>
 		<a href="/" class="pa-tech">← Retour aux démos</a>
 	</div>
 </footer>

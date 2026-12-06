@@ -414,14 +414,13 @@ export default function ClientsPanel() {
 									<div className="flex min-w-0 items-center gap-4">
 										<span className="relative">
 											<Initiale client={selectedClient} size={64} />
-											<span className="absolute -bottom-1 -right-1 h-3.5 w-3.5 -skew-x-[14deg] bg-pe-rouge" aria-hidden="true" />
 										</span>
 										<div className="min-w-0">
 											<h3 className="break-words text-[1.6rem] font-extrabold uppercase leading-none tracking-[-0.01em] [font-stretch:120%]">
 												{selectedClient.full_name || 'Client'}
 											</h3>
 											<p className="pe-tech mt-2">
-												Client Premium · Inscrit le{' '}
+												Client Premium, inscrit le{' '}
 												{new Date(selectedClient.created_at).toLocaleDateString('fr-FR', {
 													day: 'numeric',
 													month: 'long',

@@ -149,7 +149,7 @@ export default function AvailabilitiesPanel() {
 					start: s,
 					end: e,
 					exception: r.is_exception,
-					label: `${r.start_time.slice(0, 5)}–${r.end_time.slice(0, 5)} · ${r.slot_duration_minutes} min`,
+					label: `${r.start_time.slice(0, 5)}–${r.end_time.slice(0, 5)}, ${r.slot_duration_minutes} min`,
 				});
 			}
 		}

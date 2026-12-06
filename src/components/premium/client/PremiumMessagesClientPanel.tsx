@@ -24,8 +24,8 @@ export default function MessagesClientPanel() {
 
 			<section className="max-w-3xl" aria-label="Conversation avec l'atelier">
 				<div className="flex items-center gap-4 rounded-t-[2px] bg-pe-carbone px-5 py-4 text-pe-blanc">
-					<span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[2px] bg-pe-graphite-2" aria-hidden="true">
-						<span className="h-3.5 w-3.5 -skew-x-[14deg] bg-pe-rouge" />
+					<span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[2px] bg-pe-graphite-2 text-xl font-extrabold uppercase [font-stretch:120%]" aria-hidden="true">
+						{(professional?.business_name ?? 'A').charAt(0)}
 					</span>
 					<div className="min-w-0">
 						<p className="truncate text-lg font-extrabold uppercase leading-tight [font-stretch:118%]">

@@ -1,17 +1,31 @@
 ---
-// Bandeau de grands mots en contour : deux lignes qui glissent en sens opposés pendant le défilement
-// (Motion scroll). Les mots sont les interventions courantes de l'atelier.
-const ligne1 = ['Vidange', 'Freinage', 'Distribution', 'Géométrie', 'Vidange', 'Freinage', 'Distribution', 'Géométrie'];
-const ligne2 = ['Climatisation', 'Embrayage', 'Pneumatiques', 'Diagnostic', 'Climatisation', 'Embrayage', 'Pneumatiques', 'Diagnostic'];
+// Bandeau de grands mots : deux lignes qui glissent en sens opposés pendant le défilement
+// (Motion scroll). Pas de séparateur : les mots alternent plein / contour, romain / italique,
+// et changent de largeur, avec un grand espace entre eux.
+type Mot = { t: string; style: 'plein' | 'contour' | 'italique' };
+const ligne1: Mot[] = [
+	{ t: 'Vidange', style: 'contour' },
+	{ t: 'Freinage', style: 'plein' },
+	{ t: 'Distribution', style: 'italique' },
+	{ t: 'Géométrie', style: 'contour' },
+];
+const ligne2: Mot[] = [
+	{ t: 'Climatisation', style: 'italique' },
+	{ t: 'Embrayage', style: 'contour' },
+	{ t: 'Pneumatiques', style: 'plein' },
+	{ t: 'Diagnostic', style: 'contour' },
+];
+// Deux copies pour que la piste reste pleine pendant tout le glissement.
+const double = (l: Mot[]) => [...l, ...l];
 ---
 
 <section class="pa-mots" data-mots aria-label="Interventions courantes">
 	<p class="sr-only">Interventions courantes : vidange, freinage, distribution, géométrie, climatisation, embrayage, pneumatiques, diagnostic.</p>
 	<div class="pa-mots__piste" data-mots-piste="1" aria-hidden="true">
-		{ligne1.map((m, i) => (<><span class:list={[i % 4 === 1 && 'is-plein']}>{m}</span><i></i></>))}
+		{double(ligne1).map((m) => <span class={`is-${m.style}`}>{m.t}</span>)}
 	</div>
 	<div class="pa-mots__piste pa-mots__piste--2" data-mots-piste="-1" aria-hidden="true">
-		{ligne2.map((m, i) => (<><span class:list={[i % 4 === 2 && 'is-plein']}>{m}</span><i></i></>))}
+		{double(ligne2).map((m) => <span class={`is-${m.style}`}>{m.t}</span>)}
 	</div>
 </section>
 

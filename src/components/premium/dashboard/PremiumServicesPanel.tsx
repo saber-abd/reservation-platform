@@ -311,7 +311,7 @@ export default function ServicesPanel() {
 									<p className={`pe-h3 break-words ${service.is_active ? '' : 'text-pe-acier'}`}>{service.name}</p>
 									<p className="mt-1 truncate text-sm text-pe-acier">
 										{libelleCategorie(service.category)}
-										{service.description ? ` · ${service.description}` : ''}
+										{service.description ? `. ${service.description}` : ''}
 									</p>
 								</div>
 								<div className="col-start-3 row-start-1 md:hidden">

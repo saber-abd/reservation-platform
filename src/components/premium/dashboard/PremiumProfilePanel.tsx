@@ -158,7 +158,6 @@ export default function ProfilePanel() {
 				<aside className="pe-card pe-card--sombre lg:sticky lg:top-6" aria-label="Aperçu de la fiche">
 					<div className="pe-card__tete">
 						<span className="pe-tech">Aperçu de la fiche</span>
-						<span className="h-3 w-3 -skew-x-[14deg] bg-pe-rouge" aria-hidden="true" />
 					</div>
 					<div className="pe-card__corps grid gap-5">
 						<div className="flex items-center gap-4">

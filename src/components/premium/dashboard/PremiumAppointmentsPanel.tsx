@@ -56,7 +56,7 @@ function AppointmentDetail({ appointment }: { appointment: AppointmentWithServic
 				<div className="min-w-0">
 					<p className="pe-chiffre !text-[2.4rem]">{heureCourte(start)}</p>
 					<p className="pe-tech mt-2">
-						Jusqu'à {heureCourte(end)} · {delaiRelatif(start)}
+						Jusqu'à {heureCourte(end)}, {delaiRelatif(start)}
 					</p>
 					<div className="mt-3">
 						<StatusTag status={appointment.status} />
@@ -307,7 +307,7 @@ export default function AppointmentsPanel() {
 						<h2 className="pe-tech flex items-center gap-3">
 							{modeConfirmation ? 'À confirmer' : 'Prochain rendez-vous'}
 							{modeConfirmation && (
-								<span className="inline-flex h-6 min-w-6 items-center justify-center rounded-[2px] bg-pe-rouge px-1.5 text-[0.8rem] font-bold text-white">
+								<span className="text-[1rem] font-extrabold tabular-nums text-[#ff7a6e]">
 									<Rolling value={vue.pending.length} />
 								</span>
 							)}
@@ -341,7 +341,7 @@ export default function AppointmentsPanel() {
 								</p>
 								<p className="text-pe-acier-clair">
 									{vedette.services?.name ?? 'Prestation'}
-									{vedette.services && ` · ${vedette.services.duration_minutes} min · ${vedette.services.price} €`}
+									{vedette.services && `, ${vedette.services.duration_minutes} min, ${vedette.services.price} €`}
 								</p>
 							</div>
 							<div className="flex flex-wrap gap-2.5">

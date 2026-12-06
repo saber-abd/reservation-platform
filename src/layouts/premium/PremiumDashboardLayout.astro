@@ -15,6 +15,8 @@ const { title = 'Espace Pro' } = Astro.props;
 const currentPath = Astro.url.pathname;
 const basePathMatch = currentPath.match(/^\/(demo-[^/]+)/);
 const basePath = basePathMatch ? `/${basePathMatch[1]}` : '';
+// Initiales du garage : seules visibles quand la barre latérale est repliée.
+const initiales = siteConfig.business.name.split(/\s+/).filter(Boolean).map((m) => m[0]).join('').slice(0, 2).toUpperCase();
 const isPreview = /^\/demo-[^/]+\/apercu(\/|$)/.test(currentPath);
 ---
 
@@ -39,7 +41,7 @@ const isPreview = /^\/demo-[^/]+\/apercu(\/|$)/.test(currentPath);
 			<aside id="dash-drawer" data-open="false" class="pe-side" aria-label="Navigation de l’espace">
 				<div class="pe-side__logo">
 					<a href={`${basePath}/`} aria-label={siteConfig.business.name} class="pe-side__marque">
-						<i aria-hidden="true"></i>
+						<b class="pe-side__initiales" aria-hidden="true">{initiales}</b>
 						<span class="pe-side__nom">{siteConfig.business.name}</span>
 					</a>
 					<button id="pe-replier" type="button" class="pe-side__replier" aria-label="Réduire la barre latérale" aria-pressed="false">
@@ -65,7 +67,7 @@ const isPreview = /^\/demo-[^/]+\/apercu(\/|$)/.test(currentPath);
 				{/* En-tête mobile */}
 				<header class="pe-topbar">
 					<a href={`${basePath}/`} aria-label={siteConfig.business.name} class="pe-side__marque">
-						<i aria-hidden="true"></i>
+						<b class="pe-side__initiales" aria-hidden="true">{initiales}</b>
 						<span class="pe-side__nom">{siteConfig.business.name}</span>
 					</a>
 					<button id="dash-menu-btn" type="button" class="pe-burger" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="dash-drawer">

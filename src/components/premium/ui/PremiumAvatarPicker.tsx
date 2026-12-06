@@ -140,9 +140,6 @@ export default function AvatarPicker({ value, onChange }: AvatarPickerProps) {
 							}`}
 						>
 							<img src={srcAvatar(avatar.key)} alt="" width={64} height={64} loading="lazy" decoding="async" className="block h-full w-full" />
-							{selected && (
-								<span className="absolute bottom-0 right-0 h-2.5 w-4 -skew-x-[14deg] translate-x-1 bg-pe-rouge" aria-hidden="true" />
-							)}
 						</button>
 					);
 				})}
