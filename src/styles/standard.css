@@ -778,6 +778,11 @@ a:hover > .st-logo-mark { background: var(--color-brand); }
     fill: var(--color-brand);
     font-variant-numeric: tabular-nums;
 }
+/* Sur téléphone le dessin est réduit de moitié : numéros agrandis pour rester lisibles */
+@media (max-width: 640px) {
+    .ec-label { font-size: 24px; }
+    .ec-leader { stroke-width: 1.5; }
+}
 
 /*
  * Grand écran, pointeur ou non, mouvement autorisé et animation-timeline gérée :
