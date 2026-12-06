@@ -18,7 +18,7 @@ const devisPrefill = JSON.stringify({
 
 <CommercialLayout footerCta={false} title="Contact | SaberWeb.dev" description="Contactez Saber et Nadir par téléphone, WhatsApp, e-mail ou via le formulaire pour parler de votre projet de site.">
 	<section class="relative overflow-hidden bg-stone-950 text-white">
-		<div class="contact-glow" aria-hidden="true"></div>
+		
 		<div class="relative mx-auto max-w-6xl px-4 pb-28 pt-32 sm:px-6 lg:pt-36">
 			<h1 class="max-w-2xl text-4xl font-extrabold leading-tight sm:text-5xl" data-reveal>Parlons de votre projet</h1>
 			<p class="mt-5 max-w-xl text-lg text-stone-300" data-reveal data-reveal-delay="100">
@@ -68,7 +68,7 @@ const devisPrefill = JSON.stringify({
 									<p class="font-semibold text-stone-900">{m.prenom}</p>
 									<p class="truncate text-sm text-stone-500">{m.role}</p>
 								</div>
-								<a href={m.linkedin} target="_blank" rel="noopener noreferrer" class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-stone-200 px-3 py-1.5 text-sm font-semibold text-stone-700 transition-colors hover:border-[#0A66C2] hover:text-[#0A66C2]" aria-label={`Profil LinkedIn de ${m.prenom}`}>
+								<a href={m.linkedin} target="_blank" rel="noopener noreferrer" class="lien shrink-0 text-sm text-stone-700" aria-label={`Profil LinkedIn de ${m.prenom}`}>
 									<BrandIcon name="linkedin" size={15} class="text-[#0A66C2]" /> LinkedIn
 								</a>
 							</li>
@@ -141,14 +141,7 @@ const devisPrefill = JSON.stringify({
 </CommercialLayout>
 
 <style>
-	.contact-glow {
-		position: absolute;
-		inset: 0;
-		background:
-			radial-gradient(40rem 24rem at 85% -10%, rgb(225 29 72 / 0.3), transparent 70%),
-			radial-gradient(36rem 22rem at 0% 110%, rgb(124 58 237 / 0.25), transparent 70%);
-		pointer-events: none;
-	}
+	
 	.channel {
 		display: flex;
 		align-items: center;

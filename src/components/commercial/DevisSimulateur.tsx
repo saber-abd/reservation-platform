@@ -17,24 +17,21 @@ import {
 const data = devisJson as DevisData;
 
 // Classes littérales par formule (Tailwind ne génère que ce qu'il lit dans les sources).
-const ACCENTS: Record<FormuleId, { carte: string; point: string; texte: string; case: string; bouton: string }> = {
+const ACCENTS: Record<FormuleId, { carte: string; texte: string; case: string; bouton: string }> = {
 	standard: {
 		carte: 'border-sky-600 bg-sky-50 ring-2 ring-sky-600',
-		point: 'bg-sky-600',
 		texte: 'text-sky-800',
 		case: 'accent-sky-700',
 		bouton: 'btn-dark',
 	},
 	premium: {
 		carte: 'border-rose-600 bg-rose-50 ring-2 ring-rose-600',
-		point: 'bg-rose-600',
 		texte: 'text-rose-700',
 		case: 'accent-rose-600',
 		bouton: 'btn-rose',
 	},
 	diamant: {
 		carte: 'border-violet-600 bg-violet-50 ring-2 ring-violet-600',
-		point: 'bg-violet-600',
 		texte: 'text-violet-700',
 		case: 'accent-violet-600',
 		bouton: 'btn-violet',
@@ -117,10 +114,7 @@ export default function DevisSimulateur({ formuleInitiale, optionsInitiales = []
 										onChange={() => setFormule(f.id)}
 										className="sr-only"
 									/>
-									<span className="flex items-center gap-2 font-bold text-stone-900">
-										<span className={`h-2.5 w-2.5 rounded-full ${ACCENTS[f.id].point}`} aria-hidden="true" />
-										{f.nom}
-									</span>
+									<span className="font-bold text-stone-900">{f.nom}</span>
 									<span className="mt-1 text-sm leading-snug text-stone-600">{f.accroche}</span>
 								</label>
 							);
@@ -138,10 +132,10 @@ export default function DevisSimulateur({ formuleInitiale, optionsInitiales = []
 					{groupes.map(({ categorie, services }) => (
 						<fieldset key={categorie.id} className="devis-groupe rounded-3xl border border-stone-200 bg-white p-4 shadow-sm sm:p-6">
 							<legend className="sr-only">{categorie.nom}</legend>
-							<p className="text-xs font-bold uppercase tracking-wider text-stone-500" aria-hidden="true">
+							<p className="border-b border-stone-200 pb-3 font-bold text-stone-900" aria-hidden="true">
 								{categorie.nom}
 							</p>
-							<ul className="mt-2 divide-y divide-stone-100">
+							<ul className="divide-y divide-stone-100">
 								{services.map((s) => (
 									<LigneService
 										key={s.id}
@@ -221,7 +215,7 @@ export default function DevisSimulateur({ formuleInitiale, optionsInitiales = []
 				<div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
 					<div className="min-w-0">
 						<p className="truncate text-xs text-stone-500">
-							{formuleCourante.nom} · 1re année
+							Formule {formuleCourante.nom}, première année
 						</p>
 						<p className="truncate text-base font-extrabold text-stone-900">{premiereAnnee}</p>
 					</div>
@@ -275,14 +269,14 @@ function LigneService({ service, formule, coche, onToggle, classeCase }: LigneSe
 				<div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
 					<label htmlFor={idCase} className={`font-semibold text-stone-900 ${inclus ? '' : 'cursor-pointer'}`}>
 						{service.nom}
-						{inclus && (
-							<span className="ml-2 inline-block rounded-full bg-stone-100 px-2 py-0.5 align-middle text-xs font-medium text-stone-600">
-								Inclus
-							</span>
-						)}
 					</label>
+					{/* Prestation comprise : mention en italique à la place du prix, sans pastille. */}
 					<p className="shrink-0 text-sm text-stone-700 sm:text-right">
-						{mo > 0 ? <span className="font-semibold text-stone-900">+ {formatEuros(mo)}</span> : null}
+						{inclus ? (
+							<span className="italic text-stone-500">compris dans la formule</span>
+						) : mo > 0 ? (
+							<span className="font-semibold text-stone-900">+ {formatEuros(mo)}</span>
+						) : null}
 					</p>
 				</div>
 				<div id={idDetail}>
@@ -302,13 +296,9 @@ function LigneService({ service, formule, coche, onToggle, classeCase }: LigneSe
 					{tarif.note && <p className="mt-1 text-xs text-stone-500">{tarif.note}</p>}
 				</div>
 				{service.outils.length > 0 && (
-					<ul className="mt-2 flex flex-wrap gap-1.5" aria-label="Outils">
-						{service.outils.map((o) => (
-							<li key={o} className="rounded-md bg-stone-100 px-2 py-0.5 text-xs text-stone-600">
-								{o}
-							</li>
-						))}
-					</ul>
+					<p className="mt-1.5 text-xs text-stone-500">
+						<span className="font-semibold text-stone-600">Outils&nbsp;:</span> {service.outils.join(', ')}
+					</p>
 				)}
 			</div>
 		</li>
