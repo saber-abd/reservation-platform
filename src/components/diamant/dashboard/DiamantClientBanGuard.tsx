@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { getBannedClientRecord, checkIsClientBannedInDb, type BannedClientRecord } from '@/lib/permissions';
-import { ShieldAlert, AlertTriangle, LogOut, ArrowRight } from 'lucide-react';
+import { LogOut, ArrowRight } from 'lucide-react';
 
 interface DiamantClientBanGuardProps {
 	basePath: string;
@@ -94,37 +94,30 @@ export default function DiamantClientBanGuard({ basePath, children }: DiamantCli
 		return <div className="p-8 text-center text-sm text-dx-gris">Vérification des accès...</div>;
 	}
 
+	// Écran de compte suspendu (tour 2) : bloc blanc à filets, motif signalé par un filet rouge à
+	// gauche, conséquences en lignes séparées par des filets (plus de rond coloré ni de puces).
 	if (bannedRecord) {
 		return (
 			<div data-ban-guard="true" className="mx-auto max-w-2xl py-6">
 				<div className="dx-carte overflow-hidden">
-					<div className="flex items-center gap-4 bg-dx-nuit px-6 py-6 text-dx-creme sm:px-9">
-						<span className="grid h-12 w-12 flex-none place-items-center rounded-full bg-dx-alerte text-white">
-							<ShieldAlert size={22} />
-						</span>
-						<div>
-							<p className="text-sm text-dx-sable">Accès Restreint & Suspendu</p>
-							<h2 className="font-heading text-[clamp(1.6rem,3vw,2.2rem)] font-light leading-tight tracking-[-0.03em] text-white">
-								Votre compte a été suspendu
-							</h2>
-						</div>
+					<div className="border-b border-dx-filet px-6 py-6 sm:px-8">
+						<p className="text-sm font-semibold text-dx-alerte">Accès suspendu</p>
+						<h2 className="mt-1 font-heading text-[clamp(1.6rem,3vw,2.1rem)] font-normal leading-tight tracking-[-0.025em] text-dx-encre">
+							Votre compte a été suspendu
+						</h2>
+						<p className="mt-3 text-[0.9375rem] leading-relaxed text-dx-encre-2">
+							Le salon a bloqué l'accès à votre espace personnel et la prise de rendez-vous en ligne.
+						</p>
 					</div>
 
-					<div className="space-y-6 px-6 py-7 sm:px-9">
-						<p className="text-[0.9375rem] leading-relaxed text-dx-encre-2">
-							La direction de l'établissement a bloqué l'accès à votre espace personnel ainsi qu'à la prise de rendez-vous en ligne.
-						</p>
-
+					<div className="space-y-6 px-6 py-6 sm:px-8">
 						{/* Motif du bannissement */}
-						<div className="border-l-2 border-dx-alerte pl-5">
-							<p className="flex items-center gap-1.5 text-xs font-semibold text-dx-alerte">
-								<AlertTriangle size={14} />
-								<span>Motif de la suspension</span>
-							</p>
-							<p className="mt-1.5 font-heading text-xl italic text-dx-encre">« {bannedRecord.reason} »</p>
+						<div className="border-l-2 border-dx-alerte pl-4">
+							<p className="text-sm text-dx-gris">Motif de la suspension</p>
+							<p className="mt-1 font-heading text-xl italic text-dx-encre">« {bannedRecord.reason} »</p>
 							{bannedRecord.bannedAt && (
 								<p className="mt-2 text-xs text-dx-gris">
-									Sanction appliquée le {new Date(bannedRecord.bannedAt).toLocaleDateString('fr-FR', {
+									Appliquée le {new Date(bannedRecord.bannedAt).toLocaleDateString('fr-FR', {
 										day: 'numeric',
 										month: 'long',
 										year: 'numeric',
@@ -135,20 +128,20 @@ export default function DiamantClientBanGuard({ basePath, children }: DiamantCli
 							)}
 						</div>
 
-						{/* Précisions des restrictions */}
-						<div className="rounded-xl bg-dx-ivoire p-4 text-sm text-dx-encre-2">
-							<p className="mb-2 font-semibold text-dx-encre">Conséquences de cette mesure :</p>
-							<ul className="list-disc space-y-1 pl-5">
-								<li>Tous vos onglets (Mes Rendez-vous, Avantages VIP, Messagerie, Profil) sont verrouillés.</li>
-								<li>Aucune réservation ne peut être confirmée sous ce compte.</li>
-								<li>Pour toute régularisation ou réclamation, merci de contacter directement le salon.</li>
+						{/* Conséquences de la mesure */}
+						<div>
+							<p className="text-sm font-semibold text-dx-encre">Ce que cela change</p>
+							<ul className="mt-2 divide-y divide-dx-filet border-y border-dx-filet text-sm text-dx-encre-2">
+								<li className="py-2.5">Les pages de votre espace (rendez-vous, historique, fidélité, messagerie, profil) sont verrouillées.</li>
+								<li className="py-2.5">Aucune réservation ne peut être confirmée avec ce compte.</li>
+								<li className="py-2.5">Pour toute réclamation, contactez directement le salon.</li>
 							</ul>
 						</div>
 
-						{/* Boutons d'action */}
+						{/* Actions */}
 						<div className="flex flex-col gap-2.5 sm:flex-row">
 							<a href={`${basePath}/contact`} className="dx-btn dx-btn--ligne">
-								<span>Contacter l'établissement</span>
+								<span>Contacter le salon</span>
 								<ArrowRight size={14} />
 							</a>
 							<button type="button" onClick={handleLogout} className="dx-btn dx-btn--danger">
