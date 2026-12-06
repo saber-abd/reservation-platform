@@ -224,23 +224,23 @@ export default function DiamantClientHistory() {
 		<div className="space-y-8">
 			{/* Chiffres du client : trois colonnes séparées par des filets */}
 			<div className="dx-carte grid grid-cols-1 divide-y divide-dx-filet sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-				<div className="px-5 py-4 sm:px-6 sm:py-5">
+				<div className="flex items-baseline justify-between gap-4 px-5 py-3.5 sm:block sm:px-6 sm:py-5">
 					<p className="text-sm text-dx-gris">Prestations effectuées</p>
-					<p className="mt-2 flex items-baseline gap-2">
-						<Chiffre valeur={vus.prestations} className="text-4xl text-dx-encre" />
+					<p className="flex items-baseline gap-2 sm:mt-2">
+						<Chiffre valeur={vus.prestations} className="text-3xl text-dx-encre sm:text-4xl" />
 						<span className="text-sm text-dx-gris">visite{totalPrestations > 1 ? 's' : ''}</span>
 					</p>
 				</div>
-				<div className="px-5 py-4 sm:px-6 sm:py-5">
+				<div className="flex items-baseline justify-between gap-4 px-5 py-3.5 sm:block sm:px-6 sm:py-5">
 					<p className="text-sm text-dx-gris">Points de fidélité cumulés</p>
-					<p className="mt-2 flex items-baseline gap-2">
-						<Chiffre valeur={vus.points} className="text-4xl text-dx-encre" />
+					<p className="flex items-baseline gap-2 sm:mt-2">
+						<Chiffre valeur={vus.points} className="text-3xl text-dx-encre sm:text-4xl" />
 						<span className="text-sm text-dx-gris">points</span>
 					</p>
 				</div>
-				<div className="px-5 py-4 sm:px-6 sm:py-5">
+				<div className="flex items-baseline justify-between gap-4 px-5 py-3.5 sm:block sm:px-6 sm:py-5">
 					<p className="text-sm text-dx-gris">Votre salon</p>
-					<p className="mt-2 font-heading text-[1.5rem] font-normal leading-tight tracking-[-0.02em] text-dx-encre">{favoriteStylist}</p>
+					<p className="truncate font-heading text-[1.25rem] sm:mt-2 sm:text-[1.5rem] font-normal leading-tight tracking-[-0.02em] text-dx-encre">{favoriteStylist}</p>
 				</div>
 			</div>
 
@@ -252,7 +252,7 @@ export default function DiamantClientHistory() {
 						type="search"
 						value={searchQuery}
 						onChange={e => setSearchQuery(e.target.value)}
-						placeholder="Rechercher une prestation, un coiffeur, une date"
+						placeholder="Prestation, coiffeur, date"
 						aria-label="Rechercher dans l'historique"
 						className="dx-champ"
 					/>

@@ -1881,3 +1881,326 @@ textarea.dx-champ { min-height: 88px; line-height: 1.5; resize: vertical; }
 @media (prefers-reduced-motion: reduce) {
     .dx-pro .dx-nav-lien, .dx-pro .dx-ligne-survol { transition-duration: 0.01ms !important; }
 }
+
+/* ---------- Espace client (tour 2) ---------- */
+/*
+ * Espace client seulement : <html> porte .dashboard-diamant sans .dx-pro (pages /espace-client).
+ * Même direction que le tableau de bord pro : fond blanc, filets fins au lieu d'ombres, une seule
+ * couleur d'accent (terre cuite), Hanken Grotesk pour le texte, Fraunces pour le titre de page et
+ * les dates en grand. Statuts en texte coloré avec un filet à gauche (.dx-c-statut), aucune
+ * pilule ni point. Sur téléphone, barre d'onglets blanche à filet en bas de l'écran (.dx-c-onglets).
+ * Classes propres à l'espace client préfixées dx-c- (composants src/components/diamant/client).
+ */
+.dashboard-diamant:not(.dx-pro) {
+    --dx-ivoire: #f6f5f3;
+    --dx-ivoire-2: #efedea;
+    --dx-papier: #fafaf9;
+    --dx-carte: #ffffff;
+    --dx-encre: #1c1714;
+    --dx-encre-2: #47403a;
+    --dx-gris: #6f6760;
+    --dx-sable: #a39a92;
+    --dx-filet: #ebe8e4;
+    --dx-filet-fort: #dbd6d0;
+    --dx-terre-pale: #f7eee9;
+    --dx-r: 10px;
+    --dx-r-sm: 8px;
+    --dx-ombre: none;
+    --dx-ombre-haute: 0 24px 64px -16px rgb(28 23 20 / 0.22), 0 0 0 1px rgb(28 23 20 / 0.06);
+    --dx-side: 240px;
+    --dx-side-replie: 60px;
+    --dx-survol: #f4f2ef;
+    --dx-actif: #efece8;
+    color-scheme: light;
+}
+.dashboard-diamant:not(.dx-pro) body { background: #fff; color: var(--dx-encre); }
+
+/* Polices : Hanken pour le texte et les intertitres ; Fraunces pour le titre de page, les dates en
+   grand et les éléments marqués font-heading. */
+.dashboard-diamant:not(.dx-pro) h2, .dashboard-diamant:not(.dx-pro) h3, .dashboard-diamant:not(.dx-pro) h4,
+.dashboard-diamant:not(.dx-pro) .dx-h2, .dashboard-diamant:not(.dx-pro) .dx-h3, .dashboard-diamant:not(.dx-pro) .dx-marque,
+.dashboard-diamant:not(.dx-pro) .dx-monogramme, .dashboard-diamant:not(.dx-pro) .dx-avatar {
+    font-family: 'Hanken Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
+    font-style: normal;
+}
+.dashboard-diamant:not(.dx-pro) .font-heading { font-family: 'Fraunces Variable', ui-serif, Georgia, serif; }
+
+/* Couleurs Tailwind de l'espace (valeurs figées par @theme inline) ramenées aux jetons ci-dessus. */
+.dashboard-diamant:not(.dx-pro) .bg-dx-ivoire { background-color: var(--dx-ivoire); }
+.dashboard-diamant:not(.dx-pro) .bg-dx-ivoire-2 { background-color: var(--dx-ivoire-2); }
+.dashboard-diamant:not(.dx-pro) .bg-dx-papier { background-color: var(--dx-papier); }
+.dashboard-diamant:not(.dx-pro) .bg-dx-carte { background-color: var(--dx-carte); }
+.dashboard-diamant:not(.dx-pro) .border-dx-filet { border-color: var(--dx-filet); }
+.dashboard-diamant:not(.dx-pro) .border-dx-filet-fort { border-color: var(--dx-filet-fort); }
+.dashboard-diamant:not(.dx-pro) .divide-dx-filet > :not(:last-child) { border-color: var(--dx-filet); }
+.dashboard-diamant:not(.dx-pro) .text-dx-gris { color: var(--dx-gris); }
+.dashboard-diamant:not(.dx-pro) .text-dx-sable { color: var(--dx-sable); }
+.dashboard-diamant:not(.dx-pro) .text-dx-encre { color: var(--dx-encre); }
+.dashboard-diamant:not(.dx-pro) .text-dx-encre-2 { color: var(--dx-encre-2); }
+
+@layer components {
+
+/* ---------- Coque ---------- */
+.dashboard-diamant:not(.dx-pro) .dx-side { background: var(--dx-papier); border-right-color: var(--dx-filet); transition-duration: 0.22s; }
+.dashboard-diamant:not(.dx-pro) .dx-monogramme {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    font-size: 0.875rem;
+    font-weight: 650;
+    background: var(--dx-terre);
+    color: #fff;
+}
+.dashboard-diamant:not(.dx-pro) .dx-side .dx-marque { font-size: 1rem !important; font-weight: 600; letter-spacing: -0.01em; }
+.dashboard-diamant:not(.dx-pro) .dx-topbar .dx-marque { font-size: 1rem !important; font-weight: 600; letter-spacing: -0.01em; }
+.dashboard-diamant:not(.dx-pro) .dx-nav-lien {
+    gap: 10px;
+    min-height: 36px;
+    padding: 0 10px;
+    border-radius: 7px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--dx-encre-2);
+    transition: background-color 0.12s ease, color 0.12s ease;
+}
+.dashboard-diamant:not(.dx-pro) .dx-nav-lien svg { width: 16px; height: 16px; color: var(--dx-gris); }
+.dashboard-diamant:not(.dx-pro) .dx-nav-lien:hover { background: var(--dx-survol); color: var(--dx-encre); }
+.dashboard-diamant:not(.dx-pro) .dx-nav-lien[aria-current='page'] { background: var(--dx-actif); color: var(--dx-encre); font-weight: 600; }
+.dashboard-diamant:not(.dx-pro) .dx-nav-lien[aria-current='page'] svg { color: var(--dx-encre); }
+.dashboard-diamant:not(.dx-pro) .dx-nav-actif { display: none; }
+.dashboard-diamant:not(.dx-pro) .dx-topbar {
+    min-height: 56px;
+    background: rgb(255 255 255 / 0.94);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-bottom: 1px solid var(--dx-filet);
+}
+
+/* Barre d'onglets du bas (téléphone) : blanche, filet en haut, l'onglet actif marqué par un trait. */
+.dx-c-onglets {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 45;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    padding: 0 4px env(safe-area-inset-bottom);
+    background: rgb(255 255 255 / 0.97);
+    border-top: 1px solid var(--dx-filet);
+}
+.dx-c-onglets a {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 3px;
+    padding: 9px 2px 8px;
+    color: var(--dx-gris);
+    font-size: 0.6875rem;
+    font-weight: 550;
+    line-height: 1.2;
+    -webkit-tap-highlight-color: transparent;
+}
+.dx-c-onglets a[aria-current='page'] { color: var(--dx-encre); font-weight: 650; }
+.dx-c-onglets a[aria-current='page']::before {
+    content: '';
+    position: absolute;
+    top: -1px;
+    left: 28%;
+    right: 28%;
+    height: 2px;
+    background: var(--dx-terre);
+}
+.dx-c-onglets a:focus-visible { outline-offset: -3px; }
+
+/* ---------- Titres ---------- */
+.dashboard-diamant:not(.dx-pro) .dx-page-tete { margin-bottom: 2rem; gap: 1rem; }
+.dashboard-diamant:not(.dx-pro) .dx-titre {
+    font-weight: 400;
+    font-size: clamp(1.875rem, 2.8vw, 2.5rem);
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+}
+.dashboard-diamant:not(.dx-pro) .dx-titre em { font-style: normal; font-weight: inherit; color: inherit; }
+.dashboard-diamant:not(.dx-pro) .dx-sous-titre { margin-top: 6px; font-size: 0.9375rem; color: var(--dx-gris); }
+.dashboard-diamant:not(.dx-pro) .dx-h2 { font-size: 1rem; font-weight: 600; line-height: 1.3; letter-spacing: -0.005em; }
+.dashboard-diamant:not(.dx-pro) .dx-h3 { font-size: 0.9375rem; font-weight: 600; letter-spacing: 0; }
+.dashboard-diamant:not(.dx-pro) .dx-chiffre { font-family: 'Fraunces Variable', ui-serif, Georgia, serif; font-weight: 380; }
+.dx-c-intitule { font-family: 'Hanken Grotesk Variable', ui-sans-serif, system-ui, sans-serif; font-size: 1rem; font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; color: var(--dx-encre); }
+/* Bouton « Réserver » de l'en-tête : sur téléphone et tablette ; sur bureau, l'encart latéral suffit. */
+@media (min-width: 1024px) { .dx-c-seulement-mobile { display: none !important; } }
+
+/* Dates en grand (Fraunces, chiffres alignés) */
+.dx-c-date {
+    font-family: 'Fraunces Variable', ui-serif, Georgia, serif;
+    font-optical-sizing: auto;
+    font-weight: 350;
+    font-size: clamp(4.5rem, 9vw, 6.5rem);
+    line-height: 0.8;
+    letter-spacing: -0.05em;
+    font-variant-numeric: lining-nums tabular-nums;
+    color: var(--dx-encre);
+}
+.dx-c-jour, .dx-c-annee {
+    display: block;
+    font-family: 'Fraunces Variable', ui-serif, Georgia, serif;
+    font-weight: 400;
+    font-variant-numeric: lining-nums tabular-nums;
+    letter-spacing: -0.03em;
+    color: var(--dx-encre);
+}
+.dx-c-jour { font-size: 1.625rem; line-height: 1; }
+.dx-c-annee { font-size: 1.75rem; line-height: 1; }
+
+/* ---------- Statut : un mot en couleur, filet fin à gauche ---------- */
+.dx-c-statut {
+    display: inline-flex;
+    align-items: center;
+    padding-left: 7px;
+    border-left: 2px solid currentColor;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--dx-encre-2);
+}
+.dx-c-statut[data-ton='ok'] { color: var(--dx-ok); }
+.dx-c-statut[data-ton='attente'] { color: var(--dx-terre); }
+.dx-c-statut[data-ton='alerte'] { color: var(--dx-alerte); }
+.dx-c-statut[data-ton='neutre'] { color: var(--dx-gris); font-weight: 500; border-left-color: var(--dx-filet-fort); }
+.dx-c-statut[data-ton='encre'] { color: var(--dx-encre); border-left-color: var(--dx-filet-fort); }
+/* Au cas où une pastille partagée s'afficherait dans l'espace client : même traitement. */
+.dashboard-diamant:not(.dx-pro) .dx-pastille { gap: 0; padding: 0 0 0 7px; border-radius: 0; background: none; border-left: 2px solid currentColor; font-size: 0.8125rem; }
+.dashboard-diamant:not(.dx-pro) .dx-pastille::before { display: none; }
+.dashboard-diamant:not(.dx-pro) .dx-pastille[data-ton] { background: none; }
+
+/* ---------- Cartes, listes et encarts : filets, pas d'ombre ---------- */
+.dashboard-diamant:not(.dx-pro) .dx-carte { border-radius: var(--dx-r); box-shadow: none; background: #fff; border-color: var(--dx-filet); }
+.dashboard-diamant:not(.dx-pro) a.dx-carte:hover, .dashboard-diamant:not(.dx-pro) button.dx-carte:hover { box-shadow: none; border-color: var(--dx-filet-fort); background: var(--dx-papier); }
+.dx-c-liste > * + * { border-top: 1px solid var(--dx-filet); }
+.dx-c-ligne { transition: background-color 0.12s ease; }
+.dx-c-ligne:hover { background: var(--dx-papier); }
+.dx-c-encart { padding: 20px; border: 1px solid var(--dx-filet); border-radius: var(--dx-r); background: var(--dx-papier); }
+
+/* Carte de passage : dix cases, pleines en terre cuite */
+.dx-c-tampons { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; max-width: 26rem; }
+.dx-c-tampons li {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    border: 1px solid var(--dx-filet-fort);
+    border-radius: 6px;
+    font-size: 0.75rem;
+    color: var(--dx-sable);
+}
+.dx-c-tampons li[data-plein] { background: var(--dx-terre); border-color: var(--dx-terre); color: #fff; font-weight: 600; }
+
+/* Jauge vers le palier suivant : trait fin */
+.dx-c-jauge { height: 4px; overflow: hidden; border-radius: 2px; background: var(--dx-filet); }
+.dx-c-jauge > div { height: 100%; background: var(--dx-terre); }
+
+/* ---------- Boutons : compacts, encre, rayon 8 px ---------- */
+.dashboard-diamant:not(.dx-pro) .dx-btn {
+    min-height: 38px;
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    background: var(--dx-encre);
+    font-size: 0.875rem;
+    font-weight: 550;
+    gap: 0.45rem;
+    transition: background-color 0.12s ease, color 0.12s ease, box-shadow 0.12s ease;
+}
+.dashboard-diamant:not(.dx-pro) .dx-btn:hover { background: #000; }
+.dashboard-diamant:not(.dx-pro) .dx-btn svg { width: 15px; height: 15px; }
+.dashboard-diamant:not(.dx-pro) .dx-btn--encre { background: var(--dx-encre); }
+.dashboard-diamant:not(.dx-pro) .dx-btn--ligne { background: #fff; color: var(--dx-encre); box-shadow: inset 0 0 0 1px var(--dx-filet-fort); }
+.dashboard-diamant:not(.dx-pro) .dx-btn--ligne:hover { background: var(--dx-survol); box-shadow: inset 0 0 0 1px var(--dx-filet-fort); }
+.dashboard-diamant:not(.dx-pro) .dx-btn--fantome { background: transparent; color: var(--dx-encre-2); }
+.dashboard-diamant:not(.dx-pro) .dx-btn--fantome:hover { background: var(--dx-survol); color: var(--dx-encre); }
+.dashboard-diamant:not(.dx-pro) .dx-btn--danger { background: var(--dx-alerte); }
+.dashboard-diamant:not(.dx-pro) .dx-btn--danger:hover { background: #8f1d17; }
+.dashboard-diamant:not(.dx-pro) .dx-btn--clair { background: #fff; color: var(--dx-encre); box-shadow: inset 0 0 0 1px var(--dx-filet-fort); }
+.dashboard-diamant:not(.dx-pro) .dx-btn--sm { min-height: 32px; padding: 0.35rem 0.75rem; font-size: 0.8125rem; }
+.dashboard-diamant:not(.dx-pro) .dx-icone-btn { width: 34px; height: 34px; border-radius: 7px; }
+.dashboard-diamant:not(.dx-pro) .dx-icone-btn:hover { background: var(--dx-survol); }
+.dashboard-diamant:not(.dx-pro) .dx-lien { font-size: 0.875rem; font-weight: 550; color: var(--dx-encre-2); background: none; padding-bottom: 0; gap: 4px; transition: color 0.12s ease; }
+.dashboard-diamant:not(.dx-pro) .dx-lien:hover { color: var(--dx-terre); }
+/* Cibles tactiles un peu plus hautes sur téléphone */
+@media (max-width: 767px) {
+    .dashboard-diamant:not(.dx-pro) .dx-btn { min-height: 40px; }
+    .dashboard-diamant:not(.dx-pro) .dx-btn--sm { min-height: 36px; }
+}
+
+/* ---------- Champs ---------- */
+.dashboard-diamant:not(.dx-pro) .dx-champ-label { font-size: 0.8125rem; font-weight: 550; color: var(--dx-encre); }
+.dashboard-diamant:not(.dx-pro) .dx-champ {
+    min-height: 40px;
+    padding: 0.5rem 0.8rem;
+    border-radius: 8px;
+    border-color: var(--dx-filet-fort);
+    background: #fff;
+    font-size: 0.9375rem;
+    transition: border-color 0.12s ease, box-shadow 0.12s ease;
+}
+.dashboard-diamant:not(.dx-pro) .dx-champ:hover:not(:focus):not(:disabled) { border-color: #c9c2ba; }
+.dashboard-diamant:not(.dx-pro) .dx-champ:focus { border-color: var(--dx-terre); box-shadow: 0 0 0 3px rgb(168 75 37 / 0.12); }
+.dashboard-diamant:not(.dx-pro) .dx-champ:disabled { background: var(--dx-papier); }
+.dashboard-diamant:not(.dx-pro) .dx-recherche > svg { left: 12px; width: 16px; height: 16px; }
+.dashboard-diamant:not(.dx-pro) .dx-recherche > .dx-champ { padding-left: 36px; border-radius: 8px; }
+
+/* ---------- Segments : rectangulaires, discrets ---------- */
+.dashboard-diamant:not(.dx-pro) .dx-segments { gap: 0; padding: 2px; border-radius: 8px; background: var(--dx-ivoire); box-shadow: inset 0 0 0 1px var(--dx-filet); }
+.dashboard-diamant:not(.dx-pro) .dx-segment { border-radius: 6px; font-weight: 550; transition-duration: 0.12s; }
+.dashboard-diamant:not(.dx-pro) .dx-segment-fond { border-radius: 6px; background: #fff; box-shadow: 0 0 0 1px var(--dx-filet-fort), 0 1px 2px rgb(28 23 20 / 0.06); }
+
+/* ---------- Avatars, squelettes ---------- */
+.dashboard-diamant:not(.dx-pro) .dx-avatar { background: var(--dx-ivoire-2); color: var(--dx-encre-2); font-weight: 600; }
+.dashboard-diamant:not(.dx-pro) .dx-squelette { border-radius: 6px; background: var(--dx-ivoire); }
+.dashboard-diamant:not(.dx-pro) .dx-squelette::after { background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.7), transparent); }
+
+/* ---------- Fenêtres, menus, bandeaux, notifications ---------- */
+.dashboard-diamant:not(.dx-pro) .dx-voile { background: rgb(28 23 20 / 0.24); }
+.dashboard-diamant:not(.dx-pro) .dx-fenetre { border-radius: 12px; background: #fff; }
+.dashboard-diamant:not(.dx-pro) .dx-fenetre__tete { padding: 18px 20px 12px; }
+.dashboard-diamant:not(.dx-pro) .dx-fenetre__tete .dx-h2 { font-size: 1.0625rem; }
+.dashboard-diamant:not(.dx-pro) .dx-fenetre__corps { padding: 0 20px 18px; }
+.dashboard-diamant:not(.dx-pro) .dx-fenetre__pied { padding: 12px 20px; background: var(--dx-papier); border-radius: 0 0 12px 12px; }
+.dashboard-diamant:not(.dx-pro) .dx-menu { padding: 4px; border-radius: 10px; background: #fff; box-shadow: 0 12px 32px -8px rgb(28 23 20 / 0.18), 0 0 0 1px var(--dx-filet); }
+.dashboard-diamant:not(.dx-pro) .dx-bandeau { border-radius: 0 8px 8px 0; border: 0; border-left: 2px solid var(--dx-filet-fort); background: var(--dx-papier); padding: 10px 12px; }
+.dashboard-diamant:not(.dx-pro) .dx-bandeau[data-ton='alerte'] { background: var(--dx-alerte-pale); border-left-color: var(--dx-alerte); color: #7d1a15; }
+.dashboard-diamant:not(.dx-pro) .dx-bandeau[data-ton='attente'] { background: var(--dx-terre-pale); border-left-color: var(--dx-terre); color: var(--dx-encre-2); }
+.dashboard-diamant:not(.dx-pro) .dx-toast {
+    border-radius: 10px;
+    background: #fff;
+    color: var(--dx-encre-2);
+    box-shadow: 0 12px 32px -12px rgb(28 23 20 / 0.22), 0 0 0 1px var(--dx-filet);
+    padding: 12px 14px;
+}
+.dashboard-diamant:not(.dx-pro) .dx-toast [data-title] { color: var(--dx-encre); }
+.dashboard-diamant:not(.dx-pro) .dx-toast [data-description] { color: var(--dx-gris); }
+.dashboard-diamant:not(.dx-pro) .dx-toast [data-icon] { color: var(--dx-terre); }
+.dashboard-diamant:not(.dx-pro) .dx-toast[data-type='success'] [data-icon] { color: var(--dx-ok); }
+.dashboard-diamant:not(.dx-pro) .dx-toast[data-type='error'] [data-icon] { color: var(--dx-alerte); }
+
+/* ---------- Données personnelles (composant partagé) ---------- */
+.dashboard-diamant:not(.dx-pro) .dx-donnees section { border-radius: var(--dx-r) !important; border-color: var(--dx-filet) !important; background: #fff !important; padding: 20px 24px !important; margin-top: 1.5rem !important; }
+.dashboard-diamant:not(.dx-pro) .dx-donnees h2 { font-family: 'Hanken Grotesk Variable', ui-sans-serif, system-ui, sans-serif !important; font-weight: 600 !important; font-size: 1rem !important; letter-spacing: -0.01em; }
+.dashboard-diamant:not(.dx-pro) .dx-donnees button { border-radius: 8px !important; }
+
+} /* fin @layer components (espace client, tour 2) */
+
+/* ---------- Messagerie (composant partagé, vue client) : fil blanc, bulles sobres ----------
+   Hors couche : doit l'emporter sur la correspondance .bg-dx-ivoire et sur l'utilitaire rounded-full. */
+.dashboard-diamant:not(.dx-pro) .dx-carte > section.bg-dx-ivoire { background: #fff; }
+.dashboard-diamant:not(.dx-pro) .dx-bulle { border-radius: 14px; }
+.dashboard-diamant:not(.dx-pro) .dx-bulle--moi { background: var(--dx-encre); border-bottom-right-radius: 4px; }
+.dashboard-diamant:not(.dx-pro) .dx-bulle--autre { background: var(--dx-ivoire); border-color: transparent; border-bottom-left-radius: 4px; }
+.dashboard-diamant:not(.dx-pro) form:has(> #dx-composer) { border-radius: 10px; background: #fff; }
+
+/* Compte suspendu : la règle anti-flash (html.diamant-client-banned, en tête de fichier) masque les
+   enfants directs de #dashboard-content sans [data-ban-guard] ; or le garde est rendu dans un
+   <astro-island>, qui était donc masqué lui aussi (page vide). On rend visible l'îlot du garde. */
+html.diamant-client-banned #dashboard-content > astro-island:has([data-ban-guard]) { display: contents !important; }
+
+@media (prefers-reduced-motion: reduce) {
+    .dx-c-ligne, .dashboard-diamant:not(.dx-pro) .dx-nav-lien { transition-duration: 0.01ms !important; }
+}
