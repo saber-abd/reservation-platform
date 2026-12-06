@@ -3,6 +3,9 @@ import DiamantDashboardLayout from '@/layouts/diamant/DiamantDashboardLayout.ast
 import DiamantClientNav from '@/components/diamant/client/DiamantClientNav';
 import DiamantClientHistory from '@/components/diamant/client/DiamantClientHistory';
 import DiamantPageHead from '@/components/diamant/dashboard/kit/DiamantPageHead.astro';
+import { getSiteConfig } from '@/config/site';
+
+const siteConfig = await getSiteConfig(Astro.url.pathname, Astro.cookies);
 ---
 
 <DiamantDashboardLayout title="Historique des rendez-vous">
@@ -10,5 +13,5 @@ import DiamantPageHead from '@/components/diamant/dashboard/kit/DiamantPageHead.
 
 	<DiamantPageHead titre="Historique" sousTitre="Vos prestations passées, leurs reçus, et de quoi reprendre un soin en un clic." />
 
-	<DiamantClientHistory client:load />
+	<DiamantClientHistory salon={siteConfig.business.name} client:load />
 </DiamantDashboardLayout>

@@ -90,7 +90,7 @@ const DEMO_PAST_APPOINTMENTS: PastAppointment[] = [
 	}
 ];
 
-export default function DiamantClientHistory() {
+export default function DiamantClientHistory({ salon = 'Le salon' }: { salon?: string }) {
 	const [appointments, setAppointments] = useState<PastAppointment[]>([]);
 	const [loading, setLoading] = useState(true);
 	const [searchQuery, setSearchQuery] = useState('');
@@ -393,7 +393,7 @@ export default function DiamantClientHistory() {
 					<div>
 						<dl className="divide-y divide-dx-filet border-y border-dx-filet text-sm">
 							{[
-								['Établissement', 'Maison Prestige Diamant'],
+								['Établissement', salon],
 								['Date et heure', `${selectedReceipt.date} à ${selectedReceipt.time}`],
 								['Prestation', selectedReceipt.serviceName],
 								['Coiffeur', selectedReceipt.stylistName],
