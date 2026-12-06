@@ -7,7 +7,7 @@ import { bornesPeriode, chargerRdvPeriode, libellePeriode, serieParCase } from '
 import DiamantNewClientsModal, { type PeriodClientDetail } from './DiamantNewClientsModal';
 import { ArrowRight, ArrowUpRight, MessageSquare, CalendarClock, Check } from 'lucide-react';
 import { roundMoney } from '@/lib/money';
-import { Avatar, Chiffre, Courbe, EASE, EnChargement, Pastille, Segments, Squelette, PastilleStatut } from './kit/primitives';
+import { Avatar, Chiffre, Courbe, EASE, EnChargement, EtatVide, Pastille, Segments, Squelette, PastilleStatut } from './kit/primitives';
 
 // recharts (~350 Ko) n'est chargé que lorsque le graphique est affiché.
 const DiamantRevenueChart = lazy(() => import('./DiamantRevenueChart'));
@@ -204,217 +204,179 @@ export default function DiamantDashboardOverview() {
 		reduit
 			? {}
 			: {
-				initial: { opacity: 0, y: 14 },
+				initial: { opacity: 0, y: 6 },
 				animate: { opacity: 1, y: 0 },
-				transition: { duration: 0.6, ease: EASE, delay: 0.05 * i },
+				transition: { duration: 0.3, ease: EASE, delay: 0.04 * i },
 			};
+
+	const libelle = getRangeLabel(range);
 
 	return (
 		<div className="space-y-6">
-			{/* Ce qui demande une action, puis le choix de la période */}
-			<div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-				<div className="flex flex-wrap items-center gap-2" aria-live="polite">
-					<span className="mr-1 text-sm font-semibold text-dx-encre">À traiter</span>
+			{/* La journée et ce qui demande une action, sur une ligne */}
+			<div className="flex flex-col gap-2 border-y border-dx-filet py-3 sm:flex-row sm:items-center sm:gap-6" aria-live="polite">
+				<p className="text-[0.8125rem] font-semibold text-dx-encre first-letter:uppercase">{aujourdhui || ' '}</p>
+				<div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-[0.8125rem]">
 					{nonLus > 0 && (
-						<a href="/demo-diamant/dashboard/messages" className="dx-btn dx-btn--sm dx-btn--ligne gap-2">
-							<MessageSquare size={14} className="text-dx-terre" />
+						<a href="/demo-diamant/dashboard/messages" className="group inline-flex items-center gap-1.5 font-medium text-dx-terre">
+							<MessageSquare size={14} />
 							{nonLus} message{nonLus > 1 ? 's' : ''} non lu{nonLus > 1 ? 's' : ''}
+							<ArrowRight size={13} className="transition-transform duration-150 group-hover:translate-x-0.5" />
 						</a>
 					)}
 					{aConfirmer > 0 && (
-						<a href="/demo-diamant/dashboard/disponibilites" className="dx-btn dx-btn--sm dx-btn--ligne gap-2">
-							<CalendarClock size={14} className="text-dx-attente" />
+						<a href="/demo-diamant/dashboard/disponibilites" className="group inline-flex items-center gap-1.5 font-medium text-dx-terre">
+							<CalendarClock size={14} />
 							{aConfirmer} rendez-vous à confirmer
+							<ArrowRight size={13} className="transition-transform duration-150 group-hover:translate-x-0.5" />
 						</a>
 					)}
 					{pret && nonLus === 0 && aConfirmer === 0 && (
-						<span className="inline-flex items-center gap-2 text-sm text-dx-gris">
-							<Check size={15} className="text-dx-ok" /> Rien n'attend de réponse.
+						<span className="inline-flex items-center gap-1.5 text-dx-gris">
+							<Check size={14} /> Rien n'attend de réponse.
 						</span>
-					)}
-				</div>
-
-				<div className="flex flex-wrap items-center gap-3">
-					<Segments<TimeRange>
-						label="Période"
-						value={range}
-						onChange={setRange}
-						options={[
-							{ value: 'week', label: '7 derniers jours' },
-							{ value: 'month', label: '30 derniers jours' },
-							{ value: 'year', label: '1 an' },
-							{ value: 'custom', label: 'Personnalisé' },
-						]}
-					/>
-					{range === 'custom' && (
-						<div className="flex items-center gap-2">
-							<input type="date" aria-label="Début de la période" value={customStart} onChange={(e) => setCustomStart(e.target.value)} className="dx-champ !min-h-9 !w-auto !py-1.5 text-sm" />
-							<span className="text-sm text-dx-gris">à</span>
-							<input type="date" aria-label="Fin de la période" value={customEnd} onChange={(e) => setCustomEnd(e.target.value)} className="dx-champ !min-h-9 !w-auto !py-1.5 text-sm" />
-						</div>
 					)}
 				</div>
 			</div>
 
 			{!pret ? (
-				<EnChargement label="Chargement des données…" className="grid gap-4 lg:grid-cols-12">
-					<Squelette className="h-[420px] !rounded-[14px] lg:col-span-7 lg:row-span-2" />
-					<Squelette className="h-[220px] !rounded-[14px] lg:col-span-5" />
-					<div className="grid grid-cols-2 gap-4 lg:col-span-5">
-						<Squelette className="h-[184px] !rounded-[14px]" />
-						<Squelette className="h-[184px] !rounded-[14px]" />
+				<EnChargement label="Chargement des données…" className="space-y-6">
+					<div className="grid gap-6 lg:grid-cols-12">
+						<Squelette className="h-[300px] lg:col-span-7" />
+						<Squelette className="h-[300px] lg:col-span-5" />
 					</div>
-					<Squelette className="h-[380px] !rounded-[14px] lg:col-span-8" />
-					<Squelette className="h-[380px] !rounded-[14px] lg:col-span-4" />
+					<Squelette className="h-[360px]" />
 				</EnChargement>
 			) : (
-				<div className="grid gap-4 lg:grid-cols-12" aria-busy={loading}>
-					{/* Carte dominante : aujourd'hui et prochains rendez-vous */}
-					<motion.section {...apparition(0)} className="dx-carte dx-carte--nuit flex flex-col overflow-hidden p-6 sm:p-8 lg:col-span-7 lg:row-span-2">
-						<div className="flex items-start justify-between gap-4">
-							<div>
-								<p className="text-sm text-dx-sable">Aujourd'hui</p>
-								<p className="mt-1 font-heading text-[clamp(1.9rem,3.2vw,2.75rem)] font-light leading-none tracking-[-0.035em] text-dx-creme">{aujourdhui || ' '}</p>
+				<div className="space-y-6" aria-busy={loading}>
+					<div className="grid items-start gap-6 lg:grid-cols-12">
+						{/* Prochains rendez-vous (ou derniers, s'il n'y en a aucun à venir) */}
+						<motion.section {...apparition(0)} className="dx-carte overflow-hidden lg:col-span-7">
+							<div className="dx-section-tete">
+								<h2 className="dx-h2">{displayAppointments.type === 'prochains' ? 'Prochains rendez-vous' : 'Derniers rendez-vous'}</h2>
+								<a href="/demo-diamant/dashboard/disponibilites" className="dx-lien">
+									Planning <ArrowRight size={13} />
+								</a>
 							</div>
 							{displayAppointments.type === 'derniers' && (
-								<span className="rounded-full border border-dx-filet-nuit px-3 py-1 text-xs font-semibold text-dx-sable">Aucun RDV à venir</span>
+								<p className="border-b border-dx-filet px-4 py-2.5 text-[0.8125rem] text-dx-gris">Aucun rendez-vous à venir : voici les derniers passés.</p>
 							)}
-						</div>
-
-						<div className="mt-8 flex items-baseline justify-between gap-4 border-b border-dx-filet-nuit pb-3">
-							<h2 className="font-heading text-xl font-normal text-dx-creme">
-								{displayAppointments.type === 'prochains' ? 'Prochains RDV' : 'Derniers RDV'}
-							</h2>
-							<span className="text-xs text-dx-sable">{displayAppointments.list.length} affiché{displayAppointments.list.length > 1 ? 's' : ''}</span>
-						</div>
-
-						<ol className="flex-1">
 							{displayAppointments.list.length === 0 ? (
-								<li className="py-10 text-center text-sm text-dx-sable">Aucun rendez-vous trouvé.</li>
+								<EtatVide dessin="agenda" titre="Aucun rendez-vous" texte="Les réservations du site apparaîtront ici." />
 							) : (
-								displayAppointments.list.map((rdv, i) => (
-									<motion.li
-										key={rdv.id}
-										initial={reduit ? false : { opacity: 0, x: -10 }}
-										animate={{ opacity: 1, x: 0 }}
-										transition={{ duration: 0.5, ease: EASE, delay: 0.15 + i * 0.08 }}
-										className={`grid grid-cols-[4.5rem_1fr_auto] items-center gap-4 border-b border-dx-filet-nuit py-4 last:border-b-0 sm:grid-cols-[5.5rem_1fr_auto] ${displayAppointments.type === 'derniers' ? 'opacity-75' : ''}`}
-									>
-										<div>
-											<p className="dx-chiffre text-[1.9rem] text-dx-creme sm:text-[2.2rem]">{formatTime(rdv.start_time)}</p>
-											<p className="mt-1 text-xs text-dx-sable">{formatDateShort(rdv.start_time)}</p>
-										</div>
-										<div className="flex min-w-0 items-center gap-3">
-											<Avatar nom={rdv.client_name} taille={38} ton="terre" className="hidden sm:inline-grid" />
-											<div className="min-w-0">
-												<p className="truncate font-semibold text-dx-creme">{rdv.client_name}</p>
-												<p className="truncate text-sm text-dx-sable">
-													{rdv.services?.name || 'Prestation'}
-													{rdv.services?.duration_minutes ? ` · ${rdv.services.duration_minutes} min` : ''}
-												</p>
-											</div>
-										</div>
-										<div className="text-right">
-											{rdv.status === 'pending' ? (
-												<Pastille ton="attente">À confirmer</Pastille>
-											) : (
-												<PastilleStatut statut={rdv.status} />
-											)}
-										</div>
-									</motion.li>
-								))
+								<ol className="dx-liste">
+									{displayAppointments.list.map((rdv) => (
+										<li key={rdv.id}>
+											<a
+												href="/demo-diamant/dashboard/disponibilites"
+												className={`dx-ligne-survol grid grid-cols-[4.25rem_minmax(0,1fr)_auto] items-center gap-4 px-4 py-3.5 ${displayAppointments.type === 'derniers' ? 'text-dx-gris' : ''}`}
+											>
+												<div className="leading-tight">
+													<p className="dx-tabulaire text-[0.9375rem] font-semibold text-dx-encre">{formatTime(rdv.start_time)}</p>
+													<p className="mt-0.5 text-xs text-dx-gris">{formatDateShort(rdv.start_time)}</p>
+												</div>
+												<div className="flex min-w-0 items-center gap-3">
+													<Avatar nom={rdv.client_name} taille={30} className="hidden sm:inline-grid" />
+													<div className="min-w-0 leading-tight">
+														<p className="truncate text-sm font-semibold text-dx-encre">{rdv.client_name}</p>
+														<p className="mt-0.5 truncate text-[0.8125rem] text-dx-gris">
+															{rdv.services?.name || 'Prestation'}
+															{rdv.services?.duration_minutes ? `, ${rdv.services.duration_minutes} min` : ''}
+														</p>
+													</div>
+												</div>
+												<div className="text-right">
+													{rdv.status === 'pending' ? <Pastille ton="attente">À confirmer</Pastille> : <PastilleStatut statut={rdv.status} />}
+												</div>
+											</a>
+										</li>
+									))}
+								</ol>
 							)}
-						</ol>
+						</motion.section>
 
-						<a href="/demo-diamant/dashboard/disponibilites" className="dx-lien mt-6 self-start">
-							Voir l'agenda complet <ArrowRight size={15} />
-						</a>
-					</motion.section>
-
-					{/* Chiffre d'affaires */}
-					<motion.a {...apparition(1)} href="/demo-diamant/dashboard/statistiques" className="dx-carte group flex flex-col p-6 lg:col-span-5">
-						<div className="flex items-center justify-between gap-3">
-							<p className="text-sm font-semibold text-dx-encre">Chiffre d'affaires</p>
-							<span className="inline-flex items-center gap-1 text-xs font-semibold text-dx-gris transition-colors group-hover:text-dx-terre">
-								Détails <ArrowUpRight size={13} />
-							</span>
-						</div>
-						<p className="dx-meta mt-0.5">{getRangeLabel(range)}</p>
-						<Chiffre valeur={vus.ca} euros className="mt-5 text-[clamp(2.8rem,5vw,4.25rem)] text-dx-encre" />
-						<div className="mt-auto pt-5">
-							{courbe.length > 1 ? (
-								<Courbe valeurs={courbe} hauteur={56} />
-							) : (
-								<div className="h-14 border-b border-dashed border-dx-filet-fort" />
+						{/* Chiffres clés de la période */}
+						<motion.section {...apparition(1)} className="dx-carte overflow-hidden lg:col-span-5">
+							<div className="dx-section-tete">
+								<h2 className="dx-h2">Chiffres clés</h2>
+								<Segments<TimeRange>
+									label="Période"
+									value={range}
+									onChange={setRange}
+									taille="sm"
+									options={[
+										{ value: 'week', label: '7 j', title: '7 derniers jours' },
+										{ value: 'month', label: '30 j', title: '30 derniers jours' },
+										{ value: 'year', label: '1 an', title: '12 derniers mois' },
+										{ value: 'custom', label: 'Dates', title: 'Période personnalisée' },
+									]}
+								/>
+							</div>
+							{range === 'custom' && (
+								<div className="flex flex-wrap items-center gap-2 border-b border-dx-filet px-4 py-2.5">
+									<input type="date" aria-label="Début de la période" value={customStart} onChange={(e) => setCustomStart(e.target.value)} className="dx-champ !min-h-8 !w-auto !py-1 text-sm" />
+									<span className="text-sm text-dx-gris">au</span>
+									<input type="date" aria-label="Fin de la période" value={customEnd} onChange={(e) => setCustomEnd(e.target.value)} className="dx-champ !min-h-8 !w-auto !py-1 text-sm" />
+								</div>
 							)}
-						</div>
-					</motion.a>
-
-					{/* Rendez-vous et panier moyen */}
-					<div className="grid grid-cols-2 gap-4 lg:col-span-5">
-						<motion.a {...apparition(2)} href="/demo-diamant/dashboard/disponibilites" className="dx-carte group flex flex-col p-5">
-							<p className="text-sm font-semibold text-dx-encre">RDV de la période</p>
-							<Chiffre valeur={vus.rdv} className="mt-4 text-[clamp(2.4rem,4vw,3.25rem)] text-dx-encre" />
-							<span className="mt-auto inline-flex items-center gap-1 pt-4 text-xs font-semibold text-dx-gris transition-colors group-hover:text-dx-terre">
-								Agenda <ArrowUpRight size={13} />
-							</span>
-						</motion.a>
-						<motion.a {...apparition(3)} href="/demo-diamant/dashboard/statistiques" className="dx-carte group flex flex-col p-5">
-							<p className="text-sm font-semibold text-dx-encre">Panier moyen</p>
-							<Chiffre valeur={vus.panier} euros className="mt-4 text-[clamp(2.4rem,4vw,3.25rem)] text-dx-encre" />
-							<span className="mt-auto inline-flex items-center gap-1 pt-4 text-xs font-semibold text-dx-gris transition-colors group-hover:text-dx-terre">
-								Détails <ArrowUpRight size={13} />
-							</span>
-						</motion.a>
+							<div className="dx-liste">
+								<a href="/demo-diamant/dashboard/statistiques" className="dx-ligne-survol block px-4 pb-3 pt-4">
+									<div className="flex items-baseline justify-between gap-3">
+										<p className="text-[0.8125rem] text-dx-gris">Chiffre d'affaires</p>
+										<p className="text-xs text-dx-sable first-letter:uppercase">{libelle}</p>
+									</div>
+									<Chiffre valeur={vus.ca} euros className="mt-1.5 text-[2rem] text-dx-encre" />
+									<div className="mt-2">
+										{courbe.length > 1 ? <Courbe valeurs={courbe} hauteur={40} /> : <div className="h-10 border-b border-dashed border-dx-filet-fort" />}
+									</div>
+								</a>
+								<div className="grid grid-cols-3 divide-x divide-dx-filet">
+									<a href="/demo-diamant/dashboard/disponibilites" className="dx-ligne-survol block px-4 py-3.5">
+										<p className="text-[0.8125rem] text-dx-gris">Rendez-vous</p>
+										<p><Chiffre valeur={vus.rdv} className="mt-1 text-[1.375rem] text-dx-encre" /></p>
+									</a>
+									<a href="/demo-diamant/dashboard/statistiques" className="dx-ligne-survol block px-4 py-3.5">
+										<p className="text-[0.8125rem] text-dx-gris">Panier moyen</p>
+										<p><Chiffre valeur={vus.panier} euros className="mt-1 text-[1.375rem] text-dx-encre" /></p>
+									</a>
+									<button type="button" onClick={() => setShowNewClientsModal(true)} className="dx-ligne-survol block px-4 py-3.5 text-left" aria-haspopup="dialog">
+										<p className="text-[0.8125rem] text-dx-gris">Clients</p>
+										<p><Chiffre valeur={vus.newClients} className="mt-1 text-[1.375rem] text-dx-encre" /></p>
+									</button>
+								</div>
+								<button type="button" onClick={() => setShowNewClientsModal(true)} className="dx-ligne-survol flex w-full items-center gap-3 px-4 py-3 text-left">
+									<span className="flex -space-x-1.5">
+										{periodClients.slice(0, 5).map((c) => (
+											<Avatar key={c.id} nom={c.name} taille={24} className="ring-2 ring-dx-carte" />
+										))}
+									</span>
+									<span className="min-w-0 flex-1 truncate text-[0.8125rem] text-dx-gris">
+										{periodClients.length === 0 ? 'Aucun client sur la période.' : `${periodClients.length} client${periodClients.length > 1 ? 's' : ''} venu${periodClients.length > 1 ? 's' : ''} sur la période`}
+									</span>
+									<span className="inline-flex shrink-0 items-center gap-1 text-[0.8125rem] font-medium text-dx-encre-2">
+										Voir la liste <ArrowUpRight size={13} />
+									</span>
+								</button>
+							</div>
+						</motion.section>
 					</div>
 
-					{/* Graphique */}
-					<motion.section {...apparition(4)} className="dx-carte p-6 lg:col-span-8">
-						<div className="mb-5 flex items-start justify-between gap-4">
-							<div>
-								<h2 className="dx-h2">Évolution du CA</h2>
-								<p className="dx-meta mt-1">{getRangeLabel(range)}</p>
+					{/* Graphique pleine largeur */}
+					<motion.section {...apparition(2)} className="dx-carte overflow-hidden">
+						<div className="dx-section-tete">
+							<div className="flex min-w-0 items-baseline gap-3">
+								<h2 className="dx-h2">Évolution du chiffre d'affaires</h2>
+								<p className="hidden truncate text-xs text-dx-sable first-letter:uppercase sm:block">{libelle}</p>
 							</div>
-							<a href="/demo-diamant/dashboard/statistiques" className="dx-lien shrink-0">Rapport complet <ArrowRight size={14} /></a>
+							<a href="/demo-diamant/dashboard/statistiques" className="dx-lien shrink-0">Statistiques <ArrowRight size={13} /></a>
 						</div>
 						{/* Graphique chargé à la demande : jamais pendant le rendu serveur (pret y vaut false). */}
-						<div className={loading ? 'opacity-50 transition-opacity' : 'transition-opacity'}>
-							<Suspense fallback={<Squelette className="h-[300px] w-full !rounded-xl" />}>
+						<div className={`px-2 pb-3 pt-5 sm:px-4 ${loading ? 'opacity-50 transition-opacity' : 'transition-opacity'}`}>
+							<Suspense fallback={<Squelette className="h-[280px] w-full" />}>
 								<DiamantRevenueChart serie={serie} />
 							</Suspense>
 						</div>
 					</motion.section>
-
-					{/* Nouveaux clients */}
-					<motion.button
-						{...apparition(5)}
-						type="button"
-						onClick={() => setShowNewClientsModal(true)}
-						className="dx-carte group flex flex-col p-6 text-left lg:col-span-4"
-					>
-						<div className="flex w-full items-center justify-between gap-3">
-							<p className="text-sm font-semibold text-dx-encre">Nouveaux clients</p>
-							<span className="inline-flex items-center gap-1 text-xs font-semibold text-dx-gris transition-colors group-hover:text-dx-terre">
-								Voir liste <ArrowUpRight size={13} />
-							</span>
-						</div>
-						<p className="dx-meta mt-0.5">{getRangeLabel(range)}</p>
-						<Chiffre valeur={vus.newClients} className="mt-5 text-[clamp(2.8rem,5vw,4rem)] text-dx-encre" />
-						<div className="mt-6 flex -space-x-2">
-							{periodClients.slice(0, 6).map((c) => (
-								<Avatar key={c.id} nom={c.name} taille={34} ton="terre" className="ring-2 ring-dx-carte" />
-							))}
-						</div>
-						<ul className="mt-6 w-full divide-y divide-dx-filet border-t border-dx-filet">
-							{periodClients.slice(0, 4).map((c) => (
-								<li key={c.id} className="flex items-baseline justify-between gap-3 py-2.5 text-sm">
-									<span className="truncate font-medium text-dx-encre">{c.name}</span>
-									<span className="shrink-0 text-xs text-dx-gris">{c.serviceName}</span>
-								</li>
-							))}
-							{periodClients.length === 0 && <li className="py-3 text-sm text-dx-gris">Aucun client sur la période.</li>}
-						</ul>
-					</motion.button>
 				</div>
 			)}
 

@@ -1,6 +1,6 @@
 import React from 'react';
-import { ArrowRight, Calendar, Phone, Mail, Users } from 'lucide-react';
-import { Avatar, EtatVide, Fenetre, Pastille } from './kit/primitives';
+import { ArrowRight, Calendar, Phone, Mail } from 'lucide-react';
+import { Avatar, EtatVide, Fenetre } from './kit/primitives';
 
 export interface PeriodClientDetail {
 	id: string;
@@ -24,17 +24,12 @@ export default function DiamantNewClientsModal({ isOpen, onClose, clients, range
 		<Fenetre
 			ouvert={isOpen}
 			onClose={onClose}
-			largeur={680}
-			icone={<Users size={18} />}
-			titre={
-				<span className="flex flex-wrap items-center gap-2">
-					Nouveaux Clients <Pastille ton="terre" nu>{rangeLabel}</Pastille>
-				</span>
-			}
-			sousTitre={`${clients.length} client${clients.length > 1 ? 's ont' : ' a'} réservé une prestation sur cette période.`}
+			largeur={640}
+			titre="Clients de la période"
+			sousTitre={`${rangeLabel.charAt(0).toUpperCase()}${rangeLabel.slice(1)} : ${clients.length} client${clients.length > 1 ? 's ont' : ' a'} réservé une prestation.`}
 			pied={
 				<>
-					<span className="mr-auto self-center text-xs text-dx-gris">Cliquez sur « Fiche » pour consulter l'historique complet</span>
+					<span className="mr-auto self-center text-xs text-dx-gris">« Fiche » ouvre l'historique complet du client.</span>
 					<button type="button" onClick={onClose} className="dx-btn dx-btn--sm dx-btn--ligne">
 						Fermer
 					</button>
@@ -44,13 +39,13 @@ export default function DiamantNewClientsModal({ isOpen, onClose, clients, range
 			{clients.length === 0 ? (
 				<EtatVide dessin="clients" titre="Aucun client enregistré sur cette période." />
 			) : (
-				<ul className="-mx-2 divide-y divide-dx-filet">
+				<ul className="divide-y divide-dx-filet border-y border-dx-filet">
 					{clients.map((client, idx) => (
-						<li key={client.id || idx} className="flex flex-col gap-3 rounded-xl px-2 py-3.5 transition-colors hover:bg-dx-ivoire sm:flex-row sm:items-center sm:justify-between">
+						<li key={client.id || idx} className="flex flex-col gap-3 py-3 sm:flex-row sm:items-center sm:justify-between">
 							<div className="flex min-w-0 items-center gap-3">
-								<Avatar nom={client.name || 'C'} taille={40} ton="terre" />
+								<Avatar nom={client.name || 'C'} taille={30} />
 								<div className="min-w-0">
-									<p className="truncate font-semibold text-dx-encre">{client.name}</p>
+									<p className="truncate text-sm font-semibold text-dx-encre">{client.name}</p>
 									<div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-dx-gris">
 										{client.email && (
 											<span className="flex items-center gap-1 truncate">
@@ -68,13 +63,13 @@ export default function DiamantNewClientsModal({ isOpen, onClose, clients, range
 								</div>
 							</div>
 
-							<div className="flex shrink-0 items-center justify-between gap-4 pl-[52px] sm:justify-end sm:pl-0">
+							<div className="flex shrink-0 items-center justify-between gap-4 pl-[42px] sm:justify-end sm:pl-0">
 								<div className="text-left sm:text-right">
 									<p className="text-sm font-medium text-dx-encre">{client.serviceName}</p>
 									<p className="mt-0.5 flex items-center gap-1 text-xs text-dx-gris sm:justify-end">
 										<Calendar size={11} />
 										{new Date(client.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}
-										<span className="dx-tabulaire ml-1 font-semibold text-dx-terre">{client.price}€</span>
+										<span className="dx-tabulaire ml-1 font-semibold text-dx-encre">{client.price} €</span>
 									</p>
 								</div>
 
