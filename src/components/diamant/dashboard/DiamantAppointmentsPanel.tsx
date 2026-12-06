@@ -28,9 +28,9 @@ function heure(iso: string) {
 type Tab = 'pending' | 'confirmed' | 'history';
 
 const tabLabels: Record<Tab, string> = {
-	pending: 'En attente de validation',
-	confirmed: 'Confirmées',
-	history: 'Historique passé',
+	pending: 'À confirmer',
+	confirmed: 'Confirmés',
+	history: 'Historique',
 };
 
 type Vue = 'semaine' | 'jour';
@@ -146,10 +146,7 @@ function Agenda({
 								{j.toLocaleDateString('fr-FR', { weekday: jours.length > 1 ? 'short' : 'long' })}
 							</p>
 							<p
-								className={cx(
-									'dx-chiffre mx-auto mt-1 grid h-9 w-9 place-items-center rounded-full text-[1.35rem]',
-									aujourdhui ? 'bg-dx-terre text-white' : 'text-dx-encre'
-								)}
+								className={cx('dx-chiffre mt-1 text-[1.125rem]', aujourdhui ? 'text-dx-terre' : 'text-dx-encre')}
 							>
 								{j.getDate()}
 							</p>
@@ -261,7 +258,7 @@ function AppointmentDetailPanel({
 			ouvert={!!appointment}
 			onClose={onClose}
 			largeur={480}
-			entete={<p className="mb-1 text-sm text-dx-gris">Détail du rendez-vous</p>}
+			entete={<p className="mb-1 text-xs text-dx-gris">Rendez-vous</p>}
 			titre={a?.client_name ?? ''}
 			sousTitre={a ? <PastilleStatut statut={a.status} /> : null}
 			pied={
@@ -277,7 +274,7 @@ function AppointmentDetailPanel({
 								className="dx-btn dx-btn--ok"
 							>
 								<Check size={16} />
-								Terminer la prestation (Ajoute les points)
+								Terminer la prestation
 							</button>
 						)}
 						{a.status === 'pending' && (
@@ -310,20 +307,15 @@ function AppointmentDetailPanel({
 		>
 			{a && (
 				<div className="space-y-6">
-					<div className="dx-carte dx-carte--plate grid grid-cols-[auto_1fr] items-center gap-x-5 p-5">
-						<div className="text-center">
-							<p className="text-xs font-medium text-dx-gris first-letter:uppercase">
-								{new Date(a.start_time).toLocaleDateString('fr-FR', { weekday: 'long' })}
-							</p>
-							<p className="dx-chiffre mt-1 text-5xl text-dx-encre">{new Date(a.start_time).getDate()}</p>
-							<p className="mt-1 text-xs text-dx-gris">
-								{new Date(a.start_time).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}
-							</p>
-						</div>
-						<div className="border-l border-dx-filet pl-5">
-							<p className="dx-chiffre text-4xl text-dx-terre">{heure(a.start_time)}</p>
-							<p className="mt-2 text-sm text-dx-encre-2">{formatDate(a.start_time)}</p>
-						</div>
+					<div>
+						<p className="dx-chiffre text-[1.75rem] text-dx-encre">{heure(a.start_time)}</p>
+						<p className="mt-1 text-sm text-dx-encre-2 first-letter:uppercase">
+							{new Date(a.start_time).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
+							{a.services?.duration_minutes ? `, ${a.services.duration_minutes} min` : ''}
+						</p>
+						{a.status === 'confirmed' && new Date(a.start_time) < new Date() && (
+							<p className="mt-2 text-xs text-dx-gris">Terminer la prestation ajoute les points de fidélité du client.</p>
+						)}
 					</div>
 
 					<dl className="divide-y divide-dx-filet border-y border-dx-filet text-sm">
@@ -455,10 +447,10 @@ export default function AppointmentsPanel() {
 		return (
 			<EnChargement className="space-y-6">
 				<div className="flex flex-wrap gap-3">
-					<Squelette className="h-10 w-56 !rounded-full" />
-					<Squelette className="h-10 w-72 !rounded-full" />
+					<Squelette className="h-8 w-56" />
+					<Squelette className="h-8 w-72" />
 				</div>
-				<Squelette className="h-[560px] w-full !rounded-[14px]" />
+				<Squelette className="h-[560px] w-full" />
 			</EnChargement>
 		);
 	}
@@ -547,21 +539,21 @@ export default function AppointmentsPanel() {
 	}
 
 	return (
-		<div className="space-y-8">
+		<div className="space-y-10">
 			{/* Agenda */}
 			<section className="dx-carte overflow-hidden">
-				<div className="flex flex-col gap-4 border-b border-dx-filet bg-dx-papier px-4 py-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
-					<div className="flex flex-wrap items-center gap-2">
+				<div className="flex flex-col gap-3 border-b border-dx-filet px-3 py-2.5 sm:px-4 lg:flex-row lg:items-center lg:justify-between">
+					<div className="flex flex-wrap items-center gap-1">
 						<button type="button" onClick={() => decaler(-1)} className="dx-icone-btn" aria-label={vue === 'jour' ? 'Jour précédent' : 'Semaine précédente'}>
-							<ChevronLeft size={18} />
+							<ChevronLeft size={17} />
 						</button>
 						<button type="button" onClick={() => decaler(1)} className="dx-icone-btn" aria-label={vue === 'jour' ? 'Jour suivant' : 'Semaine suivante'}>
-							<ChevronRight size={18} />
+							<ChevronRight size={17} />
 						</button>
 						<button type="button" onClick={() => setReference(new Date())} className="dx-btn dx-btn--sm dx-btn--ligne ml-1">
 							Aujourd'hui
 						</button>
-						<h2 className="dx-h3 w-full first-letter:uppercase sm:ml-3 sm:w-auto" aria-live="polite">{libellePeriode}</h2>
+						<h2 className="dx-h2 w-full first-letter:uppercase sm:ml-3 sm:w-auto" aria-live="polite">{libellePeriode}</h2>
 					</div>
 					<div className="flex flex-wrap items-center gap-3">
 						<span className="dx-meta">
@@ -588,31 +580,26 @@ export default function AppointmentsPanel() {
 						<Agenda jours={jours} rendezVous={visibles} onOuvrir={setSelectedAppointment} />
 						{visibles.length === 0 && (
 							<div className="pointer-events-none absolute inset-x-0 top-24 flex justify-center">
-								<p className="rounded-full bg-dx-carte px-4 py-2 text-sm text-dx-gris shadow-[0_0_0_1px_var(--dx-filet)]">
+								<p className="rounded-md border border-dx-filet bg-white px-3 py-1.5 text-[0.8125rem] text-dx-gris">
 									{vue === 'jour' ? 'Aucun rendez-vous ce jour.' : 'Aucun rendez-vous cette semaine.'}
 								</p>
 							</div>
 						)}
 					</div>
 				)}
-				<div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-dx-filet px-6 py-3 text-xs text-dx-gris">
-					<span className="inline-flex items-center gap-2"><i className="h-2.5 w-2.5 rounded-sm bg-dx-terre" /> Confirmé</span>
-					<span className="inline-flex items-center gap-2"><i className="h-2.5 w-2.5 rounded-sm bg-dx-attente" /> En attente</span>
-					<span className="inline-flex items-center gap-2"><i className="h-2.5 w-2.5 rounded-sm bg-dx-ok" /> Terminé</span>
-					<span className="inline-flex items-center gap-2"><i className="h-2.5 w-2.5 rounded-sm bg-dx-sable" /> Annulé</span>
-					<span className="ml-auto inline-flex items-center gap-2"><i className="h-0.5 w-4 bg-dx-terre" /> Maintenant</span>
+				{/* Légende : le filet à gauche de chaque bloc donne le statut. */}
+				<div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-dx-filet px-4 py-2.5 text-xs text-dx-gris">
+					<span className="inline-flex items-center gap-2"><i className="h-3 w-0.5 bg-dx-encre" /> Confirmé</span>
+					<span className="inline-flex items-center gap-2"><i className="h-3 w-0.5 bg-dx-terre" /> À confirmer</span>
+					<span className="inline-flex items-center gap-2"><i className="h-3 w-0.5 bg-dx-sable" /> Terminé ou annulé</span>
+					<span className="ml-auto inline-flex items-center gap-2"><i className="h-px w-4 bg-dx-terre" /> Maintenant</span>
 				</div>
 			</section>
 
 			{/* Demandes et historique */}
 			<section>
-				<div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-					<div>
-						<h2 className="dx-h2">Rendez-vous</h2>
-						<p className="dx-meta mt-1">Bienvenue, {professional?.business_name}.</p>
-					</div>
-				</div>
-				<div className="dx-onglets mb-5" role="tablist" aria-label="Rendez-vous par statut">
+				<h2 className="dx-h2 mb-2">Demandes et historique</h2>
+				<div className="dx-onglets mb-4" role="tablist" aria-label="Rendez-vous par statut">
 					{(Object.keys(tabLabels) as Tab[]).map((t) => (
 						<button
 							key={t}
@@ -640,7 +627,7 @@ export default function AppointmentsPanel() {
 						<EnChargement label="Chargement des rendez-vous…" className="divide-y divide-dx-filet">
 							{[0, 1, 2].map((i) => (
 								<div key={i} className="flex items-center gap-4 px-5 py-4">
-									<Squelette className="h-9 w-9 !rounded-full" />
+									<Squelette className="h-7 w-7 !rounded-full" />
 									<Squelette className="h-4 w-48" />
 									<Squelette className="ml-auto h-4 w-24" />
 								</div>
@@ -672,7 +659,7 @@ export default function AppointmentsPanel() {
 										>
 											<td className="max-w-[18rem]">
 												<div className="flex items-center gap-3">
-													<Avatar nom={appointment.client_name} taille={34} />
+													<Avatar nom={appointment.client_name} taille={28} />
 													<div className="min-w-0">
 														<button
 															type="button"
@@ -702,7 +689,7 @@ export default function AppointmentsPanel() {
 								{filteredAppointments.map((appointment) => (
 									<li key={appointment.id} className="px-4 py-4">
 										<button type="button" onClick={() => setSelectedAppointment(appointment)} className="flex w-full items-start gap-3 text-left">
-											<Avatar nom={appointment.client_name} taille={36} />
+											<Avatar nom={appointment.client_name} taille={30} />
 											<div className="min-w-0 flex-1">
 												<p className="break-words font-semibold text-dx-encre">{appointment.client_name}</p>
 												<p className="mt-0.5 flex items-center gap-1.5 text-sm text-dx-encre-2">
@@ -716,7 +703,7 @@ export default function AppointmentsPanel() {
 											</div>
 											<PastilleStatut statut={appointment.status} />
 										</button>
-										<div className="mt-3 pl-12">{boutonsActions(appointment)}</div>
+										<div className="mt-3 pl-[42px]">{boutonsActions(appointment)}</div>
 									</li>
 								))}
 							</ul>
