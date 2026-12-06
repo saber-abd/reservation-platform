@@ -22,3 +22,20 @@ sans attribution obligatoire. Auteurs non relevés au téléchargement : la page
 Remarque : `salon-*` montre, petite et floue, l'enseigne murale d'un salon réel (au centre gauche).
 Elle n'apparaît qu'un instant dans la section épinglée ; à remplacer si le propriétaire préfère une
 photo sans aucune enseigne.
+
+## Ajouts du 6/12/2026 (tour 2)
+
+Téléchargées depuis Unsplash (licence Unsplash, hors Unsplash+), regardées une à une : ni logo
+lisible, ni visage identifiable en gros plan. Une photo d'accueil de salon a été écartée (logo de
+terminal de paiement visible).
+
+| Fichiers | Largeurs | Source | Utilisation |
+|---|---|---|---|
+| `peinture-*` | 720, 1080, 1440 | Unsplash, `photo-1554519934-e32b1629d9ee` — https://unsplash.com/photos/W6cwaL7PMSw | Section « La couleur se pose au pinceau » (accueil) |
+| `galerie-arches-*` | 640, 1024, 1600 | Unsplash, `photo-1781450090585-1a511b7066d9` — https://unsplash.com/photos/_Fy7Kq0w6OI | Galerie, page Le salon |
+| `galerie-salon-*` | 640, 1024, 1600 | Unsplash, `photo-1695527081848-1e46c06e6458` — https://unsplash.com/photos/PnDr2j28gXA | Galerie |
+| `galerie-pinceau-*` | 640, 1024, 1600 | Unsplash, `photo-1712213396688-c6f2d536671f` — https://unsplash.com/photos/lps3FolQ6Ro | Galerie |
+| `galerie-fauteuil-*` | 640, 1024, 1600 | Unsplash, `photo-1626383120723-2a941488860d` — https://unsplash.com/photos/T9u-Xr30FY8 | Galerie |
+| `galerie-ondule-*` | 640, 1024, 1600 | Unsplash, `photo-1605980766335-d3a41c7332a1` — https://unsplash.com/photos/CIrRI0ujiRo | Galerie |
+| `galerie-pince-*` | 640, 1024, 1600 | Unsplash, `photo-1785456390070-9960e3997066` — https://unsplash.com/photos/GO1d_3tqkFo | Galerie |
+| `galerie-matiere-*` | 640, 1024, 1600 | Unsplash, `photo-1602549179763-ce6c9df961b7` — https://unsplash.com/photos/zz-UAKRabJs | Galerie |

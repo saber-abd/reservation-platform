@@ -508,7 +508,7 @@ html.diamant-client-banned #dashboard-content > *:not([data-ban-guard]) {
 .dia-etapes__intro { padding-inline: var(--dia-pad); max-width: 1440px; margin-inline: auto; }
 .dia-etapes__intro .dia-h1 em { color: var(--dia-terre-clair); }
 .dia-etapes:not(.is-pinned) .dia-renvoi { color: var(--dia-terre-clair); }
-.dia-etapes:not(.is-pinned) .dia-lead { color: var(--dia-sable); }
+.dia-etapes:not(.is-pinned) .dia-lead { color: var(--dia-sable); margin-top: 28px; }
 .dia-etapes__media { position: relative; margin: 40px var(--dia-pad) 0; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 6px; }
 .dia-etapes__media img { width: 100%; height: 100%; object-fit: cover; }
 .dia-etapes__textes { display: grid; gap: 56px; padding-inline: var(--dia-pad); margin-top: 56px; max-width: 1440px; margin-inline: auto; }
