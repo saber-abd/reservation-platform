@@ -93,9 +93,9 @@ export default function DiamantSearchPanel() {
 	return (
 		<div>
 			{/* Barre de recherche */}
-			<form onSubmit={handleSearch} className="mb-8 flex flex-col gap-3 sm:flex-row" role="search">
-				<div className="flex flex-1 items-center gap-3 rounded-full border border-dx-filet-fort bg-dx-carte px-5 py-1 transition-shadow focus-within:border-dx-terre focus-within:shadow-[0_0_0_4px_rgb(168_75_37/0.12)]">
-					<Search size={19} className="shrink-0 text-dx-terre" />
+			<form onSubmit={handleSearch} className="mb-6 flex flex-col gap-2 sm:flex-row" role="search">
+				<div className="flex flex-1 items-center gap-2.5 rounded-lg border border-dx-filet-fort bg-white px-3.5 transition-shadow duration-150 focus-within:border-dx-terre focus-within:shadow-[0_0_0_3px_rgb(168_75_37/0.12)]">
+					<Search size={16} className="shrink-0 text-dx-gris" />
 					<label htmlFor="dx-recherche-rdv" className="sr-only">Rechercher un rendez-vous</label>
 					<input
 						id="dx-recherche-rdv"
@@ -103,14 +103,14 @@ export default function DiamantSearchPanel() {
 						value={query}
 						onChange={(e) => setQuery(e.target.value)}
 						placeholder="Nom du client, email, téléphone ou prestation..."
-						className="dx-sans-contour min-h-12 w-full bg-transparent text-[1.0625rem] text-dx-encre placeholder:text-dx-gris focus:outline-none"
+						className="dx-sans-contour min-h-10 w-full bg-transparent text-[0.9375rem] text-dx-encre placeholder:text-dx-gris focus:outline-none"
 						autoFocus
 					/>
 				</div>
 				<button
 					type="submit"
 					disabled={loading || !query.trim()}
-					className="dx-btn !min-h-14 !px-7"
+					className="dx-btn !min-h-10 !px-5"
 				>
 					{loading ? '...' : 'Chercher'}
 				</button>
@@ -118,7 +118,7 @@ export default function DiamantSearchPanel() {
 
 			{/* État initial */}
 			{!searched && (
-				<div className="dx-carte dx-carte--plate border-dashed">
+				<div className="rounded-[10px] border border-dashed border-dx-filet-fort">
 					<EtatVide
 						dessin="recherche"
 						titre="Retrouver un rendez-vous"
@@ -136,9 +136,9 @@ export default function DiamantSearchPanel() {
 				<EnChargement label="Recherche en cours…" className="dx-carte divide-y divide-dx-filet overflow-hidden">
 					{[0, 1, 2].map((i) => (
 						<div key={i} className="flex items-center gap-4 p-5">
-							<Squelette className="h-10 w-10 !rounded-full" />
+							<Squelette className="h-8 w-8 !rounded-full" />
 							<Squelette className="h-4 w-1/3" />
-							<Squelette className="ml-auto h-6 w-20 !rounded-full" />
+							<Squelette className="ml-auto h-4 w-20" />
 						</div>
 					))}
 				</EnChargement>
@@ -147,7 +147,7 @@ export default function DiamantSearchPanel() {
 			{/* Résultats */}
 			{searched && !loading && !error && (
 				<>
-					<p className="dx-meta mb-4" aria-live="polite">
+					<p className="dx-meta mb-3" aria-live="polite">
 						{results.length === 0
 							? 'Aucun rendez-vous trouvé pour cette recherche.'
 							: `${results.length} rendez-vous trouvé${results.length > 1 ? 's' : ''}`}
@@ -162,28 +162,28 @@ export default function DiamantSearchPanel() {
 							{results.map((rdv, i) => (
 								<motion.li
 									key={rdv.id}
-									initial={reduit ? false : { opacity: 0, y: 8 }}
-									animate={{ opacity: 1, y: 0 }}
-									transition={{ duration: 0.4, ease: EASE, delay: Math.min(i * 0.04, 0.4) }}
-									className="grid gap-4 px-5 py-5 transition-colors hover:bg-dx-ivoire/70 md:grid-cols-[1.2fr_1fr_auto] md:items-center"
+									initial={reduit ? false : { opacity: 0 }}
+									animate={{ opacity: 1 }}
+									transition={{ duration: 0.25, ease: EASE, delay: Math.min(i * 0.03, 0.2) }}
+									className="grid gap-3 px-4 py-3.5 transition-colors duration-150 hover:bg-dx-papier md:grid-cols-[1.2fr_1fr_auto] md:items-center"
 								>
 									<div className="flex min-w-0 items-center gap-3">
-										<Avatar nom={rdv.client_name} taille={40} ton="terre" />
+										<Avatar nom={rdv.client_name} taille={30} />
 										<div className="min-w-0">
-											<p className="break-words font-semibold text-dx-encre">{rdv.client_name}</p>
-											{rdv.services && <p className="text-sm text-dx-terre">{rdv.services.name}</p>}
+											<p className="break-words text-sm font-semibold text-dx-encre">{rdv.client_name}</p>
+											{rdv.services && <p className="text-[0.8125rem] text-dx-gris">{rdv.services.name}</p>}
 										</div>
 									</div>
-									<div className="grid gap-1.5 text-sm text-dx-encre-2 sm:grid-cols-2 md:grid-cols-1">
-										<span className="flex items-center gap-2"><Calendar size={14} className="shrink-0 text-dx-gris" /> <span className="first-letter:uppercase">{formatDate(rdv.start_time)}</span></span>
+									<div className="grid gap-1 text-[0.8125rem] text-dx-encre-2 sm:grid-cols-2 md:grid-cols-1">
+										<span className="flex items-center gap-2"><Calendar size={13} className="shrink-0 text-dx-sable" /> <span className="first-letter:uppercase">{formatDate(rdv.start_time)}</span></span>
 										{rdv.services && (
-											<span className="dx-tabulaire flex items-center gap-2"><Clock size={14} className="shrink-0 text-dx-gris" /> {rdv.services.duration_minutes} min · {rdv.services.price} €</span>
+											<span className="dx-tabulaire flex items-center gap-2"><Clock size={13} className="shrink-0 text-dx-sable" /> {rdv.services.duration_minutes} min, {rdv.services.price} €</span>
 										)}
 										{rdv.client_email && (
-											<span className="flex min-w-0 items-center gap-2"><Mail size={14} className="shrink-0 text-dx-gris" /> <span className="truncate">{rdv.client_email}</span></span>
+											<span className="flex min-w-0 items-center gap-2"><Mail size={13} className="shrink-0 text-dx-sable" /> <span className="truncate">{rdv.client_email}</span></span>
 										)}
 										{rdv.client_phone && (
-											<span className="flex items-center gap-2"><Phone size={14} className="shrink-0 text-dx-gris" /> {rdv.client_phone}</span>
+											<span className="flex items-center gap-2"><Phone size={13} className="shrink-0 text-dx-sable" /> {rdv.client_phone}</span>
 										)}
 									</div>
 									<div className="flex items-center gap-3 md:flex-col md:items-end">
