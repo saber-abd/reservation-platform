@@ -26,30 +26,25 @@ export default function DiamantAdminOnlyGuard({ children, pageName = "cette sect
 
 	if (role === 'employee') {
 		return (
-			<div className="mx-auto my-6 max-w-2xl md:my-12">
+			<div className="mx-auto my-6 max-w-xl md:my-16">
 				<div className="dx-carte overflow-hidden">
-					<div className="flex items-center gap-4 border-b border-dx-filet bg-dx-papier px-6 py-5 sm:px-8">
-						<span className="inline-grid h-11 w-11 flex-none place-items-center rounded-full bg-dx-encre text-dx-creme">
-							<Lock size={18} />
-						</span>
+					<div className="flex items-start gap-3 px-6 pb-2 pt-6">
+						<Lock size={16} className="mt-0.5 flex-none text-dx-gris" />
 						<div>
-							<p className="text-sm text-dx-gris">Accès réservé</p>
-							<h2 className="dx-h2">Accès Réservé à l'Administrateur</h2>
+							<h2 className="dx-h2">Réservé à l'administrateur</h2>
+							<p className="mt-2 text-sm leading-relaxed text-dx-encre-2">
+								<strong className="font-semibold text-dx-encre">{pageName}</strong> est réservé au gérant de l'établissement. En tant qu'employé, vous avez accès au planning, à la clientèle, aux messages et à la recherche.
+							</p>
 						</div>
 					</div>
-					<div className="px-6 py-6 sm:px-8 sm:py-7">
-						<p className="text-[0.9375rem] leading-relaxed text-dx-encre-2">
-							L'onglet <strong className="font-semibold text-dx-encre">{pageName}</strong> est confidentiel et réservé au gérant / propriétaire de l'établissement. En tant qu'employé, vous avez accès uniquement au <strong className="font-semibold text-dx-encre">Planning & RDV, à la Clientèle, à la Messagerie et à la Recherche</strong>.
-						</p>
-						<div className="mt-6 flex flex-col gap-2.5 sm:flex-row">
-							<a href="/demo-diamant/dashboard/disponibilites" className="dx-btn">
-								<span>Accéder au Planning & RDV</span>
-								<ArrowRight size={15} />
-							</a>
-							<a href="/demo-diamant/dashboard/clients" className="dx-btn dx-btn--ligne">
-								<span>Accéder à la Clientèle</span>
-							</a>
-						</div>
+					<div className="flex flex-col gap-2 px-6 pb-6 pt-4 pl-[3.25rem] sm:flex-row">
+						<a href="/demo-diamant/dashboard/disponibilites" className="dx-btn">
+							<span>Ouvrir le planning</span>
+							<ArrowRight size={15} />
+						</a>
+						<a href="/demo-diamant/dashboard/clients" className="dx-btn dx-btn--ligne">
+							<span>Ouvrir la clientèle</span>
+						</a>
 					</div>
 				</div>
 			</div>

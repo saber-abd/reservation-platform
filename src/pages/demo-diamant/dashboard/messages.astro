@@ -5,10 +5,10 @@ import DiamantMessenger from '@/components/diamant/dashboard/DiamantMessenger';
 import DiamantPageHead from '@/components/diamant/dashboard/kit/DiamantPageHead.astro';
 ---
 
-<DiamantDashboardLayout title="Messagerie">
+<DiamantDashboardLayout title="Messages">
 	<DiamantDashboardNav slot="sidebar" basePath="/demo-diamant" client:load />
 
-	<DiamantPageHead titre="Messagerie" sousTitre="Gérez vos conversations avec vos clients : les messages non lus remontent en tête de liste." />
+	<DiamantPageHead titre="Messages" sousTitre="Les conversations non lues remontent en tête de liste." />
 
 	<DiamantMessenger isPro={true} client:only="react" />
 </DiamantDashboardLayout>

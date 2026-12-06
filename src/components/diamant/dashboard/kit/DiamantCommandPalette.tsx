@@ -1,24 +1,14 @@
 // Palette de commandes de l'espace pro (Ctrl+K / ⌘K) : aller à une page, ouvrir la fiche d'un
 // client déjà chargé (index publié par les panneaux, voir indexClients.ts) ou lancer la recherche
 // existante des rendez-vous. Aucune écriture, aucune requête.
+// Raccourcis : Ctrl+K (⌘K) ouvre la palette ; « G puis lettre » ouvre une page sans passer par
+// la palette (lettres dans kit/pagesPro.ts, rappelées à droite de chaque entrée).
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Command } from 'cmdk';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import {
-	ArrowRight,
-	BarChart3,
-	Calendar,
-	CornerDownLeft,
-	Home,
-	MessageSquare,
-	Scissors,
-	Search,
-	Settings,
-	ShieldCheck,
-	Users,
-	ArrowLeft,
-} from 'lucide-react';
+import { ArrowRight, CornerDownLeft, Search, Users, ArrowLeft } from 'lucide-react';
+import { pagesVisibles } from './pagesPro';
 import { getActiveProRole, type ProRole } from '@/lib/permissions';
 import { lireClients, surClientsPublies, type ClientIndexe } from './indexClients';
 import { Avatar, EASE } from './primitives';
@@ -46,11 +36,29 @@ export default function DiamantCommandPalette({ basePath }: Props) {
 		const onRole = (e: any) => {
 			if (e.detail?.role) setRole(e.detail.role);
 		};
+		// « G » arme la navigation pendant une seconde ; la lettre suivante ouvre la page.
+		let gArme = 0;
 		function onKey(e: KeyboardEvent) {
 			if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
 				e.preventDefault();
 				setOuvert((o) => !o);
+				return;
 			}
+			if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+			const el = e.target as HTMLElement | null;
+			if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
+			if (document.querySelector('[role="dialog"]')) return;
+			const touche = e.key.toUpperCase();
+			if (gArme && Date.now() - gArme < 1000) {
+				gArme = 0;
+				const page = pagesVisibles(getActiveProRole()).find((p) => p.touche === touche);
+				if (page) {
+					e.preventDefault();
+					window.location.href = `${basePath}${page.chemin}`;
+				}
+				return;
+			}
+			if (touche === 'G') gArme = Date.now();
 		}
 		window.addEventListener('pro:role-changed', onRole);
 		document.addEventListener('keydown', onKey);
@@ -71,20 +79,7 @@ export default function DiamantCommandPalette({ basePath }: Props) {
 		}
 	}, [ouvert]);
 
-	const pages = useMemo(() => {
-		const toutes = [
-			{ href: `${basePath}/dashboard`, label: 'Tableau de bord', icon: Home, roles: ['admin', 'demo'], mots: "vue d'ensemble accueil chiffre affaires" },
-			{ href: `${basePath}/dashboard/disponibilites`, label: 'Planning & RDV', icon: Calendar, roles: ['admin', 'employee', 'demo'], mots: 'agenda rendez-vous semaine jour' },
-			{ href: `${basePath}/dashboard/clients`, label: 'Clientèle', icon: Users, roles: ['admin', 'employee', 'demo'], mots: 'clients fiches' },
-			{ href: `${basePath}/dashboard/messages`, label: 'Messagerie', icon: MessageSquare, roles: ['admin', 'employee', 'demo'], mots: 'messages conversations' },
-			{ href: `${basePath}/dashboard/services`, label: 'Gestion des prestations', icon: Scissors, roles: ['admin', 'demo'], mots: 'tarifs prix services' },
-			{ href: `${basePath}/dashboard/statistiques`, label: 'Statistiques', icon: BarChart3, roles: ['admin', 'demo'], mots: 'performances bilan' },
-			{ href: `${basePath}/dashboard/recherche`, label: 'Recherche', icon: Search, roles: ['admin', 'employee', 'demo'], mots: 'trouver rendez-vous' },
-			{ href: `${basePath}/dashboard/profil`, label: 'Profil Maison', icon: Settings, roles: ['admin', 'demo'], mots: 'établissement adresse abonnement' },
-			{ href: `${basePath}/dashboard/droits`, label: 'Gestion des droits', icon: ShieldCheck, roles: ['admin', 'demo'], mots: 'équipe rôles bannissement' },
-		];
-		return toutes.filter((p) => p.roles.includes(role));
-	}, [basePath, role]);
+	const pages = useMemo(() => pagesVisibles(role).map((p) => ({ ...p, href: `${basePath}${p.chemin}` })), [basePath, role]);
 
 	function aller(href: string) {
 		setOuvert(false);
@@ -98,12 +93,12 @@ export default function DiamantCommandPalette({ basePath }: Props) {
 			<button
 				type="button"
 				onClick={() => setOuvert(true)}
-				className="group inline-flex h-10 items-center gap-2.5 rounded-full border border-dx-filet-fort bg-dx-carte pl-3.5 pr-2 text-sm text-dx-gris transition-colors hover:border-dx-encre hover:text-dx-encre"
+				className="group inline-flex h-8 items-center gap-2 rounded-lg border border-dx-filet-fort bg-white pl-2.5 pr-1.5 text-[0.8125rem] text-dx-gris transition-colors duration-150 hover:bg-[#f4f2ef] hover:text-dx-encre"
 				aria-label="Ouvrir la palette de commandes"
 				aria-keyshortcuts="Control+K Meta+K"
 			>
-				<Search size={15} />
-				<span className="hidden pr-6 lg:inline">Aller à, chercher un client…</span>
+				<Search size={14} />
+				<span className="hidden pr-8 lg:inline">Aller à, chercher un client…</span>
 				<span className="dx-kbd hidden sm:inline-flex">{mac ? '⌘' : 'Ctrl'} K</span>
 			</button>
 
@@ -157,8 +152,12 @@ export default function DiamantCommandPalette({ basePath }: Props) {
 														const Icon = p.icon;
 														return (
 															<Command.Item key={p.href} value={`page ${p.label} ${p.mots}`} onSelect={() => aller(p.href)}>
-																<Icon size={17} className="text-dx-gris" />
+																<Icon size={16} className="text-dx-gris" />
 																<span>{p.label}</span>
+																<span className="dx-palette__touches" aria-label={`Raccourci : G puis ${p.touche}`}>
+																	<kbd className="dx-kbd">G</kbd>
+																	<kbd className="dx-kbd">{p.touche}</kbd>
+																</span>
 																<ArrowRight size={15} className="dx-palette__fleche" />
 															</Command.Item>
 														);

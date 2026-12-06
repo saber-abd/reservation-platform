@@ -1,20 +1,9 @@
 import React from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import { Avatar, Pastille } from './kit/primitives';
+import { Avatar } from './kit/primitives';
+import { pagesVisibles } from './kit/pagesPro';
 import { supabase } from '@/lib/supabase';
-import { 
-	Home, 
-	Calendar, 
-	Users, 
-	Settings, 
-	LogOut, 
-	BarChart3, 
-	Scissors, 
-	Search, 
-	MessageSquare, 
-	ShieldCheck,
-	Lock
-} from 'lucide-react';
+import { LogOut, Lock } from 'lucide-react';
 import { getActiveProRole, getRealProRole, setActiveProRole, getProSession, clearProSession, loadProContext, type ProRole } from '@/lib/permissions';
 
 interface DiamantDashboardNavProps {
@@ -111,21 +100,10 @@ export default function DiamantDashboardNav({ basePath }: DiamantDashboardNavPro
 		}
 	}
 
-	// Liste complète des liens pour l'Administrateur et le mode Démo (lecture seule)
-	const allLinks = [
-		{ href: `${basePath}/dashboard`, label: 'Tableau de bord', icon: Home, roles: ['admin', 'demo'] },
-		{ href: `${basePath}/dashboard/disponibilites`, label: 'Planning & RDV', icon: Calendar, roles: ['admin', 'employee', 'demo'] },
-		{ href: `${basePath}/dashboard/clients`, label: 'Clientèle', icon: Users, roles: ['admin', 'employee', 'demo'] },
-		{ href: `${basePath}/dashboard/messages`, label: 'Messagerie', icon: MessageSquare, badge: unreadCount, roles: ['admin', 'employee', 'demo'] },
-		{ href: `${basePath}/dashboard/services`, label: 'Gestion des prestations', icon: Scissors, roles: ['admin', 'demo'] },
-		{ href: `${basePath}/dashboard/statistiques`, label: 'Statistiques', icon: BarChart3, roles: ['admin', 'demo'] },
-		{ href: `${basePath}/dashboard/recherche`, label: 'Recherche', icon: Search, roles: ['admin', 'employee', 'demo'] },
-		{ href: `${basePath}/dashboard/profil`, label: 'Profil Maison', icon: Settings, roles: ['admin', 'demo'] },
-		{ href: `${basePath}/dashboard/droits`, label: 'Gestion des droits', icon: ShieldCheck, roles: ['admin', 'demo'] },
-	];
-
-	// Filtrer selon le rôle actif : l'employé n'accède QU'À planning, clientèle, messagerie, recherche. Le mode démo accède à tout en lecture seule.
-	const visibleLinks = allLinks.filter(link => link.roles.includes(role));
+	// Liens visibles selon le rôle actif (liste commune avec la palette : kit/pagesPro.ts).
+	// L'employé n'accède qu'au planning, à la clientèle, aux messages et à la recherche ;
+	// le mode démo accède à tout en lecture seule.
+	const visibleLinks = pagesVisibles(role).map((p) => ({ ...p, href: `${basePath}${p.chemin}`, badge: p.chemin === '/dashboard/messages' ? unreadCount : 0 }));
 
 	async function handleLogout() {
 		try {
@@ -138,31 +116,48 @@ export default function DiamantDashboardNav({ basePath }: DiamantDashboardNavPro
 		window.location.href = `${basePath}/connexion`;
 	}
 
-	const groupes: { titre: string; hrefs: string[] }[] = [
-		{ titre: 'Pilotage', hrefs: [`${basePath}/dashboard`, `${basePath}/dashboard/statistiques`] },
-		{ titre: 'Au quotidien', hrefs: [`${basePath}/dashboard/disponibilites`, `${basePath}/dashboard/clients`, `${basePath}/dashboard/messages`, `${basePath}/dashboard/recherche`] },
-		{ titre: 'La maison', hrefs: [`${basePath}/dashboard/services`, `${basePath}/dashboard/profil`, `${basePath}/dashboard/droits`] },
-	];
-
 	const libelleRole = role === 'admin' ? 'Gérant' : role === 'demo' ? 'Démo' : 'Employé';
 
+	function lien(link: (typeof visibleLinks)[number]) {
+		const isActive = currentPath === link.href || currentPath === `${link.href}/`;
+		const Icon = link.icon;
+		return (
+			<li key={link.href}>
+				<a
+					href={link.href}
+					aria-current={isActive ? 'page' : undefined}
+					title={`${link.label} (G puis ${link.touche})`}
+					className="dx-nav-lien"
+				>
+					<Icon size={16} />
+					<span className="dx-label flex-1 truncate">{link.label}</span>
+					{link.badge > 0 ? (
+						<span className="dx-nav-badge" aria-label={`${link.badge} non lu${link.badge > 1 ? 's' : ''}`}>
+							{link.badge}
+						</span>
+					) : null}
+				</a>
+			</li>
+		);
+	}
+
+	const quotidien = visibleLinks.filter((l) => l.groupe === 'quotidien');
+	const gestion = visibleLinks.filter((l) => l.groupe === 'gestion');
+
 	return (
-		<nav className="flex flex-col gap-6" aria-label="Espace pro">
-			{/* Identité et aperçu du rôle (le rôle réel vient de my_pro_context) */}
-			<div className="dx-si-deplie rounded-[14px] border border-dx-filet bg-dx-carte p-3">
-				<div className="flex items-center gap-3">
-					<Avatar nom={proUser?.name || 'Équipe'} taille={36} ton="encre" />
-					<div className="min-w-0 flex-1">
-						<p className="truncate text-sm font-semibold text-dx-encre">{proUser?.name || 'Espace pro'}</p>
-						<p className="truncate text-xs text-dx-gris">{proUser?.email || libelleRole}</p>
+		<nav className="flex flex-1 flex-col" aria-label="Espace pro">
+			{/* Compte et aperçu du rôle (le rôle réel vient de my_pro_context) */}
+			<div className="dx-si-deplie mb-4 px-1.5 pt-1">
+				<div className="flex items-center gap-2.5">
+					<Avatar nom={proUser?.name || 'Équipe'} taille={28} ton="encre" />
+					<div className="min-w-0 flex-1 leading-tight">
+						<p className="truncate text-[0.8125rem] font-semibold text-dx-encre">{proUser?.name || 'Espace pro'}</p>
+						<p className="truncate text-xs text-dx-gris">{libelleRole}</p>
 					</div>
-					<Pastille ton={role === 'admin' ? 'terre' : role === 'demo' ? 'encre' : 'neutre'} nu>
-						{libelleRole}
-					</Pastille>
 				</div>
 				{realRole === 'admin' && (
-					<div className="mt-3 border-t border-dx-filet pt-3">
-						<p id="dx-nav-role" className="mb-2 text-xs font-semibold text-dx-gris">Voir l'espace en tant que</p>
+					<div className="mt-3">
+						<p id="dx-nav-role" className="mb-1.5 text-xs text-dx-gris">Voir l'espace en tant que</p>
 						<div role="radiogroup" aria-labelledby="dx-nav-role" className="dx-segments grid w-full grid-cols-3">
 							{([
 								{ r: 'admin', label: 'Admin', title: 'Accès Administrateur complet' },
@@ -178,13 +173,13 @@ export default function DiamantDashboardNav({ basePath }: DiamantDashboardNavPro
 										aria-checked={actif}
 										title={o.title}
 										onClick={() => handleSwitchRole(o.r)}
-										className="dx-segment !px-1 text-center"
+										className="dx-segment !px-1 !text-xs text-center"
 									>
 										{actif && (
 											<motion.span
 												layoutId="dx-nav-role-fond"
 												className="dx-segment-fond"
-												transition={reduit ? { duration: 0 } : { type: 'spring', stiffness: 420, damping: 36 }}
+												transition={reduit ? { duration: 0 } : { type: 'spring', stiffness: 520, damping: 40 }}
 											/>
 										)}
 										{o.label}
@@ -197,60 +192,37 @@ export default function DiamantDashboardNav({ basePath }: DiamantDashboardNavPro
 			</div>
 
 			{/* Barre repliée : seul l'avatar reste */}
-			<div className="dx-si-replie flex justify-center" title={`${proUser?.name || 'Espace pro'} · ${libelleRole}`}>
-				<Avatar nom={proUser?.name || 'Équipe'} taille={36} ton="encre" />
+			<div className="dx-si-replie mb-4 flex justify-center" title={`${proUser?.name || 'Espace pro'}, ${libelleRole}`}>
+				<Avatar nom={proUser?.name || 'Équipe'} taille={28} ton="encre" />
 			</div>
 
 			{role === 'demo' && (
-				<div className="dx-si-deplie dx-bandeau !py-3 text-xs leading-snug" data-ton="lecture">
-					<Lock size={15} className="mt-0.5 flex-none text-dx-terre-clair" />
-					<p>
-						<b className="block">Mode découverte</b>
-						Consultation complète en lecture seule. Les modifications et suppressions sont désactivées.
-					</p>
-				</div>
+				<p className="dx-si-deplie mb-4 flex gap-2 border-l-2 border-dx-encre px-2.5 py-0.5 text-xs leading-snug text-dx-gris">
+					<Lock size={13} className="mt-0.5 flex-none text-dx-encre" />
+					<span>
+						<b className="font-semibold text-dx-encre">Lecture seule.</b> Tout se consulte ; les modifications sont désactivées.
+					</span>
+				</p>
 			)}
 
-			{groupes.map((g) => {
-				const liens = visibleLinks.filter((l) => g.hrefs.includes(l.href));
-				if (liens.length === 0) return null;
-				return (
-					<div key={g.titre} className="flex flex-col gap-0.5">
-						<p className="dx-rubrique dx-label mb-1.5">{g.titre}</p>
-						{liens.map((link) => {
-							const isActive = currentPath === link.href || currentPath === `${link.href}/`;
-							const Icon = link.icon;
-							return (
-								<a
-									key={link.href}
-									href={link.href}
-									aria-current={isActive ? 'page' : undefined}
-									title={link.label}
-									className="dx-nav-lien"
-								>
-									{isActive && <span className="dx-nav-actif" aria-hidden="true" />}
-									<Icon size={18} />
-									<span className="dx-label flex-1 truncate">{link.label}</span>
-									{link.badge && link.badge > 0 ? (
-										<span className="dx-nav-badge" aria-label={`${link.badge} non lu${link.badge > 1 ? 's' : ''}`}>
-											{link.badge}
-										</span>
-									) : null}
-								</a>
-							);
-						})}
-					</div>
-				);
-			})}
+			<ul className="flex flex-col gap-px">{quotidien.map(lien)}</ul>
 
-			<div className="border-t border-dx-filet pt-4">
+			{gestion.length > 0 && (
+				<>
+					<p className="dx-rubrique dx-label mb-1 mt-5">Gestion</p>
+					<div className="dx-si-replie mx-2 my-3 border-t border-dx-filet" aria-hidden="true" />
+					<ul className="flex flex-col gap-px">{gestion.map(lien)}</ul>
+				</>
+			)}
+
+			<div className="mt-auto pt-6">
 				<button
 					type="button"
 					onClick={handleLogout}
 					title="Déconnexion"
 					className="dx-nav-lien w-full cursor-pointer text-left hover:!text-dx-alerte"
 				>
-					<LogOut size={18} />
+					<LogOut size={16} />
 					<span className="dx-label">Déconnexion</span>
 				</button>
 			</div>

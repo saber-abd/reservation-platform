@@ -4,6 +4,8 @@
 // Coque : barre latérale repliable sur bureau (état mémorisé dans localStorage), tiroir sur mobile,
 // barre du haut avec la palette de commandes (espace pro). La logique (garde de bannissement,
 // nom du salon synchronisé, tiroir mobile) est inchangée.
+// Espace pro : classe dx-pro sur <html> (habillage « Tableau de bord (tour 2) » de diamant.css :
+// fond blanc, filets, Hanken Grotesk) ; l'espace client garde l'habillage d'origine.
 import '@fontsource-variable/fraunces/opsz.css';
 import '@fontsource-variable/fraunces/opsz-italic.css';
 import '@fontsource-variable/hanken-grotesk/index.css';
@@ -32,13 +34,13 @@ const initiale = (siteConfig.business.name || 'O').trim().charAt(0).toUpperCase(
 ---
 
 <!doctype html>
-<html lang="fr" class="theme-diamant dashboard-diamant">
+<html lang="fr" class:list={['theme-diamant dashboard-diamant', !isClientSpace && 'dx-pro']}>
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<meta name="robots" content="noindex, nofollow" />
 		<title>{title} — {siteConfig.business.name}</title>
-		<meta name="theme-color" content="#f5efe6" />
+		<meta name="theme-color" content={isClientSpace ? '#f5efe6' : '#ffffff'} />
 		<script is:inline>
 			// Barre latérale repliée (préférence d'affichage) : posée avant le premier rendu, sans saut.
 			try {
@@ -104,24 +106,25 @@ const initiale = (siteConfig.business.name || 'O').trim().charAt(0).toUpperCase(
 		<div class="relative flex min-h-dvh">
 			{/* Barre latérale (tiroir sur mobile, repliable sur bureau) */}
 			<aside id="dash-drawer" data-open="false" class="dash-drawer dx-side relative z-10 flex shrink-0 flex-col md:sticky md:top-0 md:h-dvh md:self-start" aria-label="Navigation de l’espace">
-				<div class="flex h-16 flex-none items-center gap-3 border-b border-dx-filet px-[18px]">
-					<a href={`${basePath}/`} aria-label="Accueil du site" class="group flex min-w-0 items-center gap-3">
+				<div class:list={['flex flex-none items-center border-b border-dx-filet', isClientSpace ? 'h-16 gap-3 px-[18px]' : 'h-14 gap-2.5 px-[17px]']}>
+					<a href={`${basePath}/`} aria-label="Accueil du site" class:list={['group flex min-w-0 items-center', isClientSpace ? 'gap-3' : 'gap-2.5']}>
 						<span class="dx-monogramme" aria-hidden="true" data-diamant-business-initial>{initiale}</span>
 						<span class="dx-label dx-marque truncate text-[1.4rem] transition-colors group-hover:text-dx-terre" data-diamant-business-name>{siteConfig.business.name}</span>
 					</a>
 				</div>
-				<div class="flex-1 overflow-y-auto overflow-x-hidden px-3 py-5">
+				<div class:list={['flex flex-1 flex-col overflow-y-auto overflow-x-hidden', isClientSpace ? 'px-3 py-5' : 'px-2.5 py-3']}>
 					<slot name="sidebar" />
 				</div>
-				<div class="flex flex-none flex-col gap-1 border-t border-dx-filet p-3">
+				<div class:list={['flex flex-none flex-col border-t border-dx-filet', isClientSpace ? 'gap-1 p-3' : 'gap-px p-2.5']}>
 					<a href={`${basePath}/`} class="dx-nav-lien" title="Retour au site">
 						<ArrowLeft size={17} />
 						<span class="dx-label">Retour au site</span>
 					</a>
-					<button id="dx-replier" type="button" class="dx-nav-lien hidden w-full md:flex" aria-controls="dash-drawer" aria-expanded="true" title="Replier la barre latérale">
+					<button id="dx-replier" type="button" class="dx-nav-lien hidden w-full md:flex" aria-controls="dash-drawer" aria-expanded="true" title="Replier la barre latérale" aria-keyshortcuts={isClientSpace ? undefined : '['}>
 						<PanelLeftClose size={17} className="dx-si-deplie" />
 						<PanelLeftOpen size={17} className="dx-si-replie" />
-						<span class="dx-label">Replier le menu</span>
+						<span class="dx-label flex-1 text-left">Replier le menu</span>
+						{!isClientSpace && <kbd class="dx-label dx-kbd" aria-hidden="true">[</kbd>}
 					</button>
 				</div>
 			</aside>
@@ -143,7 +146,7 @@ const initiale = (siteConfig.business.name || 'O').trim().charAt(0).toUpperCase(
 					</div>
 				</header>
 
-				<div class="mx-auto w-full max-w-[1280px] px-4 pb-32 pt-7 sm:px-6 md:px-10 md:pb-16 md:pt-10">
+				<div class:list={['mx-auto w-full', isClientSpace ? 'max-w-[1280px] px-4 pb-32 pt-7 sm:px-6 md:px-10 md:pb-16 md:pt-10' : 'max-w-[1200px] px-4 pb-24 pt-6 sm:px-6 md:px-8 md:pb-16 md:pt-8']}>
 					<div id="dashboard-content">
 						{isClientSpace ? (
 							<DiamantClientBanGuard client:load basePath={basePath}>
@@ -242,7 +245,7 @@ const initiale = (siteConfig.business.name || 'O').trim().charAt(0).toUpperCase(
 			replier.setAttribute('aria-label', replie ? 'Déplier la barre latérale' : 'Replier la barre latérale');
 		};
 		maj();
-		replier.addEventListener('click', () => {
+		const basculer = () => {
 			const replie = html.getAttribute('data-dx-replie') !== 'true';
 			if (replie) html.setAttribute('data-dx-replie', 'true');
 			else html.removeAttribute('data-dx-replie');
@@ -250,6 +253,16 @@ const initiale = (siteConfig.business.name || 'O').trim().charAt(0).toUpperCase(
 				localStorage.setItem('diamant_dash_replie', replie ? '1' : '0');
 			} catch (e) {}
 			maj();
-		});
+		};
+		replier.addEventListener('click', basculer);
+		// Espace pro : la touche [ replie ou déplie la barre latérale (hors champs de saisie).
+		if (html.classList.contains('dx-pro')) {
+			document.addEventListener('keydown', (e) => {
+				if (e.key !== '[' || e.ctrlKey || e.metaKey || e.altKey) return;
+				const cible = e.target as HTMLElement | null;
+				if (cible && (cible.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(cible.tagName))) return;
+				if (window.matchMedia('(min-width: 768px)').matches) basculer();
+			});
+		}
 	}
 </script>

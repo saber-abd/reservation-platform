@@ -5,10 +5,10 @@ import DiamantProProfile from '@/components/diamant/dashboard/DiamantProProfile'
 import DiamantPageHead from '@/components/diamant/dashboard/kit/DiamantPageHead.astro';
 ---
 
-<DiamantDashboardLayout title="Profil Maison">
+<DiamantDashboardLayout title="Profil du salon">
 	<DiamantDashboardNav slot="sidebar" basePath="/demo-diamant" client:load />
 
-	<DiamantPageHead titre="Profil" accent="Maison" sousTitre="Paramètres et informations de votre établissement : nom affiché sur le site, adresse, téléphone, abonnement." />
+	<DiamantPageHead titre="Profil du salon" sousTitre="Nom affiché sur le site, adresse, téléphone et abonnement." />
 
 	<DiamantProProfile client:load />
 

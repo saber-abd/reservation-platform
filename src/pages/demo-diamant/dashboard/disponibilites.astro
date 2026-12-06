@@ -5,10 +5,10 @@ import AppointmentsPanel from '@/components/diamant/dashboard/DiamantAppointment
 import DiamantPageHead from '@/components/diamant/dashboard/kit/DiamantPageHead.astro';
 ---
 
-<DiamantDashboardLayout title="Planning & RDV">
+<DiamantDashboardLayout title="Planning">
 	<DiamantDashboardNav slot="sidebar" basePath="/demo-diamant" client:load />
 
-	<DiamantPageHead titre="Planning" accent="& RDV" sousTitre="Gérez les réservations de votre clientèle : l'agenda de la semaine, puis les demandes à confirmer et l'historique." />
+	<DiamantPageHead titre="Planning" sousTitre="L'agenda de la semaine, puis les demandes à confirmer et l'historique des rendez-vous." />
 
 	<AppointmentsPanel client:load />
 </DiamantDashboardLayout>

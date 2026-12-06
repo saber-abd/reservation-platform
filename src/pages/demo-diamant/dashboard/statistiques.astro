@@ -6,11 +6,11 @@ import DiamantAdminOnlyGuard from '@/components/diamant/dashboard/DiamantAdminOn
 import DiamantPageHead from '@/components/diamant/dashboard/kit/DiamantPageHead.astro';
 ---
 
-<DiamantDashboardLayout title="Performances">
+<DiamantDashboardLayout title="Statistiques">
 	<DiamantDashboardNav slot="sidebar" basePath="/demo-diamant" client:load />
 
 	<DiamantAdminOnlyGuard client:load pageName="Performances & Statistiques Financières">
-		<DiamantPageHead titre="Performances" accent="& statistiques" sousTitre="Analysez les résultats et la clientèle du salon : recettes, prestations les plus demandées, clients qui reviennent." />
+		<DiamantPageHead titre="Statistiques" sousTitre="Recettes, prestations les plus demandées et clients qui reviennent." />
 
 		<DiamantPerformancePanel client:load />
 	</DiamantAdminOnlyGuard>
