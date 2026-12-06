@@ -241,7 +241,7 @@ export default function ServicesPanel() {
 													<span className="mt-0.5 block max-w-[34ch] truncate text-xs text-ink-mute max-md:hidden">{service.description}</span>
 												)}
 												<span className="sa-num mt-0.5 block text-xs text-ink-mute md:hidden">
-													{libelleCategorie(service.category)} · {service.duration_minutes} min
+													{libelleCategorie(service.category)}, {service.duration_minutes} min
 												</span>
 											</span>
 										</span>

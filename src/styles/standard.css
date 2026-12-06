@@ -475,28 +475,29 @@ a:hover > .st-logo-mark { background: var(--color-brand); }
     align-items: center;
     flex: none;
 }
+/*
+ * Pas de séparateur dessiné : un grand espace et l'alternance romain gras / italique léger
+ * suffisent à distinguer les mots.
+ */
 .st-marquee li {
-    display: flex;
-    align-items: center;
-    gap: 2.25rem;
-    padding-right: 2.25rem;
-    font-size: clamp(1.05rem, 0.9rem + 0.6vw, 1.4rem);
-    font-weight: 550;
-    letter-spacing: -0.015em;
+    padding-right: clamp(2.5rem, 1.5rem + 3vw, 4.5rem);
+    font-size: clamp(1.15rem, 0.95rem + 0.8vw, 1.6rem);
+    font-weight: 620;
+    letter-spacing: -0.02em;
     color: var(--color-ink);
     white-space: nowrap;
 }
-.st-marquee li::after {
-    content: '';
-    width: 7px;
-    height: 7px;
-    background: var(--color-brand);
-    transform: rotate(45deg);
+.st-marquee li:nth-child(even) {
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    color: var(--color-ink-soft);
 }
 @media (prefers-reduced-motion: reduce) {
     .st-marquee .marquee-track { flex-wrap: wrap; width: auto; row-gap: 0.6rem; padding-inline: 1.25rem; }
     .st-marquee ul[aria-hidden='true'] { display: none; }
     .st-marquee ul { flex-wrap: wrap; row-gap: 0.6rem; }
+    .st-marquee li { padding-right: 2rem; }
 }
 
 /* ---------- Chiffres ---------- */
@@ -651,11 +652,10 @@ a:hover > .st-logo-mark { background: var(--color-brand); }
 }
 .st-steps-line {
     position: absolute;
-    left: 1.25rem;
-    top: 0.5rem;
-    bottom: 0.5rem;
+    left: 0;
+    top: 0.4rem;
+    bottom: 0.4rem;
     width: 2px;
-    margin-left: -1px;
     background: var(--color-rule);
 }
 /* État par défaut (navigateurs sans animation-timeline, mouvement réduit) : trait plein */
@@ -666,40 +666,30 @@ a:hover > .st-logo-mark { background: var(--color-brand); }
     background: var(--color-brand);
     transform-origin: top;
 }
-/*
- * La pastille reste dans la boîte de l'étape : l'apparition (data-reveal) pose un
- * clip-path sur l'étape, qui rognerait tout ce qui dépasse.
- */
-.st-step { position: relative; padding-left: 4rem; }
+.st-step { position: relative; padding-left: 2.25rem; }
 @media (min-width: 768px) {
-    .st-step { padding-left: 5.5rem; }
+    .st-step { padding-left: 3.5rem; }
 }
+/*
+ * Numéro éditorial au-dessus du titre (plus de pastille ronde). Le chiffre bleu est
+ * superposé au chiffre gris : visible par défaut, il apparaît au défilement quand c'est possible.
+ */
 .st-step-num {
-    position: absolute;
-    z-index: 1;
-    left: 0;
-    top: -0.35rem;
-    display: grid;
-    place-items: center;
-    width: 2.5rem;
-    height: 2.5rem;
-    border-radius: 50%;
-    border: 1.5px solid var(--color-rule);
-    background: var(--color-paper);
-    color: var(--color-ink-mute);
-    font-weight: 650;
-    font-size: 1rem;
+    position: relative;
+    display: block;
+    width: max-content;
+    margin-bottom: 0.9rem;
+    font-size: clamp(2.25rem, 1.8rem + 1.4vw, 3.25rem);
+    font-weight: 300;
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+    color: var(--color-rule);
 }
-/* Pastille pleine superposée : visible par défaut, révélée par le défilement quand c'est possible */
 .st-step-num::after {
     content: attr(data-n);
     position: absolute;
-    inset: -1.5px;
-    display: grid;
-    place-items: center;
-    border-radius: 50%;
-    background: var(--color-brand);
-    color: #fff;
+    inset: 0;
+    color: var(--color-brand);
 }
 @media (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {
@@ -711,15 +701,14 @@ a:hover > .st-logo-mark { background: var(--color-brand); }
         }
         .st-step-num::after {
             opacity: 0;
-            transform: scale(0.6);
             animation: st-step-on linear both;
             animation-timeline: view();
-            animation-range: cover 32% cover 44%;
+            animation-range: cover 30% cover 42%;
         }
     }
 }
 @keyframes st-line-fill { to { transform: scaleY(1); } }
-@keyframes st-step-on { to { opacity: 1; transform: scale(1); } }
+@keyframes st-step-on { to { opacity: 1; } }
 
 /* ---------- Avis ---------- */
 
@@ -743,14 +732,13 @@ a:hover > .st-logo-mark { background: var(--color-brand); }
     font-weight: 550;
 }
 .st-quote--lead { border-top-color: var(--color-ink); }
-.st-rating { display: inline-flex; gap: 3px; }
-.st-rating i {
-    width: 9px;
-    height: 9px;
-    background: var(--color-rule);
-    transform: rotate(45deg);
+/* Note en clair (« 5/5 »), séparée du nom par un filet vertical */
+.st-rating {
+    padding-left: 1rem;
+    border-left: 1px solid var(--color-rule);
+    font-weight: 600;
+    color: var(--color-ink);
 }
-.st-rating i[data-on] { background: var(--color-brand); }
 
 /* ---------- Bloc d'appel final ---------- */
 
@@ -1509,37 +1497,24 @@ select.sa-input { padding-right: 2rem; }
 .sa-switch[data-on='true'] { background: var(--color-brand); }
 .sa-switch[data-on='true']::after { transform: translateX(1rem); }
 
-/* ---------- Pastilles de statut ---------- */
+/* ---------- Statuts ---------- */
 
+/* Statut en texte coloré avec un filet à gauche (plus de pastille ni de point) */
 .sa-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    height: 1.5rem;
-    padding: 0 0.55rem;
-    border-radius: 4px;
-    background: var(--sa-hover);
-    font-size: 0.78rem;
+    display: inline-block;
+    padding-left: 0.55rem;
+    border-left: 2px solid currentColor;
+    font-size: 0.8rem;
     font-weight: 600;
-    line-height: 1;
+    line-height: 1.25;
     white-space: nowrap;
     color: var(--color-ink-soft);
 }
-.sa-pill::before {
-    content: '';
-    flex: none;
-    width: 6px;
-    height: 6px;
-    background: currentColor;
-    transform: rotate(45deg);
-}
-.sa-pill[data-tone='pending'] { background: var(--sa-warn-tint); color: var(--sa-warn); }
-.sa-pill[data-tone='confirmed'] { background: var(--color-brand-tint); color: var(--color-brand-dark); }
-.sa-pill[data-tone='completed'] { background: var(--sa-ok-tint); color: var(--sa-ok); }
+.sa-pill[data-tone='pending'] { color: var(--sa-warn); }
+.sa-pill[data-tone='confirmed'] { color: var(--color-brand-dark); }
+.sa-pill[data-tone='completed'] { color: var(--sa-ok); }
 .sa-pill[data-tone='cancelled'],
-.sa-pill[data-tone='muted'] { background: #ebe9e3; color: var(--color-ink-mute); }
-.sa-pill[data-tone='cancelled']::before,
-.sa-pill[data-tone='muted']::before { background: transparent; box-shadow: inset 0 0 0 1.5px currentColor; }
+.sa-pill[data-tone='muted'] { color: var(--color-ink-mute); }
 
 /* ---------- Onglets ---------- */
 
@@ -1974,7 +1949,7 @@ select.sa-input { padding-right: 2rem; }
 .sa-next .sa-btn--secondary:hover:not(:disabled) { background: rgb(255 255 255 / 0.08); border-color: #fff; }
 .sa-next .sa-btn--danger { color: #f6b9be; }
 .sa-next .sa-btn--danger:hover:not(:disabled) { background: rgb(255 255 255 / 0.08); }
-.sa-next .sa-pill { background: rgb(255 255 255 / 0.1); color: #fff; }
+.sa-next .sa-pill { color: #fff; }
 
 /* Créneaux (report d'un rendez-vous) */
 .sa-slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.25rem, 1fr)); gap: 0.4rem; }

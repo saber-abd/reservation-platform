@@ -275,7 +275,7 @@ const openDays = business.openingHours.filter((slot) => !/ferm/i.test(slot.hours
 					<li class="st-steps-line" aria-hidden="true" role="presentation"></li>
 					{etapes.map((e, i) => (
 						<li class="st-step" data-reveal>
-							<span class="st-step-num st-num" data-n={i + 1} aria-hidden="true">{i + 1}</span>
+							<span class="st-step-num st-num" data-n={`0${i + 1}`} aria-hidden="true">0{i + 1}</span>
 							<h3 class="st-h3 md:text-[1.6rem]">{e.title}</h3>
 							<p class="mt-3 max-w-[52ch] leading-relaxed text-ink-soft">{e.text}</p>
 						</li>
@@ -294,9 +294,7 @@ const openDays = business.openingHours.filter((slot) => !/ferm/i.test(slot.hours
 					<blockquote class="max-w-[30ch] md:max-w-[34ch]">«&nbsp;{avisPrincipal.comment}&nbsp;»</blockquote>
 					<figcaption class="flex items-center gap-4 text-sm">
 						<span class="font-semibold text-ink">{avisPrincipal.name}</span>
-						<span class="st-rating" role="img" aria-label={`Note : ${avisPrincipal.rating} sur 5`}>
-							{[1, 2, 3, 4, 5].map((n) => <i data-on={n <= avisPrincipal.rating ? '' : undefined}></i>)}
-						</span>
+						<span class="st-rating st-num"><span class="sr-only">Note : </span>{avisPrincipal.rating}<span class="text-ink-mute">/5</span></span>
 					</figcaption>
 				</figure>
 			)}
@@ -306,9 +304,7 @@ const openDays = business.openingHours.filter((slot) => !/ferm/i.test(slot.hours
 						<blockquote>«&nbsp;{avis.comment}&nbsp;»</blockquote>
 						<figcaption class="flex items-center gap-4 text-sm">
 							<span class="font-semibold text-ink">{avis.name}</span>
-							<span class="st-rating" role="img" aria-label={`Note : ${avis.rating} sur 5`}>
-								{[1, 2, 3, 4, 5].map((n) => <i data-on={n <= avis.rating ? '' : undefined}></i>)}
-							</span>
+							<span class="st-rating st-num"><span class="sr-only">Note : </span>{avis.rating}<span class="text-ink-mute">/5</span></span>
 						</figcaption>
 					</figure>
 				))}
