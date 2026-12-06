@@ -122,6 +122,13 @@ Procédé : relancer un agent avec `brief-commun.md`, la direction du chantier, 
 5. Factorisation et réorganisation (voir « Duplication mesurée »), puis documentation : un `CLAUDE.md` par démo, mise à jour du `CLAUDE.md` racine et de `Documentation/architecture_par_demo.md`, déplacement des documents obsolètes.
 6. Compte rendu au propriétaire, puis fusion dans `main` avec son accord.
 
+## Tour 2 (6 décembre 2026) : sans badges, nouvelles interactions, tableau de bord Diamant
+
+Demande et règles : `brief-tour2.md`. Prix refaits juste avant (`d85fa6e`, `Documentation/commercial/`). `three` ajouté (`829a66b`).
+Cinq agents lancés en parallèle (commits `wip(tour2-<chantier>)` / `feat(tour2-<chantier>)`) : page commerciale, Standard, Premium, Diamant site public, Diamant tableau de bord. Serveur de dev sur le port 4322 (`BASE_URL=http://localhost:4322` pour `scripts/capture.mjs` et Playwright).
+Framer : projet « Small Areas » (`XmqGVjdpSF8xEgh3oJ46`), page d'accueil transformée en laboratoire non publié (curseur personnalisé en composant, bandeau défilant sans points, photo avec shader « ripple », disque de frein qui tourne au défilement). Le shader « paint » n'est pas disponible dans l'offre Framer du propriétaire. Bureau seulement (pas de point de rupture mobile).
+**Reprendre** : `git log --oneline` pour voir où chaque chantier s'est arrêté, `git status` (travail non commité possible), relancer un agent par chantier non terminé avec `brief-tour2.md`, puis `npm run build` (serveur de dev arrêté puis relancé ensuite) et `npx playwright test`.
+
 ## Direction artistique par chantier
 
 Règles communes, liste de ce qui « fait IA » et consignes de vérification : `brief-commun.md`.
