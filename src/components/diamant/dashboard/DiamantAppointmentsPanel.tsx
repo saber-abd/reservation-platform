@@ -341,7 +341,7 @@ function AppointmentDetailPanel({
 								{a.services?.name ?? '—'}
 								{a.services && (
 									<span className="dx-tabulaire block text-dx-gris">
-										{a.services.duration_minutes} min — {a.services.price} €
+										{a.services.duration_minutes} min, {a.services.price} €
 									</span>
 								)}
 							</dd>

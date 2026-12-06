@@ -59,7 +59,7 @@ function ClientNoteCard({ professionalId, client }: { professionalId: string; cl
 				<h3 className="dx-h3">Note privée et fiche technique</h3>
 			</div>
 			<p className="mt-1 text-xs text-dx-gris">
-				Visible uniquement par vous — préférences, formules de coloration, sensibilités, allergies...
+				Visible uniquement par vous : préférences, formules de coloration, sensibilités, allergies...
 			</p>
 			<label htmlFor={`note-${client.id}`} className="sr-only">Note privée</label>
 			{loading ? (

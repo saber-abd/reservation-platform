@@ -7,7 +7,7 @@ interface Props {
 	pageName?: string;
 }
 
-export default function DiamantAdminOnlyGuard({ children, pageName = "cette section" }: Props) {
+export default function DiamantAdminOnlyGuard({ children, pageName = "demandée" }: Props) {
 	const [role, setRole] = useState<ProRole>('admin');
 	const [mounted, setMounted] = useState(false);
 
@@ -33,7 +33,7 @@ export default function DiamantAdminOnlyGuard({ children, pageName = "cette sect
 						<div>
 							<h2 className="dx-h2">Réservé à l'administrateur</h2>
 							<p className="mt-2 text-sm leading-relaxed text-dx-encre-2">
-								<strong className="font-semibold text-dx-encre">{pageName}</strong> est réservé au gérant de l'établissement. En tant qu'employé, vous avez accès au planning, à la clientèle, aux messages et à la recherche.
+								La page <strong className="font-semibold text-dx-encre">{pageName}</strong> est réservée au gérant de l'établissement. En tant qu'employé, vous avez accès au planning, à la clientèle, aux messages et à la recherche.
 							</p>
 						</div>
 					</div>
