@@ -20,7 +20,7 @@ import { isRoleReadOnly } from '@/lib/permissions';
 import MessageThread from '@/components/diamant/ui/DiamantMessageThread';
 import { Phone, Mail, Calendar, MessageSquare, Search, ExternalLink, FileText, Pencil, Check, ChevronRight, Clock } from 'lucide-react';
 import { MAX_NAME_LENGTH } from '@/lib/limits';
-import { Avatar, EASE, EnChargement, EtatVide, Fenetre, Panneau, Pastille, PastilleStatut, Squelette } from './kit/primitives';
+import { Avatar, EASE, EnChargement, EtatVide, Fenetre, Panneau, PastilleStatut, Squelette } from './kit/primitives';
 import { avertirLectureSeule, confirmer, signalerErreur } from './kit/notifier';
 import { publierClients } from './kit/indexClients';
 
@@ -53,10 +53,10 @@ function ClientNoteCard({ professionalId, client }: { professionalId: string; cl
 	}
 
 	return (
-		<section className="dx-carte dx-carte--plate p-5">
+		<section>
 			<div className="flex items-center gap-2">
-				<FileText size={16} className="text-dx-terre" />
-				<h3 className="dx-h3">Note privée & Fiche technique</h3>
+				<FileText size={15} className="text-dx-gris" />
+				<h3 className="dx-h3">Note privée et fiche technique</h3>
 			</div>
 			<p className="mt-1 text-xs text-dx-gris">
 				Visible uniquement par vous — préférences, formules de coloration, sensibilités, allergies...
@@ -109,21 +109,21 @@ function ClientAppointments({ clientId }: { clientId: string }) {
 	}
 	if (appointments.length === 0) {
 		return (
-			<div className="rounded-xl border border-dashed border-dx-filet-fort px-4 py-6 text-center text-sm text-dx-gris">
+			<div className="rounded-lg border border-dashed border-dx-filet-fort px-4 py-5 text-center text-[0.8125rem] text-dx-gris">
 				Aucun rendez-vous enregistré pour ce client pour le moment.
 			</div>
 		);
 	}
 
 	return (
-		<ol className="divide-y divide-dx-filet overflow-hidden rounded-xl border border-dx-filet bg-dx-carte">
+		<ol className="divide-y divide-dx-filet border-y border-dx-filet">
 			{appointments.map((apt) => {
 				const d = new Date(apt.start_time);
 				return (
-					<li key={apt.id} className="grid grid-cols-[3.25rem_1fr_auto] items-center gap-3 px-4 py-3">
-						<div className="text-center leading-none">
-							<p className="dx-chiffre text-2xl text-dx-encre">{d.getDate()}</p>
-							<p className="mt-1 text-[0.6875rem] text-dx-gris">{d.toLocaleDateString('fr-FR', { month: 'short', year: '2-digit' })}</p>
+					<li key={apt.id} className="grid grid-cols-[3rem_1fr_auto] items-center gap-3 py-2.5">
+						<div className="leading-tight">
+							<p className="dx-tabulaire text-sm font-semibold text-dx-encre">{d.getDate()}</p>
+							<p className="text-[0.6875rem] text-dx-gris">{d.toLocaleDateString('fr-FR', { month: 'short', year: '2-digit' })}</p>
 						</div>
 						<div className="min-w-0">
 							<p className="truncate text-sm font-semibold text-dx-encre">{apt.services?.name ?? '—'}</p>
@@ -297,13 +297,13 @@ export default function ClientsPanel() {
 		return (
 			<EnChargement label="Chargement de la clientèle…" className="space-y-4">
 				<div className="flex flex-wrap items-center justify-between gap-3">
-					<Squelette className="h-11 w-full max-w-md !rounded-full" />
+					<Squelette className="h-9 w-full max-w-sm" />
 					<Squelette className="h-4 w-40" />
 				</div>
 				<div className="dx-carte divide-y divide-dx-filet overflow-hidden">
 					{[0, 1, 2, 3, 4, 5].map((i) => (
 						<div key={i} className="flex items-center gap-4 px-5 py-4">
-							<Squelette className="h-9 w-9 !rounded-full" />
+							<Squelette className="h-7 w-7 !rounded-full" />
 							<Squelette className="h-4 w-44" />
 							<Squelette className="ml-auto hidden h-4 w-32 sm:block" />
 							<Squelette className="hidden h-4 w-48 md:block" />
@@ -317,8 +317,8 @@ export default function ClientsPanel() {
 	return (
 		<div>
 			<div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-				<div className="dx-recherche w-full max-w-md">
-					<Search size={16} />
+				<div className="dx-recherche w-full max-w-sm">
+					<Search size={15} />
 					<input
 						type="search"
 						value={searchQuery}
@@ -329,8 +329,15 @@ export default function ClientsPanel() {
 					/>
 				</div>
 				<p className="dx-meta" aria-live="polite">
-					<span className="dx-tabulaire font-semibold text-dx-encre">{filteredClients.length}</span> client{filteredClients.length > 1 ? 's' : ''} trouvé{filteredClients.length > 1 ? 's' : ''}
-					{searchQuery.trim() ? '' : ` · Consultez l'historique de vos ${clients.length} clients, leurs coordonnées et vos échanges.`}
+					{searchQuery.trim() ? (
+						<>
+							<span className="dx-tabulaire font-semibold text-dx-encre">{filteredClients.length}</span> sur {clients.length} client{clients.length > 1 ? 's' : ''}
+						</>
+					) : (
+						<>
+							<span className="dx-tabulaire font-semibold text-dx-encre">{clients.length}</span> client{clients.length > 1 ? 's' : ''}
+						</>
+					)}
 				</p>
 			</div>
 
@@ -368,14 +375,14 @@ export default function ClientsPanel() {
 										>
 											<td>
 												<div className="flex items-center gap-3">
-													<Avatar nom={client.full_name || 'Client'} url={client.avatar_url} taille={34} ton={actif ? 'terre' : undefined} />
+													<Avatar nom={client.full_name || 'Client'} url={client.avatar_url} taille={28} ton={actif ? 'terre' : undefined} />
 													<button
 														type="button"
 														onClick={(e) => {
 															e.stopPropagation();
 															ouvrirFiche(client);
 														}}
-														className="truncate text-left font-semibold text-dx-encre group-hover:text-dx-terre"
+														className="truncate text-left font-semibold text-dx-encre"
 													>
 														{client.full_name || 'Client'}
 													</button>
@@ -384,7 +391,7 @@ export default function ClientsPanel() {
 											<td className="dx-tabulaire whitespace-nowrap">{client.phone || <span className="text-dx-sable">—</span>}</td>
 											<td className="max-w-[16rem] truncate">{client.email || <span className="text-dx-sable">—</span>}</td>
 											<td className="hidden whitespace-nowrap text-dx-gris lg:table-cell">{new Date(client.created_at).toLocaleDateString('fr-FR')}</td>
-											<td className="text-right text-dx-sable group-hover:text-dx-terre"><ChevronRight size={16} /></td>
+											<td className="text-right text-dx-sable group-hover:text-dx-encre"><ChevronRight size={15} /></td>
 										</motion.tr>
 									);
 								})}
@@ -395,7 +402,7 @@ export default function ClientsPanel() {
 							{filteredClients.map((client) => (
 								<li key={client.id}>
 									<button type="button" onClick={() => ouvrirFiche(client)} className="flex w-full items-center gap-3 px-4 py-3.5 text-left">
-										<Avatar nom={client.full_name || 'Client'} url={client.avatar_url} taille={38} />
+										<Avatar nom={client.full_name || 'Client'} url={client.avatar_url} taille={32} />
 										<span className="min-w-0 flex-1">
 											<span className="block truncate font-semibold text-dx-encre">{client.full_name || 'Client'}</span>
 											<span className="block truncate text-sm text-dx-gris">{client.phone || client.email || 'Client enregistré'}</span>
@@ -417,13 +424,10 @@ export default function ClientsPanel() {
 				entete={
 					selectedClient && (
 						<div className="mb-3 flex items-center gap-3">
-							<Avatar nom={selectedClient.full_name || 'Client'} url={selectedClient.avatar_url} taille={52} ton="encre" />
-							<div>
-								<Pastille ton="terre" nu>Client Privilégié</Pastille>
-								<p className="mt-1 flex items-center gap-1.5 text-xs text-dx-gris">
-									<Calendar size={12} /> Inscrit le {inscrit(selectedClient)}
-								</p>
-							</div>
+							<Avatar nom={selectedClient.full_name || 'Client'} url={selectedClient.avatar_url} taille={40} ton="encre" />
+							<p className="flex items-center gap-1.5 text-xs text-dx-gris">
+								<Calendar size={12} /> Client inscrit le {inscrit(selectedClient)}
+							</p>
 						</div>
 					)
 				}
@@ -447,20 +451,19 @@ export default function ClientsPanel() {
 								className="dx-btn dx-btn--sm"
 							>
 								<MessageSquare size={14} />
-								<span>Ouvrir dans la messagerie</span>
-								<ExternalLink size={12} />
+								<span>Écrire</span>
 							</a>
 						</div>
 
 						{/* Coordonnées */}
-						<dl className="grid grid-cols-1 divide-y divide-dx-filet rounded-xl border border-dx-filet bg-dx-carte sm:grid-cols-2 sm:divide-x sm:divide-y-0">
-							<div className="flex items-center gap-3 p-4">
-								<Phone size={17} className="flex-none text-dx-terre" />
+						<dl className="grid grid-cols-1 divide-y divide-dx-filet border-y border-dx-filet sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+							<div className="flex items-center gap-3 py-3 sm:pr-4">
+								<Phone size={15} className="flex-none text-dx-gris" />
 								<div className="min-w-0">
 									<dt className="text-xs text-dx-gris">Téléphone</dt>
 									<dd>
 										{selectedClient.phone ? (
-											<a href={`tel:${selectedClient.phone}`} className="dx-tabulaire block truncate font-semibold text-dx-encre hover:text-dx-terre">
+											<a href={`tel:${selectedClient.phone}`} className="dx-tabulaire block truncate text-sm font-semibold text-dx-encre hover:text-dx-terre">
 												{selectedClient.phone}
 											</a>
 										) : (
@@ -469,13 +472,13 @@ export default function ClientsPanel() {
 									</dd>
 								</div>
 							</div>
-							<div className="flex items-center gap-3 p-4">
-								<Mail size={17} className="flex-none text-dx-terre" />
+							<div className="flex items-center gap-3 py-3 sm:pl-4">
+								<Mail size={15} className="flex-none text-dx-gris" />
 								<div className="min-w-0">
 									<dt className="text-xs text-dx-gris">Email</dt>
 									<dd>
 										{selectedClient.email ? (
-											<a href={`mailto:${selectedClient.email}`} className="block truncate font-semibold text-dx-encre hover:text-dx-terre">
+											<a href={`mailto:${selectedClient.email}`} className="block truncate text-sm font-semibold text-dx-encre hover:text-dx-terre">
 												{selectedClient.email}
 											</a>
 										) : (
@@ -492,8 +495,8 @@ export default function ClientsPanel() {
 						{/* Historique des rendez-vous */}
 						<section>
 							<h3 className="dx-h3 mb-3 flex items-center gap-2">
-								<Clock size={16} className="text-dx-terre" />
-								<span>Historique des réservations</span>
+								<Clock size={15} className="text-dx-gris" />
+								<span>Rendez-vous</span>
 							</h3>
 							<ClientAppointments clientId={selectedClient.id} />
 						</section>
@@ -502,11 +505,11 @@ export default function ClientsPanel() {
 						<section>
 							<div className="mb-3 flex items-center justify-between gap-3">
 								<h3 className="dx-h3 flex items-center gap-2">
-									<MessageSquare size={16} className="text-dx-terre" />
-									<span>Fil de discussion direct</span>
+									<MessageSquare size={15} className="text-dx-gris" />
+									<span>Messages</span>
 								</h3>
 								<a href={`${basePath}/dashboard/messages?clientId=${encodeURIComponent(selectedClient.id)}`} className="dx-lien !text-xs">
-									<span>Mode plein écran</span>
+									<span>Ouvrir la conversation</span>
 									<ExternalLink size={12} />
 								</a>
 							</div>
