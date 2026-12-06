@@ -1,0 +1,237 @@
+---
+// Galerie du salon (page « Le salon »).
+// Bureau (≥ 992 px, mouvement autorisé) : la scène est épinglée et la bande de photos avance à
+// l'horizontale pendant qu'on descend (GSAP ScrollTrigger, un seul) ; chaque photo glisse un peu dans
+// son cadre (parallaxe dans la même ligne de temps) et un filet indique l'avancée.
+// Ailleurs (mobile, mouvement réduit, sans JavaScript) : bande qu'on fait défiler au doigt, à la
+// molette ou au clavier, avec aimantation sur chaque photo.
+// Au clic : visionneuse plein écran (<dialog>), flèches du clavier, Échap, glisser du doigt.
+import DiamantPicture from '@/components/diamant/DiamantPicture.astro';
+import { images, type CleImage } from '@/components/diamant/images';
+
+interface Props {
+	numero?: string;
+}
+
+const { numero = '03' } = Astro.props;
+
+const photos: { cle: CleImage; legende: string }[] = [
+	{ cle: 'galerieArches', legende: 'L’entrée, sous les arches : quatre postes de coupe et deux bacs.' },
+	{ cle: 'galerieSalon', legende: 'Brushing au poste 2, côté vitrine.' },
+	{ cle: 'galeriePinceau', legende: 'Balayage à la planche : l’éclaircissant posé mèche par mèche.' },
+	{ cle: 'ciseaux', legende: 'Les ciseaux, affûtés tous les deux mois.' },
+	{ cle: 'galerieOndule', legende: 'Ombré sur cheveux longs, ondulations au fer de 32 mm.' },
+	{ cle: 'galerieFauteuil', legende: 'Le poste du fond, au calme, près de la fenêtre.' },
+	{ cle: 'peignes', legende: 'Peignes et pinces, désinfectés entre chaque client.' },
+	{ cle: 'galeriePince', legende: 'Sections relevées avant un chignon bas.' },
+	{ cle: 'outils', legende: 'Brosses rondes de trois diamètres pour le brushing.' },
+	{ cle: 'galerieMatiere', legende: 'Châtain cuivré après une patine, en lumière naturelle.' },
+];
+const pad = (n: number) => String(n).padStart(2, '0');
+
+// Données de la visionneuse : jeux de sources AVIF et WebP de chaque photo.
+const donnees = photos.map((p) => {
+	const img = images[p.cle];
+	const jeu = (ext: string) => img.largeurs.map((l) => `/images/diamant/${img.fichier}-${l}.${ext} ${l}w`).join(', ');
+	return { avif: jeu('avif'), webp: jeu('webp'), src: `/images/diamant/${img.fichier}-${img.largeurs[img.largeurs.length - 1]}.webp`, alt: img.alt, legende: p.legende, ratio: img.ratio };
+});
+---
+
+<section class="dia-galerie" data-galerie aria-labelledby="galerie-titre">
+	<div class="dia-galerie__scene" data-galerie-scene>
+		<div class="dia-wrap dia-galerie__tete">
+			<h2 id="galerie-titre" class="dia-h2">Le salon, <em>pièce par pièce.</em><sup class="dia-renvoi" aria-hidden="true">{numero}</sup></h2>
+			<p class="dia-texte">
+				Dix photos prises au salon et pendant les rendez-vous. Touchez ou cliquez une photo pour
+				l’agrandir&nbsp;; au clavier, les flèches passent à la suivante.
+			</p>
+		</div>
+
+		<div class="dia-galerie__fenetre" data-galerie-fenetre tabindex="-1">
+			<ol class="dia-galerie__piste" data-galerie-piste>
+				{photos.map((p, i) => {
+					const img = images[p.cle];
+					return (
+						<li class="dia-galerie__item" style={`--r: ${img.ratio[0]} / ${img.ratio[1]}`}>
+							<button type="button" class="dia-galerie__cadre" data-galerie-ouvrir={i} data-curseur="Voir" aria-label={`Agrandir la photo ${i + 1} sur ${photos.length} : ${p.legende}`}>
+								<DiamantPicture {...img} sizes="(min-width: 992px) 40vw, 80vw" />
+							</button>
+							<p class="dia-galerie__legende"><span class="dia-galerie__n">{pad(i + 1)}</span>{p.legende}</p>
+						</li>
+					);
+				})}
+			</ol>
+		</div>
+
+		<div class="dia-wrap" aria-hidden="true">
+			<div class="dia-galerie__avance"><span data-galerie-barre></span></div>
+		</div>
+	</div>
+
+	<dialog class="dia-visionneuse" data-visionneuse data-curseur-natif aria-label="Photos du salon" data-photos={JSON.stringify(donnees)}>
+		<div class="dia-visionneuse__corps">
+			<figure class="dia-visionneuse__figure">
+				<picture>
+					<source type="image/avif" data-visionneuse-avif sizes="92vw" />
+					<source type="image/webp" data-visionneuse-webp sizes="92vw" />
+					<img data-visionneuse-img alt="" decoding="async" />
+				</picture>
+				<figcaption class="dia-visionneuse__legende">
+					<span class="dia-chiffre" data-visionneuse-compte aria-live="polite"></span>
+					<span data-visionneuse-legende></span>
+				</figcaption>
+			</figure>
+			<button type="button" class="dia-visionneuse__btn dia-visionneuse__btn--prec" data-visionneuse-prec aria-label="Photo précédente">
+				<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M14 8H3M7 4L3 8l4 4" /></svg>
+			</button>
+			<button type="button" class="dia-visionneuse__btn dia-visionneuse__btn--suiv" data-visionneuse-suiv aria-label="Photo suivante">
+				<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" /></svg>
+			</button>
+			<button type="button" class="dia-visionneuse__fermer" data-visionneuse-fermer>
+				Fermer
+				<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" /></svg>
+			</button>
+		</div>
+	</dialog>
+</section>
+
+<script>
+	import { gsap, MQ, ScrollTrigger, wireScroll } from '@/lib/motion/gsap';
+
+	type Photo = { avif: string; webp: string; src: string; alt: string; legende: string; ratio: [number, number] };
+
+	const section = document.querySelector<HTMLElement>('[data-galerie]');
+	const scene = section?.querySelector<HTMLElement>('[data-galerie-scene]');
+	const fenetre = section?.querySelector<HTMLElement>('[data-galerie-fenetre]');
+	const piste = section?.querySelector<HTMLElement>('[data-galerie-piste]');
+	const barre = section?.querySelector<HTMLElement>('[data-galerie-barre]');
+	const dialogue = section?.querySelector<HTMLDialogElement>('[data-visionneuse]');
+
+	if (section && scene && fenetre && piste && barre && dialogue) {
+		const boutons = Array.from(section.querySelectorAll<HTMLButtonElement>('[data-galerie-ouvrir]'));
+
+		/* ---------- Défilement horizontal piloté par le défilement vertical (bureau) ---------- */
+		let declencheur: ScrollTrigger | null = null;
+		const mm = gsap.matchMedia();
+		mm.add(MQ.desktop, () => {
+			section.classList.add('is-epingle');
+			const distance = () => Math.max(0, piste.scrollWidth - fenetre.clientWidth);
+			const imgs = piste.querySelectorAll('img');
+			const tl = gsap.timeline({
+				defaults: { ease: 'none' },
+				scrollTrigger: {
+					trigger: scene,
+					pin: true,
+					start: 'top top',
+					end: () => `+=${distance()}`,
+					scrub: 0.6,
+					anticipatePin: 1,
+					invalidateOnRefresh: true,
+				},
+			});
+			tl.fromTo(piste, { x: 0 }, { x: () => -distance(), duration: 1 }, 0)
+				.fromTo(imgs, { xPercent: -5 }, { xPercent: 5, duration: 1 }, 0)
+				.fromTo(barre, { scaleX: 0 }, { scaleX: 1, duration: 1 }, 0);
+			declencheur = tl.scrollTrigger ?? null;
+			return () => {
+				declencheur = null;
+				section.classList.remove('is-epingle');
+			};
+		});
+		wireScroll();
+
+		// Clavier sur la bande épinglée : une photo qui reçoit le focus est amenée dans l'écran.
+		piste.addEventListener('focusin', (e) => {
+			const st = declencheur;
+			const item = (e.target as HTMLElement).closest('li');
+			if (!st || !item) return;
+			const r = item.getBoundingClientRect();
+			if (r.left >= 0 && r.right <= window.innerWidth) return;
+			const total = Math.max(1, piste.scrollWidth - fenetre.clientWidth);
+			const cible = Math.min(1, Math.max(0, (item.offsetLeft - fenetre.clientWidth * 0.3) / total));
+			const y = st.start + (st.end - st.start) * cible;
+			const lenis = (window as any).lenis;
+			if (lenis?.scrollTo) lenis.scrollTo(y, { immediate: true });
+			else window.scrollTo(0, y);
+		});
+
+		/* ---------- Visionneuse ---------- */
+		const photos: Photo[] = JSON.parse(dialogue.dataset.photos ?? '[]');
+		const img = dialogue.querySelector<HTMLImageElement>('[data-visionneuse-img]')!;
+		const avif = dialogue.querySelector<HTMLSourceElement>('[data-visionneuse-avif]')!;
+		const webp = dialogue.querySelector<HTMLSourceElement>('[data-visionneuse-webp]')!;
+		const compte = dialogue.querySelector<HTMLElement>('[data-visionneuse-compte]')!;
+		const legende = dialogue.querySelector<HTMLElement>('[data-visionneuse-legende]')!;
+		let courant = 0;
+		let ouvreur: HTMLElement | null = null;
+
+		const afficher = (i: number) => {
+			courant = (i + photos.length) % photos.length;
+			const p = photos[courant];
+			dialogue.classList.add('is-change');
+			avif.srcset = p.avif;
+			webp.srcset = p.webp;
+			img.src = p.src;
+			img.alt = p.alt;
+			img.width = p.ratio[0] * 100;
+			img.height = p.ratio[1] * 100;
+			compte.textContent = `${courant + 1} / ${photos.length}`;
+			legende.textContent = p.legende;
+			const fini = () => dialogue.classList.remove('is-change');
+			if (img.complete) requestAnimationFrame(fini);
+			else img.addEventListener('load', fini, { once: true });
+			// Précharge la suivante.
+			const suivante = new Image();
+			suivante.src = photos[(courant + 1) % photos.length].src;
+		};
+
+		const ouvrir = (i: number, depuis: HTMLElement) => {
+			ouvreur = depuis;
+			afficher(i);
+			dialogue.showModal();
+			(window as any).lenis?.stop?.();
+			document.documentElement.classList.add('dia-visionneuse-ouverte');
+		};
+		dialogue.addEventListener('close', () => {
+			(window as any).lenis?.start?.();
+			document.documentElement.classList.remove('dia-visionneuse-ouverte');
+			ouvreur?.focus({ preventScroll: true });
+		});
+
+		boutons.forEach((b) => b.addEventListener('click', () => ouvrir(Number(b.dataset.galerieOuvrir), b)));
+		dialogue.querySelector('[data-visionneuse-prec]')?.addEventListener('click', () => afficher(courant - 1));
+		dialogue.querySelector('[data-visionneuse-suiv]')?.addEventListener('click', () => afficher(courant + 1));
+		dialogue.querySelector('[data-visionneuse-fermer]')?.addEventListener('click', () => dialogue.close());
+		// Clic sur le fond (hors de la photo et des boutons) : fermeture.
+		dialogue.addEventListener('click', (e) => {
+			const t = e.target as HTMLElement;
+			if (t === dialogue || t.classList.contains('dia-visionneuse__corps')) dialogue.close();
+		});
+		dialogue.addEventListener('keydown', (e) => {
+			if (e.key === 'ArrowRight') {
+				e.preventDefault();
+				afficher(courant + 1);
+			} else if (e.key === 'ArrowLeft') {
+				e.preventDefault();
+				afficher(courant - 1);
+			} else if (e.key === 'Home') {
+				e.preventDefault();
+				afficher(0);
+			} else if (e.key === 'End') {
+				e.preventDefault();
+				afficher(photos.length - 1);
+			}
+		});
+		// Glisser du doigt.
+		let departX = 0;
+		dialogue.addEventListener('pointerdown', (e) => {
+			if (e.pointerType !== 'mouse') departX = e.clientX;
+		});
+		dialogue.addEventListener('pointerup', (e) => {
+			if (e.pointerType === 'mouse' || !departX) return;
+			const dx = e.clientX - departX;
+			departX = 0;
+			if (Math.abs(dx) > 50) afficher(courant + (dx < 0 ? 1 : -1));
+		});
+	}
+</script>

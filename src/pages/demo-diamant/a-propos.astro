@@ -1,9 +1,9 @@
 ---
-// Le salon : en-tête avec la photo du salon, l'histoire (grand texte), trois photos du poste de
-// travail, les engagements en liste numérotée, les diplômes en tableau, appel final.
+// Le salon : en-tête avec la photo du salon, l'histoire (grand texte), la galerie (bande horizontale
+// épinglée sur bureau, visionneuse au clic), les engagements en liste numérotée, les diplômes en tableau, appel final.
 import DiamantLayout from '@/layouts/diamant/DiamantLayout.astro';
 import DiamantPageHead from '@/components/diamant/DiamantPageHead.astro';
-import DiamantPicture from '@/components/diamant/DiamantPicture.astro';
+import DiamantGalerie from '@/components/diamant/DiamantGalerie.astro';
 import DiamantCta from '@/components/diamant/DiamantCta.astro';
 import { images } from '@/components/diamant/images';
 import { getSiteConfig } from '@/config/site';
@@ -29,22 +29,7 @@ const { business, about } = siteConfig;
 		</div>
 	</section>
 
-	<section class="dia-wrap pb-[clamp(80px,11vw,160px)]" aria-label="Le poste de travail">
-		<div class="grid gap-4 sm:grid-cols-3" data-reveal-group>
-			<figure>
-				<div class="dia-cadre aspect-[3/4]"><DiamantPicture {...images.ciseaux} sizes="(min-width: 640px) 31vw, 92vw" /></div>
-				<figcaption class="dia-legende">Les ciseaux, affûtés tous les deux mois.</figcaption>
-			</figure>
-			<figure class="sm:mt-16">
-				<div class="dia-cadre aspect-[3/4]"><DiamantPicture {...images.peignes} sizes="(min-width: 640px) 31vw, 92vw" /></div>
-				<figcaption class="dia-legende">Peignes et pinces, désinfectés entre chaque client.</figcaption>
-			</figure>
-			<figure>
-				<div class="dia-cadre aspect-[3/4]"><DiamantPicture {...images.outils} sizes="(min-width: 640px) 31vw, 92vw" /></div>
-				<figcaption class="dia-legende">Brosses rondes de trois diamètres pour le brushing.</figcaption>
-			</figure>
-		</div>
-	</section>
+	<DiamantGalerie numero="03" />
 
 	<section class="dia-section border-t border-[#d9cfc1]" aria-labelledby="engagements-titre">
 		<div class="dia-wrap dia-grille">

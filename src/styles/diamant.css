@@ -620,6 +620,53 @@ html.diamant-client-banned #dashboard-content > *:not([data-ban-guard]) {
 .dia-avis.is-diagonal .dia-avis__carte { flex-basis: 26rem; }
 .dia-avis.is-diagonal .dia-avis__carte:nth-child(even) { transform: translateY(56px); }
 
+/* ---------- Galerie du salon (page Le salon) ---------- */
+.dia-galerie { --h: min(52svh, 420px); padding-bottom: clamp(80px, 11vw, 160px); overflow: clip; }
+.dia-galerie__tete { display: grid; gap: 20px; margin-bottom: clamp(32px, 4vw, 56px); }
+.dia-galerie__fenetre { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; scrollbar-color: var(--dia-filet) transparent; outline: none; }
+.dia-galerie__piste { display: flex; align-items: flex-start; gap: clamp(16px, 2vw, 32px); width: max-content; padding: 4px var(--dia-pad) 16px; }
+.dia-galerie__item { flex: none; width: calc(var(--h) * var(--r)); scroll-snap-align: start; scroll-margin-inline: var(--dia-pad); }
+.dia-galerie__cadre { position: relative; display: block; width: 100%; height: var(--h); overflow: hidden; border-radius: 6px; background: var(--dia-ivoire-2); cursor: zoom-in; }
+.dia-galerie__cadre picture { position: absolute; inset: 0; display: block; transition: transform 0.9s var(--dia-ease); }
+.dia-galerie__cadre img { position: absolute; top: 0; left: -6%; width: 112%; max-width: none; height: 100%; object-fit: cover; }
+.dia-galerie__cadre:hover picture, .dia-galerie__cadre:focus-visible picture { transform: scale(1.035); }
+.dia-galerie__legende { display: flex; gap: 10px; margin-top: 12px; font-size: 0.9375rem; line-height: 1.4; color: var(--dia-gris); }
+.dia-galerie__n { flex: none; font-family: 'Fraunces Variable', ui-serif, serif; font-style: italic; color: var(--dia-terre); }
+.dia-galerie__avance { margin-top: 28px; height: 1px; background: var(--dia-filet); }
+.dia-galerie__avance span { display: block; height: 100%; background: var(--dia-encre); transform-origin: left center; transform: scaleX(0); }
+.dia-galerie:not(.is-epingle) .dia-galerie__avance { display: none; }
+@media (min-width: 992px) {
+    .dia-galerie { --h: clamp(300px, 50svh, 600px); }
+    .dia-galerie__tete { grid-template-columns: minmax(0, 1fr) minmax(0, 26rem); align-items: end; column-gap: 4vw; }
+    /* Variante épinglée : classe posée par le script (bureau, mouvement autorisé). */
+    .dia-galerie.is-epingle .dia-galerie__scene { height: 100svh; display: flex; flex-direction: column; justify-content: center; padding-top: calc(var(--dia-entete) * 0.6); }
+    .dia-galerie.is-epingle .dia-galerie__fenetre { overflow: visible; scroll-snap-type: none; }
+    .dia-galerie.is-epingle .dia-galerie__item:nth-child(even) { margin-top: 4svh; }
+}
+
+/* Visionneuse plein écran (<dialog>) */
+.dia-visionneuse { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: rgb(26 20 17 / 0.97); color: var(--dia-creme); }
+.dia-visionneuse::backdrop { background: rgb(26 20 17 / 0.6); }
+.dia-visionneuse__corps { position: relative; width: 100%; height: 100%; display: grid; place-items: center; padding: 72px clamp(16px, 8vw, 128px) 56px; }
+.dia-visionneuse__figure { margin: 0; display: grid; gap: 14px; justify-items: center; }
+.dia-visionneuse__figure img { display: block; width: auto; height: auto; max-width: min(100%, 1400px); max-height: calc(100dvh - 190px); object-fit: contain; border-radius: 4px; transition: opacity 0.3s ease; }
+.dia-visionneuse.is-change .dia-visionneuse__figure img { opacity: 0; }
+.dia-visionneuse__legende { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; font-size: 0.9375rem; color: var(--dia-sable); text-align: center; }
+.dia-visionneuse__legende .dia-chiffre { font-family: 'Fraunces Variable', ui-serif, serif; font-style: italic; color: var(--dia-terre-clair); }
+.dia-visionneuse__btn,
+.dia-visionneuse__fermer { color: var(--dia-creme); box-shadow: inset 0 0 0 1px rgb(241 233 221 / 0.35); border-radius: 999px; transition: background-color 0.2s ease, color 0.2s ease; }
+.dia-visionneuse__btn:hover, .dia-visionneuse__fermer:hover { background: var(--dia-creme); color: var(--dia-nuit); }
+.dia-visionneuse__btn { position: absolute; top: 50%; width: 52px; height: 52px; margin-top: -26px; display: grid; place-items: center; }
+.dia-visionneuse__btn svg { width: 18px; height: 18px; }
+.dia-visionneuse__btn--prec { left: clamp(12px, 2vw, 32px); }
+.dia-visionneuse__btn--suiv { right: clamp(12px, 2vw, 32px); }
+.dia-visionneuse__fermer { position: absolute; top: 16px; right: clamp(12px, 2vw, 32px); display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 18px; font-size: 0.9375rem; font-weight: 500; }
+.dia-visionneuse__fermer svg { width: 14px; height: 14px; }
+@media (max-width: 640px) {
+    .dia-visionneuse__btn { top: auto; bottom: 12px; margin-top: 0; }
+    .dia-visionneuse__corps { padding-bottom: 80px; }
+}
+
 /* ---------- Accès ---------- */
 .dia-acces__adresse { font-family: 'Fraunces Variable', ui-serif, serif; font-size: clamp(1.6rem, 2.6vw, 2.4rem); line-height: 1.15; letter-spacing: -0.02em; font-weight: 360; }
 .dia-horaires { border-top: 1px solid var(--dia-filet); }
@@ -743,6 +790,13 @@ html.diamant-client-banned #dashboard-content > *:not([data-ban-guard]) {
 .dia-legal strong { color: var(--dia-encre); font-weight: 600; }
 
 } /* fin @layer components */
+
+/* Visionneuse de la galerie : apparition en fondu, page figée dessous. */
+html.dia-visionneuse-ouverte { overflow: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+    .dia-visionneuse[open] { animation: dia-fondu 0.35s ease; }
+}
+@keyframes dia-fondu { from { opacity: 0; } }
 
 /* ---------- Curseur personnalisé (DiamantCurseur.astro) ----------
    Rien n'est masqué tant que le script n'a pas posé .dia-curseur-actif sur <html>. */
