@@ -2,7 +2,9 @@
 // Galerie des captures d'une formule (pages /galerie/*).
 // Une seule image chargée à la fois (les autres sont masquées et en loading="lazy"),
 // AVIF avec repli WebP, ~2 Ko de JS sans dépendance.
-// Clavier : ← / → (et Début / Fin) dans la galerie, Échap ferme l'agrandissement.
+// Clavier : ← / → (et Début / Fin) dans la galerie et dans la visionneuse, Échap ferme la visionneuse.
+// Changement de capture : la nouvelle se dévoile dans le sens de la navigation (masque + léger zoom,
+// Web Animations API) ; visionneuse plein écran avec bande de vignettes. Rien d'animé si mouvement réduit.
 
 export interface GalleryShot {
 	/** Nom de fichier sans suffixe dans /images/galerie/<demo>/ */
@@ -96,6 +98,7 @@ const srcset = (shot: GalleryShot, ext: string) => `${chemin(shot)}-960.${ext} 9
 								type="button"
 								class={`block w-full h-full cursor-zoom-in focus:outline-none focus-visible:ring-4 focus-visible:ring-inset ${t.ring}`}
 								data-zoom
+								data-curseur="Voir"
 								aria-label={`Agrandir : ${shot.title}`}
 							>
 								<picture>
@@ -163,11 +166,25 @@ const srcset = (shot: GalleryShot, ext: string) => `${chemin(shot)}-960.${ext} 9
 
 	<dialog data-lightbox data-lenis-prevent aria-label={`Capture agrandie : ${title}`} class="formula-lightbox m-auto max-w-none max-h-none w-screen h-[100dvh] p-0 bg-transparent backdrop:bg-black/90">
 		<div class="relative w-full h-full flex items-center justify-center p-4 md:p-12">
-			<picture class="block max-w-full max-h-full">
+			<picture class="block max-w-full max-h-full -translate-y-10 md:-translate-y-8">
 				<source type="image/avif" data-lightbox-source />
-				<img data-lightbox-img alt="" class="max-w-full max-h-[calc(100dvh-8rem)] w-auto h-auto rounded-xl shadow-2xl" />
+				<img data-lightbox-img alt="" class="max-w-full max-h-[calc(100dvh-13rem)] w-auto h-auto rounded-xl shadow-2xl" />
 			</picture>
-			<p class="absolute bottom-4 left-0 right-0 text-center text-sm text-white/80 px-16" data-lightbox-caption></p>
+			<div class="absolute inset-x-0 bottom-0 px-4 pb-4 md:px-16 md:pb-6">
+				<p class="flex items-baseline justify-center gap-4 text-sm text-white/75">
+					<span class="font-semibold tabular-nums text-white" data-lightbox-count></span>
+					<span data-lightbox-caption></span>
+				</p>
+				<ul class="mx-auto mt-3 flex max-w-full justify-start gap-2 overflow-x-auto pb-1 md:justify-center" aria-label="Choisir une capture">
+					{shots.map((shot, i) => (
+						<li class="shrink-0">
+							<button type="button" data-lb-thumb={i} aria-label={`Capture ${i + 1} : ${shot.title}`} aria-current={i === 0 ? 'true' : 'false'} class="block w-16 md:w-20 aspect-[16/10] overflow-hidden rounded-md border-2 border-transparent opacity-45 transition hover:opacity-100 aria-[current=true]:border-white aria-[current=true]:opacity-100 focus:outline-none focus-visible:ring-4 focus-visible:ring-white">
+								<img src={vignette(shot, 'webp')} width="160" height="100" alt="" loading="lazy" decoding="async" class="h-full w-full object-cover object-top" />
+							</button>
+						</li>
+					))}
+				</ul>
+			</div>
 			<button type="button" data-lightbox-prev aria-label="Capture précédente" class="absolute left-3 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-white/10 text-white hover:bg-white/25 flex items-center justify-center focus:outline-none focus-visible:ring-4 focus-visible:ring-white">
 				<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
 			</button>
@@ -182,23 +199,37 @@ const srcset = (shot: GalleryShot, ext: string) => `${chemin(shot)}-960.${ext} 9
 </section>
 
 <script>
+	const anime = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	const DOUX = 'cubic-bezier(0.22, 1, 0.36, 1)';
+
 	for (const root of document.querySelectorAll<HTMLElement>('[data-gallery]')) {
 		const section = root.closest('section')!;
 		const slides = [...root.querySelectorAll<HTMLElement>('[data-slide]')];
 		const thumbs = [...root.querySelectorAll<HTMLButtonElement>('[data-thumb]')];
 		const indexEl = root.querySelector('[data-index]')!;
-		const titleEl = root.querySelector("[data-current-title]")!;
-		const captionEl = root.querySelector("[data-current-caption]")!;
+		const titleEl = root.querySelector('[data-current-title]')!;
+		const captionEl = root.querySelector('[data-current-caption]')!;
 		const dialog = section.querySelector<HTMLDialogElement>('[data-lightbox]')!;
 		const lbImg = dialog.querySelector<HTMLImageElement>('[data-lightbox-img]')!;
 		const lbSource = dialog.querySelector<HTMLSourceElement>('[data-lightbox-source]')!;
 		const lbCaption = dialog.querySelector('[data-lightbox-caption]')!;
+		const lbCount = dialog.querySelector('[data-lightbox-count]')!;
+		const lbThumbs = [...dialog.querySelectorAll<HTMLButtonElement>('[data-lb-thumb]')];
 		let current = 0;
+		// Capture qui reste affichée sous la nouvelle pendant que celle-ci se dévoile.
+		let sortante: HTMLElement | null = null;
 
-		const show = (i: number) => {
+		const show = (i: number, sens = i >= current ? 1 : -1) => {
+			const precedent = current;
 			current = (i + slides.length) % slides.length;
-			slides.forEach((s, k) => (s.hidden = k !== current));
+			if (current === precedent && !dialog.open) return;
+			if (sortante && sortante !== slides[current]) sortante.hidden = true;
+			slides.forEach((s, k) => {
+				s.hidden = k !== current && !(anime && k === precedent);
+				s.style.zIndex = k === current ? '1' : '0';
+			});
 			thumbs.forEach((t, k) => t.setAttribute('aria-current', String(k === current)));
+			lbThumbs.forEach((t, k) => t.setAttribute('aria-current', String(k === current)));
 			const thumb = thumbs[current];
 			indexEl.textContent = String(current + 1);
 			titleEl.textContent = thumb.dataset.title ?? '';
@@ -206,49 +237,74 @@ const srcset = (shot: GalleryShot, ext: string) => `${chemin(shot)}-960.${ext} 9
 			// Précharge la suivante pendant que l'utilisateur regarde celle-ci.
 			const next = slides[(current + 1) % slides.length].querySelector('img');
 			if (next) next.loading = 'eager';
-			if (dialog.open) fillLightbox();
+
+			if (anime && current !== precedent) {
+				// Dévoilement dans le sens de la navigation, puis la précédente est masquée.
+				sortante = slides[precedent];
+				const depart = sens > 0 ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)';
+				const a = slides[current].animate(
+					[{ clipPath: depart, transform: 'scale(1.04)' }, { clipPath: 'inset(0 0 0 0)', transform: 'scale(1)' }],
+					{ duration: 700, easing: DOUX },
+				);
+				const fin = () => {
+					if (sortante && sortante !== slides[current]) sortante.hidden = true;
+					sortante = null;
+				};
+				a.finished.then(fin, fin);
+			}
+			if (dialog.open) fillLightbox(sens);
 		};
 
-		const fillLightbox = () => {
+		const fillLightbox = (sens = 0) => {
 			const img = slides[current].querySelector('img')!;
 			const src = img.currentSrc || img.src;
 			const large = src.replace(/-(960|1600)\.(avif|webp)$/, '-2160.$2');
 			lbSource.srcset = large.endsWith('.avif') ? large : '';
 			lbImg.src = large.replace(/\.avif$/, '.webp');
 			lbImg.alt = img.alt;
-			lbCaption.textContent = `${current + 1} / ${slides.length} · ${thumbs[current].dataset.title}`;
+			lbCount.textContent = `${current + 1} / ${slides.length}`;
+			lbCaption.textContent = thumbs[current].dataset.title ?? '';
+			lbThumbs[current]?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+			if (anime && sens) {
+				lbImg.animate([{ opacity: 0, transform: `translateX(${sens * 48}px)` }, { opacity: 1, transform: 'none' }], { duration: 450, easing: DOUX });
+			}
 		};
 
 		const openLightbox = () => {
 			fillLightbox();
 			dialog.showModal();
+			if (anime) {
+				lbImg.animate([{ opacity: 0, transform: 'scale(0.94)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: DOUX });
+			}
 		};
 
-		root.querySelector('[data-prev]')!.addEventListener('click', () => show(current - 1));
-		root.querySelector('[data-next]')!.addEventListener('click', () => show(current + 1));
+		root.querySelector('[data-prev]')!.addEventListener('click', () => show(current - 1, -1));
+		root.querySelector('[data-next]')!.addEventListener('click', () => show(current + 1, 1));
 		root.querySelector('[data-zoom-current]')!.addEventListener('click', openLightbox);
 		root.querySelectorAll('[data-zoom]').forEach((b) => b.addEventListener('click', openLightbox));
 		thumbs.forEach((t, k) => t.addEventListener('click', () => show(k)));
+		lbThumbs.forEach((t, k) => t.addEventListener('click', () => show(k)));
 
 		const onKey = (e: KeyboardEvent) => {
 			const keys: Record<string, () => void> = {
-				ArrowLeft: () => show(current - 1),
-				ArrowRight: () => show(current + 1),
-				Home: () => show(0),
-				End: () => show(slides.length - 1),
+				ArrowLeft: () => show(current - 1, -1),
+				ArrowRight: () => show(current + 1, 1),
+				Home: () => show(0, -1),
+				End: () => show(slides.length - 1, 1),
 			};
 			const action = keys[e.key];
 			if (!action) return;
 			e.preventDefault();
 			action();
-			// Garde le focus sur la miniature active quand on navigue depuis la bande.
+			// Garde le focus sur la miniature active quand on navigue depuis une bande de vignettes.
 			if (thumbs.includes(document.activeElement as HTMLButtonElement)) thumbs[current].focus();
+			if (lbThumbs.includes(document.activeElement as HTMLButtonElement)) lbThumbs[current].focus();
 		};
 		root.addEventListener('keydown', onKey);
 		dialog.addEventListener('keydown', onKey);
 
-		dialog.querySelector('[data-lightbox-prev]')!.addEventListener('click', () => show(current - 1));
-		dialog.querySelector('[data-lightbox-next]')!.addEventListener('click', () => show(current + 1));
+		dialog.querySelector('[data-lightbox-prev]')!.addEventListener('click', () => show(current - 1, -1));
+		dialog.querySelector('[data-lightbox-next]')!.addEventListener('click', () => show(current + 1, 1));
 		dialog.querySelector('[data-lightbox-close]')!.addEventListener('click', () => dialog.close());
 		// Clic sur le fond (hors image et boutons) : fermeture.
 		dialog.addEventListener('click', (e) => {
@@ -256,13 +312,16 @@ const srcset = (shot: GalleryShot, ext: string) => `${chemin(shot)}-960.${ext} 9
 			if (!target.closest('img, button')) dialog.close();
 		});
 
-		// Balayage tactile sur l'image principale.
-		let startX = 0;
-		const viewport = root.querySelector<HTMLElement>('[data-viewport]')!;
-		viewport.addEventListener('touchstart', (e) => (startX = e.touches[0].clientX), { passive: true });
-		viewport.addEventListener('touchend', (e) => {
-			const dx = e.changedTouches[0].clientX - startX;
-			if (Math.abs(dx) > 40) show(current + (dx < 0 ? 1 : -1));
-		});
+		// Balayage tactile, sur l'image principale comme dans la visionneuse.
+		const balayage = (zone: HTMLElement) => {
+			let startX = 0;
+			zone.addEventListener('touchstart', (e) => (startX = e.touches[0].clientX), { passive: true });
+			zone.addEventListener('touchend', (e) => {
+				const dx = e.changedTouches[0].clientX - startX;
+				if (Math.abs(dx) > 40) show(current + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+			});
+		};
+		balayage(root.querySelector<HTMLElement>('[data-viewport]')!);
+		balayage(dialog);
 	}
 </script>

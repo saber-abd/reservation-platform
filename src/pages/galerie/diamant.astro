@@ -21,54 +21,55 @@ import {
 	Check,
 } from 'lucide-react';
 
+// Outils de la section Technologies.
+const pile = [
+	{ nom: 'Astro', role: 'Les pages, rendues côté serveur sur Cloudflare.' },
+	{ nom: 'React', role: 'Les parties interactives : réservation, tableau de bord, espace client.' },
+	{ nom: 'Supabase', role: 'Base PostgreSQL, comptes, droits par rôle (RLS) et messagerie.' },
+	{ nom: 'GSAP', role: 'Les animations liées au défilement du site vitrine.' },
+];
+
 const code = (name: string) => `<code class="text-jasmine-400 text-xs">${name}</code>`;
 
 const features = [
 	{
 		icon: Users,
-		tag: 'RBAC avancé',
 		title: 'Équipe et rôles',
 		description: `Gestion complète des profils (Admin, Employé, Démo). Verrouillage physique des zones sensibles (${code('DiamantAdminOnlyGuard')}), assignation personnalisée des prestations et plannings dédiés par praticien.`,
 		benefit: 'Chacun ne voit que ce qui le concerne',
 	},
 	{
 		icon: ShieldAlert,
-		tag: 'Anti-no-show',
 		title: 'Modération et bannissement',
 		description: `Protection active contre les abus : bannissement immédiat en 1 clic avec motif consigné, révocation instantanée des sessions (${code('banned_until')}) et blocage préventif à la réservation.`,
 		benefit: 'Un planning respecté',
 	},
 	{
 		icon: Search,
-		tag: 'Recherche',
 		title: 'Recherche unifiée',
 		description: "Sur l'ensemble de votre base : retrouvez n'importe quel rendez-vous, historique ou fiche client en tapant son nom, son numéro de téléphone, son adresse e-mail ou sa prestation.",
 		benefit: 'Une seule barre de recherche',
 	},
 	{
 		icon: MessageSquare,
-		tag: 'Messagerie salon',
 		title: 'Messagerie avec chaque client',
 		description: "Canal de communication direct et confidentiel pro ↔ client intégré à l'application. Compteur de messages non lus, accusés de lecture et centralisation des échanges préparatoires ou demandes particulières.",
 		benefit: 'Les échanges restent dans l’outil',
 	},
 	{
 		icon: Award,
-		tag: 'Fidélité prestige',
 		title: 'Fidélité à quatre niveaux',
 		description: "Programme de fidélité à quatre niveaux : <em>Cristal</em>, <em>Argent</em>, <em>Or</em> et <em>Diamant</em>. Calcul automatique selon l'assiduité avec badge visible et avantages qui se débloquent.",
 		benefit: 'Une raison de revenir',
 	},
 	{
 		icon: LineChart,
-		tag: 'Pilotage & suivi',
 		title: 'Statistiques et notes privées',
 		description: `Graphiques d'activité interactifs (Recharts) analysant taux de réservation et tendances, couplés à un carnet technique confidentiel (${code('client_notes')}) consignant formules, colorimétrie et sensibilités.`,
 		benefit: 'Chaque client retrouvé tel qu’il est',
 	},
 	{
 		icon: MonitorSmartphone,
-		tag: 'Mobile first',
 		title: 'Version mobile animée',
 		description: "Site vitrine et espaces de gestion pensés pour le téléphone : menu qui se déplie en douceur, tableau de bord dans un tiroir latéral animé et transitions légères qui respectent les préférences d'accessibilité.",
 		benefit: 'Le même site, sur téléphone',
@@ -101,9 +102,7 @@ const galleryShots: GalleryShot[] = [
 		<div class="absolute inset-0 z-0">
 			<!-- Layer 1: Base dark gradient -->
 			<div class="absolute inset-0 bg-gradient-to-b from-deep-teal-950 to-stone-950 pointer-events-none"></div>
-			<!-- Layer 2: Static glow blobs (radial gradients, no filter) -->
-			<div class="absolute top-0 left-1/4 w-[400px] h-[400px] bg-[radial-gradient(closest-side,var(--color-deep-teal-600)_25%,transparent)] opacity-15 pointer-events-none"></div>
-			<div class="absolute bottom-0 right-1/4 w-[400px] h-[400px] bg-[radial-gradient(closest-side,var(--color-jasmine-600)_25%,transparent)] opacity-10 pointer-events-none"></div>
+			
 			<!-- Layer 3: Glassmorphism grid -->
 			<div class="absolute inset-0 pointer-events-none bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCI+PHBhdGggZD0iTTAgMGg0MHY0MEgwem0yMCAyMGMwIDExLjA0Ni04Ljk1NCAyMC0yMCAyMFMtMjAgMzEuMDQ2LTIwIDIwIC0xMS4wNDYgMCAwIDBzMjAgOC45NTQgMjAgMjB6IiBmaWxsPSJyZ2JhKDI1NSwyNTUsMjU1LDAuMDMpIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiLz48L3N2Zz4=')]"></div>
 		</div>
@@ -129,18 +128,12 @@ const galleryShots: GalleryShot[] = [
 			</div>
 		</div>
 
-		<!-- Scroll indicator -->
-		<div class="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 opacity-50 animate-bounce motion-reduce:animate-none">
-			<span class="text-xs text-white uppercase tracking-widest">Scroll</span>
-			<div class="w-[1px] h-12 bg-gradient-to-b from-white to-transparent"></div>
-		</div>
+		
 	</section>
 
 	<!-- Section Philosophie (Glass Cards overlapping) -->
 	<section id="philosophie" class="py-32 bg-stone-950 relative overflow-hidden">
-		<!-- Parallax elements -->
-		<div class="absolute right-0 top-1/4 w-96 h-96 bg-[radial-gradient(closest-side,var(--color-jasmine-600)_30%,transparent)] opacity-10 transform translate-x-1/2"></div>
-		<div class="absolute left-0 bottom-1/4 w-96 h-96 bg-[radial-gradient(closest-side,var(--color-deep-teal-600)_30%,transparent)] opacity-10 transform -translate-x-1/2"></div>
+		
 		
 		<div class="mx-auto max-w-6xl px-6 relative z-10">
 			<div class="text-center mb-24" data-reveal>
@@ -185,9 +178,7 @@ const galleryShots: GalleryShot[] = [
 
 	<!-- Section Fonctionnalités Exclusives Diamant -->
 	<section id="fonctionnalites" class="py-32 bg-stone-950 border-t border-white/5 relative overflow-hidden">
-		<!-- Glowing ambient blobs -->
-		<div class="absolute left-1/4 top-1/3 w-[500px] h-[500px] bg-[radial-gradient(closest-side,var(--color-deep-teal-600)_10%,transparent)] opacity-10 pointer-events-none"></div>
-		<div class="absolute right-1/4 bottom-10 w-[450px] h-[450px] bg-[radial-gradient(closest-side,var(--color-jasmine-600)_10%,transparent)] opacity-10 pointer-events-none"></div>
+		
 		
 		<div class="mx-auto max-w-6xl px-6 relative z-10">
 			<div class="text-center mb-20" data-reveal>
@@ -207,8 +198,7 @@ const galleryShots: GalleryShot[] = [
 							<p class="text-stone-300 leading-relaxed text-sm" set:html={feature.description} />
 						</div>
 						<div class="mt-6 pt-4 border-t border-white/10">
-							<p class="text-[11px] uppercase tracking-widest font-bold text-stone-500">{feature.tag}</p>
-							<p class="mt-1 text-sm text-stone-200 font-medium">{feature.benefit}</p>
+							<p class="text-sm text-stone-200 font-medium">{feature.benefit}</p>
 						</div>
 					</div>
 					</div>
@@ -225,27 +215,16 @@ const galleryShots: GalleryShot[] = [
 		<div class="mx-auto max-w-6xl px-6">
 			<div class="flex flex-col-reverse md:flex-row items-center gap-16">
 				<div class="flex-1 w-full" data-reveal="right">
-					<!-- Visual Tech Stack Representation -->
-					<div class="relative w-full aspect-square">
-						<div class="absolute inset-0 border-2 border-dashed border-stone-200 rounded-full animate-[spin_60s_linear_infinite] motion-reduce:animate-none"></div>
-						<div class="absolute inset-4 border border-deep-teal-100 rounded-full animate-[spin_40s_linear_infinite_reverse] motion-reduce:animate-none"></div>
-						
-						<!-- Center Core -->
-						<div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-32 h-32 bg-deep-teal-600 rounded-full shadow-2xl flex items-center justify-center text-white font-bold text-xl z-20">
-							Astro
-						</div>
-						
-						<!-- Satellites -->
-						<div class="absolute top-[10%] left-[50%] -translate-x-1/2 w-16 h-16 bg-white border border-stone-200 rounded-full shadow-lg flex items-center justify-center z-10 text-stone-900 font-bold text-xs">
-							React
-						</div>
-						<div class="absolute bottom-[20%] left-[15%] w-20 h-20 bg-stone-900 rounded-full shadow-lg flex items-center justify-center z-10 text-white font-bold text-sm">
-							Supabase
-						</div>
-						<div class="absolute top-[40%] right-[10%] w-24 h-24 bg-jasmine-500 rounded-full shadow-lg flex items-center justify-center z-10 text-stone-900 font-bold text-sm">
-							Tailwind
-						</div>
-					</div>
+					<!-- Les outils, en liste réglée (plus de pastilles en orbite) -->
+					<dl class="border-b border-stone-200">
+						{pile.map((o, i) => (
+							<div class="grid grid-cols-[3rem_minmax(0,1fr)] items-baseline gap-x-4 border-t border-stone-200 py-5 sm:grid-cols-[3rem_minmax(0,11rem)_minmax(0,1fr)]">
+								<span class="text-sm font-semibold tabular-nums text-stone-400" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+								<dt class="text-3xl font-bold tracking-tight text-stone-900">{o.nom}</dt>
+								<dd class="col-start-2 text-sm text-stone-600 sm:col-start-3">{o.role}</dd>
+							</div>
+						))}
+					</dl>
 				</div>
 				
 				<div class="flex-1" data-reveal="left">
