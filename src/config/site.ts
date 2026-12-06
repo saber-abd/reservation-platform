@@ -31,7 +31,7 @@ export const siteConfig = {
 		activity: 'Coiffeur',
 		tagline: 'Révélez votre style, sans compromis.',
 		description:
-			"Salon de coiffure mixte au cœur de la ville, spécialisé dans les coupes tendances, les colorations sur-mesure et les soins capillaires haut de gamme. Une équipe passionnée à votre écoute pour un moment de détente et de transformation.",
+			"Salon de coiffure mixte dans le 11e arrondissement : coupes, couleurs et soins. On prend le temps de regarder vos cheveux avant de commencer, et le prix est annoncé avant de vous installer.",
 		address: '12 rue des Lilas, 75011 Paris',
 		lat: 48.8566,
 		lng: 2.3522,
@@ -46,10 +46,10 @@ export const siteConfig = {
 
 	about: {
 		story:
-			"Tout a commencé en 2014, quand notre fondatrice a ouvert un premier petit salon de deux fauteuils avec l'envie de proposer une coiffure sur-mesure, loin des enseignes standardisées. Au fil des années et grâce au bouche-à-oreille, l'équipe s'est agrandie et le salon a déménagé dans son écrin actuel au cœur de la ville. Aujourd'hui, ce sont plusieurs coiffeurs passionnés qui partagent le même goût du détail et la même envie de faire de chaque rendez-vous un moment de bien-être.",
+			"Le salon a ouvert en 2014 avec deux fauteuils et une seule coiffeuse, la fondatrice. Les clientes sont venues par le bouche-à-oreille, l'équipe s'est agrandie, et en 2019 le salon a déménagé rue des Lilas, dans une ancienne mercerie aux grandes vitrines. On y travaille toujours de la même façon : un diagnostic avant chaque couleur, une coupe pensée pour la façon dont vous vous coiffez le matin.",
 		objectives: [
 			{
-				title: 'Un service sur-mesure',
+				title: 'Une prestation adaptée à vos cheveux',
 				description: "Chaque prestation est adaptée à la nature de vos cheveux, votre morphologie et vos envies du moment.",
 			},
 			{
@@ -84,7 +84,7 @@ export const siteConfig = {
 		},
 		{
 			name: 'Coloration',
-			description: 'Coloration sur-mesure adaptée à votre carnation et vos envies.',
+			description: 'Couleur choisie avec vous selon votre carnation, après un diagnostic de la base.',
 			durationMinutes: 90,
 			price: 75,
 		},
@@ -102,7 +102,7 @@ export const siteConfig = {
 		},
 		{
 			name: 'Chignon événementiel',
-			description: 'Coiffure sur-mesure pour vos grandes occasions (mariage, soirée...).',
+			description: 'Chignon ou attache pour un mariage ou une soirée, essai possible la semaine précédente.',
 			durationMinutes: 60,
 			price: 65,
 		},
