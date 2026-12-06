@@ -12,25 +12,31 @@ import { membres } from '@/components/commercial/equipe';
 import { contact } from '@/components/commercial/contact';
 import { paliers, devis, descriptionService, estInclus, MENTION_PAIEMENT, fr } from '@/components/commercial/offre';
 import { formatEuros, type FormuleId } from '@/lib/devis';
-import { ArrowRight, ArrowUpRight, Phone, Check, CalendarCheck, ShieldCheck, Gem, MessagesSquare, PenTool, Rocket } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Phone } from 'lucide-react';
 
 const [standard, premium, diamant] = paliers;
 const pad = (n: number) => String(n).padStart(2, '0');
-const icones = { standard: CalendarCheck, premium: ShieldCheck, diamant: Gem };
 
-// Bandeau : ce que contiennent les formules, avec la couleur de la formule qui l'ajoute.
-const bandeau = diamant.contenu.map((c) => ({
-	nom: c.service.nom,
-	formule: paliers.find((p) => estInclus(c.service, p.id))?.id ?? 'diamant',
-}));
 
-// Formules qui incluent un service (une pastille de couleur par formule).
+// Bandeau : ce que contiennent les formules (texte seul, romain et italique en alternance).
+const bandeau = diamant.contenu.map((c) => c.service.nom);
+
+// Formules qui incluent un service.
 const formulesDe = (ids: string[]): FormuleId[] =>
 	paliers.filter((p) => ids.some((id) => {
 		const s = devis.services.find((x) => x.id === id);
 		return s ? estInclus(s, p.id) : false;
 	})).map((p) => p.id);
 const nomFormule = (id: FormuleId) => paliers.find((p) => p.id === id)!.nom;
+/** Liste en phrase : « Bases en réseaux, programmation orientée objet, ERP. » (les sigles gardent leurs capitales). */
+const enPhrase = (mots: string[]) =>
+	mots.map((m, i) => (i > 0 && !/^[A-ZÀ-Ý]{2}/.test(m) ? m.charAt(0).toLowerCase() + m.slice(1) : m)).join(', ') + '.';
+/** « Compris en Premium et Diamant », « Compris dans les trois formules ». */
+const comprisEn = (ids: FormuleId[]) => {
+	if (ids.length === paliers.length) return 'Compris dans les trois formules';
+	const noms = ids.map(nomFormule);
+	return `Compris en ${noms.length > 1 ? `${noms.slice(0, -1).join(', ')} et ${noms[noms.length - 1]}` : noms[0]}`;
+};
 
 // Colonne collante : une ligne par outil, avec la capture correspondante.
 type Fonction = { id: string; titre: string; texte: string; formules: FormuleId[]; capture: { demo?: 'premium' | 'diamant'; file: string; url: string } };
@@ -56,19 +62,19 @@ const maintenanceMin = maintenance?.formules.standard?.mensuel?.min;
 
 const etapes = [
 	{
-		icone: MessagesSquare,
+		
 		titre: 'On en parle',
 		texte: 'Un appel pour comprendre votre métier, vos prestations et la façon dont vous prenez les rendez-vous aujourd’hui. Vous repartez avec la formule qui vous convient et un devis détaillé, ligne par ligne.',
 		meta: 'Gratuit, sans engagement',
 	},
 	{
-		icone: PenTool,
+		
 		titre: 'On construit',
 		texte: 'Maquette des pages principales, validée avec vous, puis développement du site et des outils de la formule. Vos textes et vos photos sont intégrés au fur et à mesure.',
 		meta: `${standard.delai} en Standard, ${diamant.delai} en Diamant`,
 	},
 	{
-		icone: Rocket,
+		
 		titre: 'On met en ligne',
 		texte: `${descriptionService('recette')} Le site tourne ensuite sur votre nom de domaine et vos propres comptes.`,
 		meta: maintenanceMin !== undefined ? `Maintenance en option, dès ${formatEuros(maintenanceMin)} par mois` : 'Maintenance en option',
@@ -161,18 +167,18 @@ const metiers: Record<FormuleId, string> = { standard: 'dépannage informatique'
 				<div class="hero-panneau" data-hero-panneau>
 					<div class="hero-eventail" data-hero-eventail>
 						{eventail.map((v, i) => (
-							<a href={`/galerie/${v.id}`} class={`hero-cadre hero-cadre-${i + 1}`} data-hero-cadre aria-label={`Formule ${nomFormule(v.id as FormuleId)} : voir le détail`}>
+							<a href={`/galerie/${v.id}`} class={`hero-cadre hero-cadre-${i + 1}`} data-hero-cadre data-curseur="Voir" aria-label={`Formule ${nomFormule(v.id as FormuleId)} : voir le détail`}>
 								<CadreNavigateur file={v.file} alt={v.alt} url={`saberweb.dev/demo-${v.id}`} sizes="(min-width: 992px) 34vw, 70vw" sombre={v.sombre} prioritaire={i === 0} />
 							</a>
 						))}
-						<a href="/galerie/standard" class="hero-tel" data-hero-cadre aria-label="Formule Standard sur téléphone : voir le détail">
+						<a href="/galerie/standard" class="hero-tel" data-hero-cadre data-curseur="Voir" aria-label="Formule Standard sur téléphone : voir le détail">
 							<CadreTelephone file="standard-mobile" alt="La démo Standard sur téléphone" sizes="(min-width: 992px) 9vw, 18vw" />
 						</a>
 					</div>
 				</div>
 				<ul class="hero-legendes" data-hero-fade aria-label="Les trois démos">
-					{paliers.map((p) => (
-						<li class={`f-${p.id}`}><span class="pastille"></span><b>{p.nom}</b> {metiers[p.id]}</li>
+					{paliers.map((p, i) => (
+						<li><span class="num">{pad(i + 1)}</span><b>{p.nom}</b>{metiers[p.id]}</li>
 					))}
 				</ul>
 			</div>
@@ -184,7 +190,7 @@ const metiers: Record<FormuleId, string> = { standard: 'dépannage informatique'
 		<div class="marquee-track">
 			{[0, 1].map((copie) => (
 				<ul class="bandeau-groupe" aria-hidden={copie === 1 ? 'true' : undefined}>
-					{bandeau.map((b) => <li class={`f-${b.formule}`}><span class="pastille"></span>{b.nom}</li>)}
+					{bandeau.map((nom, i) => <li class:list={{ 'est-italique': i % 2 === 1 }}>{nom}</li>)}
 				</ul>
 			))}
 		</div>
@@ -214,8 +220,9 @@ const metiers: Record<FormuleId, string> = { standard: 'dépannage informatique'
 
 			<div class="conteneur min-h-0">
 				<div class="formules-paliers" data-formules-paliers>
+					<!-- Objet 3D (three, chargé à l'approche de la section, bureau et souris seulement) : remplace les captures. -->
+					<div class="formules-3d" data-formules-3d data-curseur="Démo" aria-hidden="true"></div>
 					{paliers.map((p, i) => {
-						const Icone = icones[p.id];
 						return (
 							<article id={`formule-${p.id}`} class:list={['palier', `f-${p.id}`, { 'is-actif': i === 0 }]} data-palier aria-labelledby={`palier-${p.id}`}>
 								<div class="palier-ecran" data-palier-ecran>
@@ -223,10 +230,7 @@ const metiers: Record<FormuleId, string> = { standard: 'dépannage informatique'
 								</div>
 								<div class="palier-texte">
 									<div class="palier-tete" data-palier-tete>
-										<div class="palier-haut">
-											<span class="palier-icone" aria-hidden="true"><Icone size={22} /></span>
-											<span class="palier-etape num">{pad(i + 1)} / {pad(paliers.length)}</span>
-										</div>
+										<p class="palier-etape num" aria-hidden="true">{pad(i + 1)}<span>/{pad(paliers.length)}</span></p>
 										<h3 id={`palier-${p.id}`} class="palier-nom">Formule <span>{p.nom}</span></h3>
 										<p class="palier-accroche">{p.accroche}</p>
 										<p class="palier-prix">
@@ -239,7 +243,7 @@ const metiers: Record<FormuleId, string> = { standard: 'dépannage informatique'
 									<ul class="palier-liste">
 										{p.contenu.map((c) => (
 											<li class:list={['palier-item', c.nouveau ? 'est-nouveau' : 'est-herite']} data-service={c.service.id}>
-												<span class="palier-coche" aria-hidden="true"><Check size={12} strokeWidth={3} /></span>
+												
 												{c.service.nom}
 											</li>
 										))}
@@ -287,9 +291,7 @@ const metiers: Record<FormuleId, string> = { standard: 'dépannage informatique'
 							<div>
 								<h3 class="fonction-titre">{f.titre}</h3>
 								<p class="fonction-texte">{f.texte}</p>
-								<ul class="fonction-formules" aria-label="Formules qui l’incluent">
-									{f.formules.map((id) => <li class={`f-${id}`}><span class="pastille"></span>{nomFormule(id)}</li>)}
-								</ul>
+								<p class="fonction-formules">{comprisEn(f.formules)}</p>
 								<div class="fonction-capture">
 									<CadreNavigateur demo={f.capture.demo} file={f.capture.file} alt={`Capture : ${f.titre}`} sizes="92vw" petit />
 								</div>
@@ -319,10 +321,7 @@ const metiers: Record<FormuleId, string> = { standard: 'dépannage informatique'
 				<ol class="methode-etapes">
 					{etapes.map((e, i) => (
 						<li class="etape" data-etape>
-							<span class="etape-icone" aria-hidden="true">
-								<e.icone size={26} />
-								<span class="etape-numero">{i + 1}</span>
-							</span>
+							<span class="etape-noeud num" aria-hidden="true">{pad(i + 1)}</span>
 							<div class="etape-carte">
 								<h3 class="etape-titre">{e.titre}</h3>
 								<p class="etape-texte">{e.texte}</p>
@@ -355,9 +354,7 @@ const metiers: Record<FormuleId, string> = { standard: 'dépannage informatique'
 							</div>
 						</div>
 						<p class="membre-texte">{m.accroche}</p>
-						<ul class="membre-competences">
-							{m.competences.slice(0, 5).map((c) => <li>{c}</li>)}
-						</ul>
+						<p class="membre-competences">{enPhrase(m.competences.slice(0, 5))}</p>
 						<a href={m.linkedin} target="_blank" rel="noopener noreferrer" class="lien" aria-label={`Profil LinkedIn de ${m.prenom}`}>
 							<BrandIcon name="linkedin" size={15} /> LinkedIn
 						</a>
@@ -399,8 +396,7 @@ const metiers: Record<FormuleId, string> = { standard: 'dépannage informatique'
 	<!-- APPEL FINAL -->
 	<section id="contact" class="conteneur pb-24" aria-labelledby="final-titre">
 		<div class="final-carte sur-nuit" data-reveal>
-			<span class="trois-teintes" aria-hidden="true"><i></i><i></i><i></i></span>
-			<h2 id="final-titre" class="titre-geant mt-8" data-split>Parlons de votre activité.</h2>
+			<h2 id="final-titre" class="titre-geant" data-split>Parlons de votre activité.</h2>
 			<div class="final-bas">
 				<p class="chapo">
 					Un premier appel suffit en général pour savoir quelle formule vous convient.
@@ -426,6 +422,7 @@ const metiers: Record<FormuleId, string> = { standard: 'dépannage informatique'
 
 <script>
 	import { gsap, ScrollTrigger, SplitText, MQ, wireScroll } from '@/lib/motion/gsap';
+	import type { Etat3D, Scene3D } from '@/components/commercial/formules3d';
 
 	const racine = document.documentElement;
 	const mm = gsap.matchMedia();
@@ -550,6 +547,10 @@ const metiers: Record<FormuleId, string> = { standard: 'dépannage informatique'
 			});
 			if (barre) gsap.set(barre, { scaleX: 1 / n });
 
+				// État de l'objet 3D : avance d'une formule à chaque palier (l'écran, puis le téléphone).
+				const etat3d: Etat3D = { ecran: 0, tel: 0 };
+				let scene3d: Scene3D | null = null;
+
 			// Pendant un défilement lancé par un cran, l'aimantation est suspendue (sinon elle
 			// ramène la page vers le palier quitté).
 			let programme = false;
@@ -583,6 +584,7 @@ const metiers: Record<FormuleId, string> = { standard: 'dépannage informatique'
 				},
 			});
 			tl.addLabel('p0', 0);
+				tl.eventCallback('onUpdate', () => scene3d?.maj());
 			if (barre) tl.fromTo(barre, { scaleX: 1 / n }, { scaleX: 1, duration: n - 1, immediateRender: false }, 0);
 
 			for (let i = 1; i < n; i++) {
@@ -601,7 +603,9 @@ const metiers: Record<FormuleId, string> = { standard: 'dépannage informatique'
 					.fromTo(b.nouveaux, { autoAlpha: 0, x: -14 }, { autoAlpha: 1, x: 0, duration: 0.25, stagger: 0.035, immediateRender: false }, i - 0.45)
 					.fromTo(b.actions, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.3, immediateRender: false }, i - 0.3)
 					.addLabel(`p${i}`, i);
-			}
+					tl.to(etat3d, { ecran: i, duration: 0.75, ease: 'power2.inOut' }, i - 0.85)
+						.to(etat3d, { tel: i, duration: 0.75, ease: 'power2.inOut' }, i - 0.72);
+				}
 			tl.to({}, { duration: 0.45 });
 			positions = Array.from({ length: n }, (_, i) => tl.labels[`p${i}`] / tl.duration());
 			marquer(0);
@@ -634,8 +638,79 @@ const metiers: Record<FormuleId, string> = { standard: 'dépannage informatique'
 			};
 			crans.forEach((c) => c.addEventListener('click', allerA));
 
-			return () => {
-				crans.forEach((c) => c.removeEventListener('click', allerA));
+				// ---------- Objet 3D (three) à la place des captures ----------
+				// Souris seulement ; chargé quand la section approche (jamais au chargement de la page).
+				// Tant qu'il n'est pas prêt, ou s'il échoue, les captures fixes restent affichées.
+				const conteneur3d = formules.querySelector<HTMLElement>('[data-formules-3d]');
+				const paliersEl = formules.querySelector<HTMLElement>('[data-formules-paliers]');
+				let annule = false;
+				let approche: IntersectionObserver | null = null;
+				// Le conteneur couvre la zone de la capture, sans recouvrir les boutons du palier.
+				const placer = () => {
+					if (!conteneur3d || !paliersEl) return;
+					const base = paliersEl.getBoundingClientRect();
+					const ecran = parts[0].ecran.getBoundingClientRect();
+					const actions = parts[0].actions.getBoundingClientRect();
+					const gauche = Math.max(0, ecran.left - base.left - 24);
+					const droite = Math.min(base.width, ecran.right - base.left + 24);
+					const haut = Math.max(0, ecran.top - base.top - 12);
+					const bas = Math.min(base.height, actions.top - base.top - 10);
+					Object.assign(conteneur3d.style, {
+						left: `${gauche}px`,
+						top: `${haut}px`,
+						width: `${Math.max(0, droite - gauche)}px`,
+						height: `${Math.max(0, bas - haut)}px`,
+					});
+				};
+				const allerDemo = () => {
+					const lien = parts[Math.max(0, courant)].actions.querySelector<HTMLAnchorElement>('a[href]');
+					if (lien) window.location.href = lien.href;
+				};
+				const retour = () => {
+					formules.classList.remove('a-3d');
+					scene3d?.detruire();
+					scene3d = null;
+				};
+				if (conteneur3d && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+					const charger = async () => {
+						try {
+							const { creerScene3D } = await import('@/components/commercial/formules3d');
+							if (annule) return;
+							placer();
+							const scene = await creerScene3D({
+								conteneur: conteneur3d,
+								etat: etat3d,
+								captures: ids.map((id) => ({
+									ecran: `/images/commercial/${id}-accueil-1600.webp`,
+									tel: `/images/commercial/${id}-mobile-780.webp`,
+								})),
+								surPerte: retour,
+							});
+							if (annule) return scene.detruire();
+							scene3d = scene;
+							formules.classList.add('a-3d');
+						} catch {
+							// WebGL indisponible ou image introuvable : on garde les captures fixes.
+							retour();
+						}
+					};
+					approche = new IntersectionObserver((entrees) => {
+						if (!entrees.some((e) => e.isIntersecting)) return;
+						approche?.disconnect();
+						charger();
+					}, { rootMargin: '300px 0px' });
+					approche.observe(scene);
+					ScrollTrigger.addEventListener('refresh', placer);
+					conteneur3d.addEventListener('click', allerDemo);
+				}
+
+				return () => {
+					annule = true;
+					approche?.disconnect();
+					ScrollTrigger.removeEventListener('refresh', placer);
+					conteneur3d?.removeEventListener('click', allerDemo);
+					retour();
+					crans.forEach((c) => c.removeEventListener('click', allerA));
 				formules.classList.remove('is-pinned');
 				window.clearTimeout(fin);
 			};

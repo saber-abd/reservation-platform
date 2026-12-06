@@ -239,8 +239,7 @@
   .lien svg { transition: transform 0.3s var(--ease-out); }
   .lien:hover svg { transform: translateX(3px); }
 
-  /* Point de couleur d'une formule */
-  .pastille { display: inline-block; flex-shrink: 0; width: 0.5rem; height: 0.5rem; border-radius: 9999px; background: var(--f, var(--color-stone-400)); }
+  
 
   /* ---------- Cadres dessinés en CSS : navigateur ---------- */
   .cadre-nav {
@@ -414,7 +413,7 @@
   .nav-colonne { border-radius: 1rem; padding: 1rem 1.1rem 1.1rem; transition: background-color 0.2s ease; }
   .nav-colonne:hover { background: var(--f-fond, var(--color-stone-100)); }
   .nav-colonne a { display: block; }
-  .nav-colonne-nom { display: flex; align-items: center; gap: 0.5rem; font-family: var(--font-heading); font-size: 1.15rem; font-weight: 700; color: var(--f-fonce, var(--color-stone-900)); }
+  .nav-colonne-nom { display: block; font-family: var(--font-heading); font-size: 1.15rem; font-weight: 700; color: var(--f-fonce, var(--color-stone-900)); }
   .nav-sous { display: block; padding-block: 0.22rem; font-size: 0.875rem; font-weight: 500; color: var(--color-stone-500); transition: color 0.2s ease; }
   .nav-sous:hover { color: var(--f, var(--color-stone-900)); }
 
@@ -473,7 +472,8 @@
     letter-spacing: -0.02em;
     color: var(--color-stone-800);
   }
-  .mobile-nav-lien:hover { background: var(--color-stone-100); }
+    .mobile-nav-lien:hover { background: var(--color-stone-100); }
+  .mobile-nav-formule { display: block; border-radius: 0.75rem; border: 1px solid var(--color-stone-200); background: #fff; padding: 0.75rem 0.5rem; text-align: center; font-size: 0.875rem; font-weight: 600; color: var(--color-stone-800); }
 
   /* ---------- Pied de page ---------- */
   .footer-link { color: var(--color-stone-400); transition: color 0.2s ease; text-align: left; }
@@ -502,12 +502,7 @@
     white-space: nowrap;
     user-select: none;
   }
-  /* Trois traits aux couleurs des formules */
-  .trois-teintes { display: flex; gap: 0.35rem; }
-  .trois-teintes i { display: block; height: 4px; width: 2.25rem; border-radius: 9999px; }
-  .trois-teintes i:nth-child(1) { background: var(--color-f-standard); }
-  .trois-teintes i:nth-child(2) { background: var(--color-f-premium); }
-  .trois-teintes i:nth-child(3) { background: var(--color-f-diamant); }
+  
 
   /* En-tête des pages intérieures (la navigation flotte au-dessus) */
   .entete-page { padding-top: clamp(7rem, 12vw, 9rem); padding-bottom: clamp(2rem, 5vw, 3.5rem); }
@@ -601,17 +596,21 @@
   .hero-cadre-2 { top: 17%; left: 11%; rotate: 1deg; z-index: 2; }
   .hero-cadre-3 { top: 34%; left: 22%; rotate: 5deg; z-index: 3; }
   .hero-tel { position: absolute; right: -2%; bottom: -12%; width: 20%; z-index: 4; rotate: 6deg; }
-  .hero-legendes { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
-  .hero-legendes li { display: inline-flex; align-items: center; gap: 0.45rem; border-radius: 9999px; background: #fff; border: 1px solid var(--color-stone-200); padding: 0.3rem 0.8rem; font-size: 0.8125rem; color: var(--color-stone-600); }
-  .hero-legendes b { font-weight: 600; color: var(--color-stone-900); }
+    /* Légendes : trois colonnes séparées par un filet, sans pastille. */
+  .hero-legendes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 1.25rem; }
+  .hero-legendes li { display: grid; align-content: start; border-top: 1px solid var(--color-stone-300); padding-top: 0.6rem; font-size: 0.8125rem; line-height: 1.35; color: var(--color-stone-500); }
+  .hero-legendes .num { font-size: 0.75rem; color: var(--color-stone-400); }
+  .hero-legendes b { margin-top: 0.15rem; font-family: var(--font-heading); font-size: 1rem; font-weight: 700; letter-spacing: -0.02em; color: var(--color-stone-900); }
   @media (min-width: 992px) {
     .hero-grille { grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); column-gap: clamp(2.5rem, 5vw, 5rem); }
   }
 
   /* ---------- Bandeau ---------- */
-  .bandeau { background: #fff; border-bottom: 1px solid var(--color-stone-200); padding-block: 1.15rem; --marquee-duration: 60s; mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
-  .bandeau-groupe { display: flex; align-items: center; gap: 2.5rem; padding-right: 2.5rem; }
-  .bandeau-groupe li { display: inline-flex; align-items: center; gap: 0.6rem; white-space: nowrap; font-size: 0.95rem; font-weight: 600; color: var(--color-stone-600); }
+    /* Bandeau : grands mots, romain et italique en alternance, espacement généreux, aucun séparateur. */
+  .bandeau { background: #fff; border-bottom: 1px solid var(--color-stone-200); padding-block: 1.35rem; --marquee-duration: 70s; mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+  .bandeau-groupe { display: flex; align-items: baseline; gap: 3.5rem; padding-right: 3.5rem; }
+  .bandeau-groupe li { white-space: nowrap; font-family: var(--font-heading); font-size: clamp(1.2rem, 1.9vw, 1.55rem); font-weight: 700; letter-spacing: -0.03em; color: var(--color-stone-900); }
+  .bandeau-groupe li.est-italique { font-family: var(--font-sans); font-style: italic; font-weight: 300; letter-spacing: -0.01em; color: var(--color-stone-500); }
 
   /* ---------- Trois formules ---------- */
   .formules { background: var(--color-stone-100); scroll-margin-top: 5rem; }
@@ -630,23 +629,23 @@
     scroll-margin-top: 6rem;
   }
   .palier-ecran { border-radius: 1.25rem; background: var(--f-fond); padding: clamp(0.9rem, 2.5vw, 1.75rem); }
-  .palier-tete { display: grid; gap: 0.5rem; }
-  .palier-haut { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-  .palier-icone { display: flex; height: 3rem; width: 3rem; align-items: center; justify-content: center; border-radius: 1rem; background: var(--f-pale); color: var(--f-fonce); }
-  .palier-etape { font-size: 0.875rem; font-weight: 600; color: var(--color-stone-400); }
-  .palier-nom { margin-top: 0.75rem; font-family: var(--font-heading); font-weight: 800; font-size: clamp(2rem, 3.4vw, 2.8rem); line-height: 1; letter-spacing: -0.04em; }
+    .palier-tete { display: grid; gap: 0.5rem; }
+  /* Numéro éditorial « 01/03 » à la place de l'icône dans un carré coloré. */
+  .palier-etape { font-family: var(--font-heading); font-size: 2.4rem; font-weight: 700; line-height: 1; letter-spacing: -0.04em; color: var(--f); }
+  .palier-etape span { margin-left: 0.15em; font-size: 0.45em; letter-spacing: 0; color: var(--color-stone-400); }
+  .palier-nom { margin-top: 0.5rem; font-family: var(--font-heading); font-weight: 800; font-size: clamp(2rem, 3.4vw, 2.8rem); line-height: 1; letter-spacing: -0.04em; }
   .palier-nom span { color: var(--f); }
   .palier-accroche { color: var(--color-stone-600); }
-  .palier-prix { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; margin-top: 0.6rem; border-radius: 1rem; background: var(--color-stone-50); padding: 0.75rem 1rem; }
+    .palier-prix { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; margin-top: 0.6rem; border-block: 1px solid var(--color-stone-200); padding: 0.7rem 0; }
   .palier-montant { font-family: var(--font-heading); font-size: 1.6rem; font-weight: 800; letter-spacing: -0.03em; color: var(--f-fonce); }
   .palier-frais { font-size: 0.85rem; color: var(--color-stone-500); }
   .palier-paiement { margin-top: 0.6rem; max-width: 42ch; font-size: 0.8rem; line-height: 1.4; color: var(--color-stone-500); }
   .palier-herite { margin-top: 1.25rem; font-size: 0.9rem; color: var(--color-stone-500); }
-  .palier-liste { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.55rem 1.25rem; margin-top: 1rem; }
-  .palier-item { display: flex; align-items: flex-start; gap: 0.6rem; font-size: 0.9rem; line-height: 1.3; color: var(--color-stone-800); }
-  .palier-coche { display: flex; flex-shrink: 0; height: 1.25rem; width: 1.25rem; align-items: center; justify-content: center; border-radius: 9999px; background: var(--f-pale); color: var(--f-fonce); }
-  .palier-item.est-herite { display: none; color: var(--color-stone-500); }
-  .palier-item.est-herite .palier-coche { background: var(--color-stone-100); color: var(--color-stone-400); }
+    /* Liste réglée : un filet par ligne, ce que la formule ajoute en gras avec un filet à gauche. */
+  .palier-liste { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.25rem; margin-top: 1rem; }
+  .palier-item { border-top: 1px solid var(--color-stone-200); padding: 0.5rem 0 0.5rem 0.7rem; font-size: 0.9rem; line-height: 1.3; color: var(--color-stone-800); }
+  .palier-item.est-nouveau { font-weight: 600; color: var(--color-stone-900); box-shadow: inset 2px 0 0 var(--f); }
+  .palier-item.est-herite { display: none; color: var(--color-stone-400); }
   .palier-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; margin-top: 1.75rem; }
   .palier-actions .lien { font-size: 0.9rem; color: var(--color-stone-600); }
   @media (max-width: 479.98px) { .palier-liste { grid-template-columns: minmax(0, 1fr); } }
@@ -666,24 +665,26 @@
     overflow: hidden;
   }
   .formules.is-pinned .formules-crans { display: flex; flex-direction: column; align-items: flex-start; gap: 0.9rem; }
-  .formules-onglets { position: relative; display: inline-flex; gap: 0.25rem; border-radius: 9999px; background: #fff; border: 1px solid var(--color-stone-200); padding: 0.3rem; }
+    /* Crans : simples intitulés numérotés, l'actif passe à l'encre (la barre dessous suit la progression). */
+  .formules-onglets { position: relative; display: inline-flex; gap: 2.25rem; }
   .formules-cran {
     position: relative;
     z-index: 1;
     display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    border-radius: 9999px;
-    padding: 0.5rem 1.1rem;
-    font-size: 0.9rem;
+    align-items: baseline;
+    gap: 0.45rem;
+    padding-block: 0.3rem;
+    font-family: var(--font-heading);
+    font-size: 1.05rem;
     font-weight: 600;
-    color: var(--color-stone-600);
-    transition: color 0.3s ease, background-color 0.3s ease;
+    letter-spacing: -0.02em;
+    color: var(--color-stone-400);
+    transition: color 0.3s ease;
   }
-  .formules-cran .num { color: var(--color-stone-400); transition: color 0.3s ease; }
-  .formules-cran:hover { color: var(--color-stone-900); background: var(--color-stone-100); }
-  .formules-cran.is-actif { color: #fff; background: var(--f); }
-  .formules-cran.is-actif .num { color: rgb(255 255 255 / 0.75); }
+  .formules-cran .num { font-size: 0.8rem; color: var(--color-stone-400); transition: color 0.3s ease; }
+  .formules-cran:hover { color: var(--color-stone-700); }
+  .formules-cran.is-actif { color: var(--color-stone-900); }
+  .formules-cran.is-actif .num { color: var(--f); }
   .formules-piste { position: relative; display: block; width: 100%; height: 3px; border-radius: 9999px; background: var(--color-stone-200); overflow: hidden; }
   .formules-barre { position: absolute; inset: 0; border-radius: inherit; background: var(--f, var(--color-stone-900)); transform-origin: left center; transition: background-color 0.4s ease; }
   .formules.is-pinned .formules-scene > .conteneur:last-child { padding-top: 2.5svh; }
@@ -723,32 +724,24 @@
   .formules.is-pinned .palier-actions { grid-column: 2; grid-row: 1 / 3; align-self: end; margin-top: 0; }
   .formules.is-pinned .palier-herite { display: none; }
   .formules.is-pinned .palier-item.est-herite { display: flex; }
-  /* Sur la scène épinglée, la liste devient une suite d'étiquettes : elle peut s'allonger sans déborder. */
-  .formules.is-pinned .palier-liste { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 1.1rem; }
-  .formules.is-pinned .palier-item {
-    align-items: center;
-    gap: 0.4rem;
-    border-radius: 9999px;
-    border: 1px solid var(--color-stone-200);
-    background: var(--color-stone-50);
-    padding: 0.22rem 0.7rem 0.22rem 0.25rem;
-    font-size: 0.8rem;
-    line-height: 1.25;
-  }
-  .formules.is-pinned .palier-item.est-nouveau { border-color: var(--f-pale); background: var(--f-fond); color: var(--f-fonce); font-weight: 600; }
-  .formules.is-pinned .palier-coche { height: 1.05rem; width: 1.05rem; }
-  .formules.is-pinned .palier-coche svg { width: 10px; height: 10px; }
+    /* Sur la scène épinglée, la liste devient un texte suivi, mots séparés par une barre oblique fine :
+     elle peut s'allonger sans déborder. Ce que la formule ajoute est à l'encre, le reste en gris. */
+  .formules.is-pinned .palier-liste { display: block; margin-top: 1.1rem; font-size: 0.9rem; line-height: 1.75; }
+  .formules.is-pinned .palier-item { display: inline-block; border: 0; padding: 0; box-shadow: none; font-size: inherit; line-height: inherit; }
+  .formules.is-pinned .palier-item:not(:last-child)::after { content: '/'; margin-inline: 0.55em; font-weight: 300; color: var(--color-stone-300); }
+  .formules.is-pinned .palier-item.est-herite { display: inline-block; }
+  .formules.is-pinned .palier-item.est-nouveau { color: var(--color-stone-900); }
   .formules.is-pinned .palier-actions { margin-top: clamp(1rem, 2.4svh, 1.6rem); }
   @media (max-height: 820px) {
     .formules.is-pinned .palier-nom { font-size: 2.1rem; margin-top: 0.4rem; }
-    .formules.is-pinned .palier-icone { height: 2.5rem; width: 2.5rem; }
+        .formules.is-pinned .palier-etape { font-size: 2rem; }
+    .formules.is-pinned .palier-liste { font-size: 0.85rem; line-height: 1.65; }
     .formules.is-pinned .palier-accroche { font-size: 0.95rem; }
     .formules.is-pinned .palier-prix { padding: 0.55rem 0.9rem; }
   }
   .formules[data-actif='standard'] { --f: var(--color-f-standard); }
   .formules[data-actif='premium'] { --f: var(--color-f-premium); }
   .formules[data-actif='diamant'] { --f: var(--color-f-diamant); }
-  .formules-cran.f-standard.is-actif, .formules-cran.f-premium.is-actif, .formules-cran.f-diamant.is-actif { background: var(--f); }
 
   /* ---------- Fonctionnalités : colonne collante ---------- */
   .fonctions { background: #fff; }
@@ -768,8 +761,7 @@
   .fonction .repere { padding-top: 0.2rem; color: var(--color-stone-400); transition: color 0.3s ease; }
   .fonction-titre { font-family: var(--font-heading); font-weight: 700; font-size: clamp(1.3rem, 1.9vw, 1.6rem); line-height: 1.1; letter-spacing: -0.025em; }
   .fonction-texte { margin-top: 0.6rem; max-width: 48ch; font-size: 0.95rem; color: var(--color-stone-600); }
-  .fonction-formules { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.9rem; }
-  .fonction-formules li { display: inline-flex; align-items: center; gap: 0.4rem; border-radius: 9999px; background: var(--f-fond); padding: 0.2rem 0.65rem; font-size: 0.78rem; font-weight: 600; color: var(--f-fonce); }
+    .fonction-formules { margin-top: 0.8rem; font-size: 0.85rem; font-weight: 600; color: var(--color-stone-500); }
   .fonction-capture { margin-top: 1.25rem; }
   @media (min-width: 992px) {
     .fonctions-grille { grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); column-gap: clamp(2.5rem, 5vw, 5rem); align-items: start; }
@@ -800,7 +792,8 @@
   .methode-trait-v span { position: absolute; inset: 0; background: var(--color-rose-600); transform-origin: top center; transform: scaleY(var(--p, 1)); }
   .methode-etapes { position: relative; display: grid; gap: 1.5rem; }
   .etape { position: relative; display: flex; flex-direction: column; padding-left: 5rem; }
-  .etape-icone {
+    /* Nœud du trait : le numéro de l'étape, plein quand le trait l'a atteint. */
+  .etape-noeud {
     position: absolute;
     left: 0;
     top: 0;
@@ -809,27 +802,28 @@
     width: 4rem;
     align-items: center;
     justify-content: center;
-    border-radius: 1.1rem;
+    border-radius: 9999px;
+    border: 1.5px solid var(--color-stone-900);
     background: var(--color-stone-900);
     color: #fff;
-    box-shadow: 0 12px 24px -12px rgb(28 25 23 / 0.6);
-    transition: background-color 0.4s ease, color 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
-    border: 1px solid transparent;
+    font-family: var(--font-heading);
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    transition: background-color 0.4s ease, color 0.4s ease, border-color 0.4s ease;
   }
-  .etape-numero { position: absolute; right: -0.5rem; top: -0.5rem; display: flex; height: 1.5rem; width: 1.5rem; align-items: center; justify-content: center; border-radius: 9999px; background: var(--color-rose-600); color: #fff; font-size: 0.75rem; font-weight: 700; transition: background-color 0.4s ease; }
-  .methode.is-anime .etape:not(.is-atteint) .etape-icone { background: #fff; color: var(--color-stone-400); border-color: var(--color-stone-300); box-shadow: none; }
-  .methode.is-anime .etape:not(.is-atteint) .etape-numero { background: var(--color-stone-300); }
+  .methode.is-anime .etape:not(.is-atteint) .etape-noeud { background: #fff; color: var(--color-stone-400); border-color: var(--color-stone-300); }
   .etape-carte { border-radius: 1.5rem; background: #fff; border: 1px solid var(--color-stone-200); padding: 1.5rem; height: 100%; display: flex; flex-direction: column; }
   .etape-titre { font-family: var(--font-heading); font-weight: 700; font-size: clamp(1.4rem, 2vw, 1.75rem); letter-spacing: -0.03em; line-height: 1.05; }
   .etape-texte { margin-top: 0.75rem; margin-bottom: 1.25rem; font-size: 0.95rem; color: var(--color-stone-600); }
-  .etape-meta { margin-top: auto; display: inline-flex; align-self: flex-start; border-radius: 9999px; background: var(--color-stone-100); padding: 0.3rem 0.8rem; font-size: 0.8125rem; font-weight: 600; color: var(--color-stone-700); }
+    .etape-meta { margin-top: auto; border-top: 1px solid var(--color-stone-200); padding-top: 0.9rem; font-size: 0.85rem; font-weight: 600; color: var(--color-stone-700); }
   @media (min-width: 768px) {
     .methode-trait { display: block; position: absolute; left: 16.66%; right: 16.66%; top: 0; height: 4rem; }
     .methode-trait svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
     .methode-trait-v { display: none; }
     .methode-etapes { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: clamp(1rem, 2.5vw, 2rem); }
     .etape { padding-left: 0; padding-top: 5.5rem; }
-    .etape-icone { left: 50%; translate: -50% 0; }
+        .etape-noeud { left: 50%; translate: -50% 0; }
   }
 
   /* ---------- Équipe (fond sombre) ---------- */
@@ -849,8 +843,7 @@
   .membre-tete { display: flex; align-items: center; gap: 1.25rem; }
   .membre-role { margin-top: 0.2rem; font-size: 0.9rem; font-weight: 600; color: var(--color-rose-400); }
   .membre-texte { color: var(--color-stone-300); max-width: 48ch; }
-  .membre-competences { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-  .membre-competences li { border-radius: 9999px; background: rgb(255 255 255 / 0.06); border: 1px solid rgb(255 255 255 / 0.1); padding: 0.25rem 0.7rem; font-size: 0.8rem; font-weight: 500; color: var(--color-stone-300); }
+    .membre-competences { border-top: 1px solid rgb(255 255 255 / 0.1); padding-top: 1rem; font-size: 0.875rem; line-height: 1.6; color: var(--color-stone-400); }
   .membre .lien { align-self: flex-start; margin-top: auto; }
 
   /* ---------- FAQ en deux volets ---------- */
@@ -896,6 +889,83 @@
   .site-nav-pilule, .site-nav-pilule::before, .nav-panneau, .mobile-nav, .mobile-nav-item, .burger span { transition-duration: 0.01ms !important; transition-delay: 0ms !important; }
   .site-nav.is-compact .site-nav-pilule { transform: none; }
   .attente { animation-duration: 2.4s; }
-  .hero-eventail, .hero-cadre > *, .fonctions-img, .fonction, .faq-plus, .etape-icone, .etape-numero, .formules-barre { transition: none !important; }
+    .hero-eventail, .hero-cadre > *, .fonctions-img, .fonction, .faq-plus, .etape-noeud, .formules-barre { transition: none !important; }
   .hero-cadre:hover > *, .hero-cadre:focus-visible > * { transform: none; }
 }
+
+/* =====================================================================
+   OBJET 3D DES FORMULES (accueil, bureau et souris seulement)
+   Le conteneur est placé par le script au-dessus de la zone des captures ; les captures restent
+   dans la page (repli sans WebGL, mobile, mouvement réduit) et ne sont masquées qu'une fois
+   la scène 3D prête (classe .a-3d).
+   ===================================================================== */
+.formules-3d { display: none; }
+.formules.is-pinned .formules-paliers { position: relative; }
+.formules.is-pinned .formules-3d { display: block; position: absolute; z-index: 2; pointer-events: none; opacity: 0; transition: opacity 0.6s ease; }
+.formules.a-3d .formules-3d { opacity: 1; pointer-events: auto; }
+.formules.a-3d .palier-ecran { visibility: hidden; }
+.formules-3d canvas { display: block; width: 100%; height: 100%; }
+
+/* =====================================================================
+   CURSEUR PERSONNALISÉ (components/commercial/curseur.ts)
+   Hors couche (@layer) exprès : ces règles doivent passer devant les utilitaires cursor-* de Tailwind.
+   Rien de tout cela ne s'applique tant que le script n'a pas posé html.curseur-actif.
+   ===================================================================== */
+html.curseur-actif,
+html.curseur-actif * { cursor: none; }
+/* Le texte et les champs gardent le curseur natif (barre de saisie). */
+html.curseur-actif :where(p, h1, h2, h3, h4, h5, h6, dd, dt, blockquote, figcaption, td, th, textarea, [contenteditable], input:not([type='checkbox'], [type='radio'], [type='submit'], [type='button'])) { cursor: auto; }
+/* Liens et boutons : rond agrandi, y compris sur le texte qu'ils contiennent. */
+html.curseur-actif :where(a[href], button, summary, label, select, [role='button'], [data-curseur], input[type='checkbox'], input[type='radio'], input[type='submit']),
+html.curseur-actif :where(a[href], button, summary, label, select, [role='button'], [data-curseur]) * { cursor: none; }
+/* Une boîte de dialogue modale passe au-dessus de tout (couche supérieure) : curseur natif dedans. */
+html.curseur-actif dialog[open],
+html.curseur-actif dialog[open] * { cursor: auto; }
+html.curseur-actif dialog[open] :is(button, a[href]) { cursor: pointer; }
+
+.curseur {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 9999;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  opacity: 0;
+  mix-blend-mode: difference;
+  transition: opacity 0.25s ease;
+}
+.curseur.est-visible { opacity: 1; }
+/* Rond dessiné à 80 px et réduit par échelle : net à toutes les tailles. */
+.curseur::before {
+  content: '';
+  position: absolute;
+  left: -40px;
+  top: -40px;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: #fff;
+  transform: scale(calc(var(--s, 0.15) * var(--k, 1)));
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease;
+}
+.curseur.est-lien { --s: 0.55; }
+.curseur.est-cache { --s: 0; }
+.curseur.est-appuye { --k: 0.8; }
+/* Mode « mot » (captures cliquables) : pastille d'encre lisible sur n'importe quelle image. */
+.curseur.est-mot { --s: 1; mix-blend-mode: normal; }
+.curseur.est-mot::before { background: rgb(28 25 23 / 0.92); }
+.curseur-mot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  translate: -50% -50%;
+  white-space: nowrap;
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #fff;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.curseur.est-mot .curseur-mot { opacity: 1; transition-delay: 0.08s; }

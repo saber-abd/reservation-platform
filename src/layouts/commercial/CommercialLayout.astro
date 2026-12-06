@@ -1,6 +1,7 @@
 ---
 import '@fontsource-variable/bricolage-grotesque/index.css';
 import '@fontsource-variable/geist/index.css';
+import '@fontsource-variable/geist/wght-italic.css';
 import '../../styles/commercial.css';
 import { ArrowRight, ArrowUpRight, Phone, Mail, Code2 } from 'lucide-react';
 import SmoothScroll from '@/components/shared/SmoothScroll.astro';
@@ -82,7 +83,7 @@ const legal = [
 								{formules.map((f) => (
 									<div class={`nav-colonne f-${f.id}`}>
 										<a href={f.href}>
-											<span class="nav-colonne-nom"><span class="pastille"></span>{f.label}</span>
+											<span class="nav-colonne-nom">{f.label}</span>
 											<span class="mt-1.5 block text-sm leading-snug text-stone-500">{f.resume}</span>
 										</a>
 										<ul class="mt-3 border-t border-stone-200 pt-2">
@@ -121,7 +122,7 @@ const legal = [
 					))}
 					<div class="mobile-nav-item mt-3 grid grid-cols-3 gap-2" style={`--i:${liens.length}`}>
 						{formules.map((f) => (
-							<a href={f.href} class={`f-${f.id} flex flex-col items-center gap-1.5 rounded-xl border border-stone-200 bg-white py-3 text-sm font-semibold text-stone-800`}><span class="pastille"></span>{f.label}</a>
+							<a href={f.href} class={`f-${f.id} mobile-nav-formule`}>{f.label}</a>
 						))}
 					</div>
 					<div class="mobile-nav-item mt-3 grid grid-cols-2 gap-2" style={`--i:${liens.length + 1}`}>
@@ -144,8 +145,7 @@ const legal = [
 				{footerCta && (
 				<div class="flex flex-col items-start justify-between gap-8 border-b border-white/15 py-14 md:flex-row md:items-end lg:py-20">
 					<div>
-						<span class="trois-teintes" aria-hidden="true"><i></i><i></i><i></i></span>
-						<p class="titre-xl mt-5 max-w-[16ch]">Un projet de site en tête ?</p>
+						<p class="titre-xl max-w-[16ch]">Un projet de site en tête ?</p>
 						<p class="chapo mt-4">Un premier appel suffit en général pour savoir quelle formule vous convient.</p>
 					</div>
 					<div class="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
@@ -196,7 +196,7 @@ const legal = [
 						<p class="footer-title">Formules</p>
 						<ul class="mt-4 space-y-2.5 text-sm">
 							{formules.map((f) => (
-								<li><a href={f.href} class={`footer-link f-${f.id} inline-flex items-center gap-2`}><span class="pastille"></span>{f.label}</a></li>
+								<li><a href={f.href} class="footer-link">{f.label}</a></li>
 							))}
 							<li><a href="/devis" class="footer-link inline-flex items-center gap-1">Simuler un devis <ArrowUpRight size={14} /></a></li>
 						</ul>
@@ -234,10 +234,14 @@ const legal = [
 
 		<script>
 			import { initReveal, pauseOffscreen } from '@/lib/motion/reveal';
+			import { initCurseur } from '@/components/commercial/curseur';
 
 			// Apparitions au défilement (socle commun) et bandeaux en pause hors écran.
 			initReveal();
 			pauseOffscreen('.marquee');
+
+			// Curseur personnalisé (souris seulement, rien si mouvement réduit).
+			initCurseur();
 
 			// Titres [data-split] révélés ligne par ligne (GSAP SplitText), chargé seulement s'il y en a.
 			// Un ScrollTrigger par titre, joué une fois ; rien si le mouvement est réduit.
