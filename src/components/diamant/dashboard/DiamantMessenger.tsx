@@ -657,7 +657,7 @@ export default function DiamantMessenger({ isPro }: Props) {
 							<span className="dx-monogramme">{(proName || 'O').charAt(0).toUpperCase()}</span>
 							<div>
 								<h2 className="dx-h3" data-diamant-business-name>{proName}</h2>
-								<p className="text-xs text-dx-gris">Artisan coiffeur, en ligne</p>
+								<p className="text-xs text-dx-gris">Réponse pendant les heures d’ouverture du salon</p>
 							</div>
 						</div>
 					)}
@@ -719,7 +719,7 @@ export default function DiamantMessenger({ isPro }: Props) {
 							lectureSeule && 'cursor-not-allowed opacity-70'
 						)}
 					>
-						<label htmlFor="dx-composer" className="sr-only">{isPro ? 'Répondre au client' : 'Écrire à votre artisan'}</label>
+						<label htmlFor="dx-composer" className="sr-only">{isPro ? 'Répondre au client' : 'Écrire au salon'}</label>
 						<input
 							id="dx-composer"
 							type="text"
@@ -727,7 +727,7 @@ export default function DiamantMessenger({ isPro }: Props) {
 							onChange={e => setNewMessage(e.target.value)}
 							readOnly={lectureSeule}
 							aria-disabled={lectureSeule || undefined}
-							placeholder={lectureSeule ? 'Lecture seule : envoi désactivé' : isPro ? "Répondre au client..." : "Écrivez votre message à votre artisan..."}
+							placeholder={lectureSeule ? 'Lecture seule : envoi désactivé' : isPro ? "Répondre au client..." : "Écrivez votre message au salon..."}
 							className={cx('dx-sans-contour min-w-0 flex-1 bg-transparent py-2 text-[0.9375rem] text-dx-encre placeholder:text-dx-gris focus:outline-none', lectureSeule && 'cursor-not-allowed')}
 						/>
 						<button

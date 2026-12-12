@@ -131,8 +131,8 @@ export default function DiamantClientHistory({ salon = 'Le salon' }: { salon?: s
 
 						return {
 							id: appt.id || `db-${idx}`,
-							serviceName: appt.services?.name || 'Prestation Personnalisée',
-							stylistName: appt.professionals?.business_name || 'Diamant Prestige',
+							serviceName: appt.services?.name || 'Prestation',
+							stylistName: appt.professionals?.business_name || salon,
 							date: dateStr.charAt(0).toUpperCase() + dateStr.slice(1),
 							time: timeStr,
 							rawDate: appt.start_time,
@@ -192,13 +192,13 @@ export default function DiamantClientHistory({ salon = 'Le salon' }: { salon?: s
 	const totalPrestations = appointments.filter(a => a.status === 'completed').length;
 	const totalPointsEarned = appointments.reduce((acc, a) => acc + (a.status === 'completed' ? a.pointsEarned : 0), 0);
 	const favoriteStylist = useMemo(() => {
-		if (appointments.length === 0) return 'Diamant Prestige';
+		if (appointments.length === 0) return salon;
 		const counts: Record<string, number> = {};
 		for (const a of appointments) {
 			counts[a.stylistName] = (counts[a.stylistName] || 0) + 1;
 		}
-		return Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0] || 'Diamant Prestige';
-	}, [appointments]);
+		return Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0] || salon;
+	}, [appointments, salon]);
 
 	// Les chiffres roulent jusqu'à leur valeur une fois l'historique chargé.
 	const [vus, setVus] = useState({ prestations: 0, points: 0 });

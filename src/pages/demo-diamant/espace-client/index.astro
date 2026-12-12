@@ -7,6 +7,9 @@ import DiamantClientAppointments from '@/components/diamant/client/DiamantClient
 import DiamantClientRecentHistory from '@/components/diamant/client/DiamantClientRecentHistory';
 import DiamantPageHead from '@/components/diamant/dashboard/kit/DiamantPageHead.astro';
 import { ArrowRight } from 'lucide-react';
+import { getSiteConfig } from '@/config/site';
+
+const siteConfig = await getSiteConfig(Astro.url.pathname, Astro.cookies);
 ---
 
 <DiamantDashboardLayout title="Mes rendez-vous">
@@ -18,7 +21,7 @@ import { ArrowRight } from 'lucide-react';
 
 	<div class="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-10">
 		<div class="flex min-w-0 flex-col gap-10">
-			<DiamantClientAppointments client:load />
+			<DiamantClientAppointments adresseSalon={siteConfig.business.address} client:load />
 			<DiamantClientRecentHistory client:load />
 		</div>
 

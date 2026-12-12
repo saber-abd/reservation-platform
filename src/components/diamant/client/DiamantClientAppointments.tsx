@@ -11,7 +11,8 @@ import { EASE, EnChargement, EtatVide, Fenetre, Squelette } from '@/components/d
 import { confirmer, signalerErreur } from '@/components/diamant/dashboard/kit/notifier';
 import { StatutRdv } from './statut';
 
-export default function DiamantClientAppointments() {
+/** `adresseSalon` : adresse de la vitrine (getSiteConfig), affichée si le rendez-vous n'en porte pas. */
+export default function DiamantClientAppointments({ adresseSalon = '' }: { adresseSalon?: string }) {
 	const [appointments, setAppointments] = useState<any[]>([]);
 	const [loading, setLoading] = useState(true);
 	const [editingAppt, setEditingAppt] = useState<any | null>(null);
@@ -119,7 +120,7 @@ export default function DiamantClientAppointments() {
 	const timeString = startDate.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
 	const jourSemaine = startDate.toLocaleDateString('fr-FR', { weekday: 'long' });
 	const mois = startDate.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
-	const adresse = appt.professionals?.address || 'Adresse du salon';
+	const adresse = appt.professionals?.address || adresseSalon || 'Au salon';
 
 	// Délai avant le rendez-vous (calculé après le montage)
 	let delai = '';
