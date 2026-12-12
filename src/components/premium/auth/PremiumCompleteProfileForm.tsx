@@ -3,6 +3,14 @@ import { supabase } from '@/lib/supabase';
 import { enrollClientInDemo, getDemoTag } from '@/lib/queries';
 import { ArrowRight, Phone, User, Mail } from 'lucide-react';
 import { MAX_NAME_LENGTH } from '@/lib/limits';
+import { AVATARS, AvatarDisplay } from '@/components/premium/ui/PremiumAvatarPicker';
+
+/** Avatar local de la démo attribué d'après le nom (toujours le même pour un même nom). */
+function avatarParDefaut(nom: string): string {
+	let h = 0;
+	for (const c of nom) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+	return AVATARS[h % AVATARS.length].key;
+}
 
 interface CompleteProfileFormProps {
 	user: any;
@@ -16,12 +24,13 @@ export default function CompleteProfileForm({ user, targetDemo, onCompleted }: C
 
 	const initialFullName = meta.full_name || meta.name || '';
 	const initialEmail = user?.email || '';
-	const initialAvatar = meta.avatar_url || meta.picture || `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(initialFullName || 'Client')}&backgroundColor=f08080,f8ad9d,ffdab9`;
+	// Photo du compte Google si elle existe, sinon un avatar de la série Premium (public/images/premium/avatars/).
+	const initialAvatar = meta.avatar_url || meta.picture || avatarParDefaut(initialFullName || 'Client');
 
 	const [fullName, setFullName] = useState(initialFullName);
 	const [phone, setPhone] = useState('');
 	const [preferences, setPreferences] = useState('');
-	const [avatarUrl, setAvatarUrl] = useState(initialAvatar);
+	const [avatarUrl] = useState(initialAvatar);
 	const [submitting, setSubmitting] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 
@@ -81,12 +90,8 @@ export default function CompleteProfileForm({ user, targetDemo, onCompleted }: C
 	return (
 		<div className="w-full max-w-md mx-auto animate-in fade-in zoom-in-95 duration-300">
 			<div className="text-center mb-6">
-				<div className="relative w-20 h-20 mx-auto mb-4">
-					<img 
-						src={avatarUrl} 
-						alt="Avatar" 
-						className="w-full h-full rounded-full object-cover border-2 border-primary shadow-md bg-white p-0.5" 
-					/>
+				<div className="mx-auto mb-4 w-fit">
+					<AvatarDisplay avatarKey={avatarUrl} size={80} />
 				</div>
 				<h2 className="text-2xl font-black text-stone-900 tracking-tight">Finaliser votre compte</h2>
 				<p className="text-xs text-stone-500 mt-1 max-w-sm mx-auto leading-relaxed">

@@ -1,8 +1,16 @@
 import React, { useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { enrollClientInDemo, getDemoTag } from '@/lib/queries';
-import { ArrowRight, Phone, User, Mail, Scissors } from 'lucide-react';
+import { ArrowRight, Phone, User, Mail } from 'lucide-react';
 import { MAX_NAME_LENGTH } from '@/lib/limits';
+
+/** Initiales affichées tant qu'il n'y a pas de photo (« Sarah Bernard » : « SB »). */
+function initiales(nom: string): string {
+	const mots = nom.trim().split(/\s+/).filter(Boolean);
+	if (mots.length === 0) return '?';
+	const lettres = mots.length === 1 ? mots[0].charAt(0) : mots[0].charAt(0) + mots[mots.length - 1].charAt(0);
+	return lettres.toUpperCase();
+}
 
 interface CompleteProfileFormProps {
 	user: any;
@@ -16,12 +24,13 @@ export default function CompleteProfileForm({ user, targetDemo, onCompleted }: C
 
 	const initialFullName = meta.full_name || meta.name || '';
 	const initialEmail = user?.email || '';
-	const initialAvatar = meta.avatar_url || meta.picture || `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(initialFullName || 'Client')}&backgroundColor=f08080,f8ad9d,ffdab9`;
+	// Photo du compte Google si elle existe ; sinon aucun avatar enregistré, des initiales à l'écran.
+	const initialAvatar: string | null = meta.avatar_url || meta.picture || null;
 
 	const [fullName, setFullName] = useState(initialFullName);
 	const [phone, setPhone] = useState('');
 	const [preferences, setPreferences] = useState('');
-	const [avatarUrl, setAvatarUrl] = useState(initialAvatar);
+	const [avatarUrl] = useState(initialAvatar);
 	const [submitting, setSubmitting] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 
@@ -46,7 +55,7 @@ export default function CompleteProfileForm({ user, targetDemo, onCompleted }: C
 				full_name: fullName.trim(),
 				email: initialEmail,
 				phone: phone.trim(),
-				avatar_url: avatarUrl
+				avatar_url: avatarUrl,
 			});
 
 			// Enregistrer les préférences en BDD ou cache local
@@ -82,12 +91,16 @@ export default function CompleteProfileForm({ user, targetDemo, onCompleted }: C
 		<div className="w-full max-w-md mx-auto animate-in fade-in zoom-in-95 duration-300">
 			<div className="text-center mb-6">
 				<div className="relative w-20 h-20 mx-auto mb-4">
-					<img 
-						src={avatarUrl} 
-						alt="Avatar" 
-						className="w-full h-full rounded-full object-cover border-2 border-deep-teal-500 shadow-md bg-white p-0.5" 
-					/>
-					
+					{avatarUrl ? (
+						<img src={avatarUrl} alt="" className="w-full h-full rounded-full object-cover bg-white" />
+					) : (
+						<span
+							className="flex w-full h-full items-center justify-center rounded-full bg-stone-900 text-2xl font-semibold tracking-tight text-white select-none"
+							aria-hidden="true"
+						>
+							{initiales(fullName)}
+						</span>
+					)}
 				</div>
 				<h2 className="text-2xl font-black text-stone-900 tracking-tight">Finaliser votre compte</h2>
 				<p className="text-xs text-stone-500 mt-1 max-w-sm mx-auto leading-relaxed">
