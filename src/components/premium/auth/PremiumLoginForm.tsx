@@ -10,6 +10,7 @@ import { clearRejectedSession, consumeBanErrorFromUrl, fetchBanNotice, isBannedA
 import BanNoticePremium from '@/components/premium/auth/PremiumBanNotice';
 import CompleteProfileForm from '@/components/premium/auth/PremiumCompleteProfileForm';
 import { ShieldAlert } from 'lucide-react';
+import { resolveBasePath } from '@/lib/basePath';
 
 const schema = z.object({
 	email: z.string().email('Email invalide'),
@@ -43,16 +44,7 @@ export default function LoginForm({ basePath: propBasePath }: LoginFormProps = {
 		formState: { errors },
 	} = useForm<FormValues>({ resolver: zodResolver(schema) });
 
-	function getEffectiveBasePath() {
-		if (propBasePath) return propBasePath;
-		if (typeof window !== 'undefined') {
-			const match = window.location.pathname.match(/^\/(demo-[^/]+)/);
-			if (match) return `/${match[1]}`;
-			const stored = sessionStorage.getItem('oauth_demo_redirect') || localStorage.getItem('preferred_demo');
-			if (stored) return stored;
-		}
-		return '/demo-premium';
-	}
+	const getEffectiveBasePath = () => resolveBasePath(propBasePath);
 
 	useEffect(() => {
 		// Refus de connexion d'un compte banni : retour de l'écran OAuth (Supabase met l'erreur dans l'URL)

@@ -3,6 +3,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { updatePassword } from '@/lib/auth';
+import { resolveBasePath } from '@/lib/basePath';
 
 const schema = z.object({
 	password: z.string().min(6, '6 caractères minimum'),
@@ -24,16 +25,7 @@ export default function ResetPasswordForm({ basePath: propBasePath }: ResetPassw
 		formState: { errors },
 	} = useForm<FormValues>({ resolver: zodResolver(schema) });
 
-	function getEffectiveBasePath() {
-		if (propBasePath) return propBasePath;
-		if (typeof window !== 'undefined') {
-			const match = window.location.pathname.match(/^\/(demo-[^/]+)/);
-			if (match) return `/${match[1]}`;
-			const stored = sessionStorage.getItem('oauth_demo_redirect') || localStorage.getItem('preferred_demo');
-			if (stored) return stored;
-		}
-		return '/demo-premium';
-	}
+	const getEffectiveBasePath = () => resolveBasePath(propBasePath);
 
 	async function onSubmit(values: FormValues) {
 		setSubmitting(true);

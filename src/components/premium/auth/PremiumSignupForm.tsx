@@ -8,6 +8,7 @@ import { supabase } from '@/lib/supabase';
 import { getBannedClientRecord, checkIsClientBannedInDb } from '@/lib/permissions';
 import CompleteProfileForm from '@/components/premium/auth/PremiumCompleteProfileForm';
 import { MAX_NAME_LENGTH } from '@/lib/limits';
+import { resolveBasePath } from '@/lib/basePath';
 
 const baseSchema = z.object({
 	fullName: z.string().min(2, 'Nom obligatoire').max(MAX_NAME_LENGTH, `Nom trop long (${MAX_NAME_LENGTH} caractères maximum)`),
@@ -41,16 +42,7 @@ export default function SignupForm({ basePath: propBasePath }: SignupFormProps =
 		formState: { errors },
 	} = useForm<FormValues>();
 
-	function getEffectiveBasePath() {
-		if (propBasePath) return propBasePath;
-		if (typeof window !== 'undefined') {
-			const match = window.location.pathname.match(/^\/(demo-[^/]+)/);
-			if (match) return `/${match[1]}`;
-			const stored = sessionStorage.getItem('oauth_demo_redirect') || localStorage.getItem('preferred_demo');
-			if (stored) return stored;
-		}
-		return '/demo-premium';
-	}
+	const getEffectiveBasePath = () => resolveBasePath(propBasePath);
 
 	useEffect(() => {
 		async function checkExisting() {
