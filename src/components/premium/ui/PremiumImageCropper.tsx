@@ -1,70 +1,6 @@
-import React, { useState, useCallback } from 'react';
+import React from 'react';
 import Cropper from 'react-easy-crop';
-import type { Area, Point } from 'react-easy-crop';
-
-// Helper to create an HTML Image
-const createImage = (url: string): Promise<HTMLImageElement> =>
-	new Promise((resolve, reject) => {
-		const image = new Image();
-		image.addEventListener('load', () => resolve(image));
-		image.addEventListener('error', (error) => reject(error));
-		image.src = url;
-	});
-
-// Helper to extract the cropped part
-async function getCroppedImg(
-	imageSrc: string,
-	pixelCrop: Area,
-	flip = { horizontal: false, vertical: false }
-): Promise<Blob | null> {
-	const image = await createImage(imageSrc);
-	const canvas = document.createElement('canvas');
-	const ctx = canvas.getContext('2d');
-
-	if (!ctx) return null;
-
-	// set canvas size to match the bounding box
-	canvas.width = image.width;
-	canvas.height = image.height;
-
-	ctx.translate(image.width / 2, image.height / 2);
-	ctx.scale(flip.horizontal ? -1 : 1, flip.vertical ? -1 : 1);
-	ctx.translate(-image.width / 2, -image.height / 2);
-
-	ctx.drawImage(image, 0, 0);
-
-	const croppedCanvas = document.createElement('canvas');
-	const croppedCtx = croppedCanvas.getContext('2d');
-
-	if (!croppedCtx) return null;
-
-	// Set the size of the cropped canvas
-	croppedCanvas.width = pixelCrop.width;
-	croppedCanvas.height = pixelCrop.height;
-
-	// Draw the cropped image onto the new canvas
-	croppedCtx.drawImage(
-		canvas,
-		pixelCrop.x,
-		pixelCrop.y,
-		pixelCrop.width,
-		pixelCrop.height,
-		0,
-		0,
-		pixelCrop.width,
-		pixelCrop.height
-	);
-
-	// As Base64
-	// return croppedCanvas.toDataURL('image/jpeg');
-
-	// As a blob
-	return new Promise((resolve) => {
-		croppedCanvas.toBlob((file) => {
-			resolve(file);
-		}, 'image/jpeg');
-	});
-}
+import { useRecadrage } from '@/lib/recadrage';
 
 interface ImageCropperProps {
 	imageSrc: string;
@@ -73,25 +9,7 @@ interface ImageCropperProps {
 }
 
 export default function ImageCropper({ imageSrc, onCropComplete, onCancel }: ImageCropperProps) {
-	const [crop, setCrop] = useState<Point>({ x: 0, y: 0 });
-	const [zoom, setZoom] = useState(1);
-	const [croppedAreaPixels, setCroppedAreaPixels] = useState<Area | null>(null);
-
-	const handleCropComplete = useCallback((_croppedArea: Area, croppedAreaPixels: Area) => {
-		setCroppedAreaPixels(croppedAreaPixels);
-	}, []);
-
-	const handleSave = async () => {
-		if (!croppedAreaPixels) return;
-		try {
-			const croppedImage = await getCroppedImg(imageSrc, croppedAreaPixels);
-			if (croppedImage) {
-				onCropComplete(croppedImage);
-			}
-		} catch (e) {
-			console.error("Erreur lors du recadrage", e);
-		}
-	};
+	const { crop, setCrop, zoom, setZoom, handleCropComplete, handleSave } = useRecadrage(imageSrc, onCropComplete);
 
 	return (
 		<div className="fixed inset-0 z-[90] flex items-center justify-center bg-pe-carbone/80 p-4" role="dialog" aria-modal="true" aria-labelledby="pe-recadrage-titre">
