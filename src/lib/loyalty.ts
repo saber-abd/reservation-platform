@@ -3,7 +3,6 @@ import { getAppointmentsForClient } from './queries';
 export interface Badge {
 	id: string;
 	name: string;
-	icon: string;
 	description: string;
 	unlockedAt: string | null;
 }
@@ -78,7 +77,7 @@ export async function getLoyaltyData(clientId: string, rewards: LoyaltyRewards):
 	const activeBonuses: string[] = [];
 	if (tier === 'Or' || tier === 'Argent') {
 		if (passages % 3 === 0 && passages > 0) {
-			activeBonuses.push(`✨ Vous avez droit à ${rewards.everyThird.ready} lors de votre prochain passage !`);
+			activeBonuses.push(`Vous avez droit à ${rewards.everyThird.ready} lors de votre prochain passage !`);
 		} else {
 			const left = 3 - (passages % 3);
 			activeBonuses.push(`Plus que ${left} passage(s) avant ${rewards.everyThird.next}.`);
@@ -86,7 +85,7 @@ export async function getLoyaltyData(clientId: string, rewards: LoyaltyRewards):
 	}
 	if (tier === 'Or') {
 		if (passages % 2 === 0 && passages > 0) {
-			activeBonuses.push(`✨ Vous avez droit à ${rewards.everySecond.ready} lors de votre prochain passage !`);
+			activeBonuses.push(`Vous avez droit à ${rewards.everySecond.ready} lors de votre prochain passage !`);
 		} else {
 			const left = 2 - (passages % 2);
 			activeBonuses.push(`Plus que ${left} passage(s) avant ${rewards.everySecond.next}.`);
@@ -119,21 +118,18 @@ export async function getLoyaltyData(clientId: string, rewards: LoyaltyRewards):
 		{
 			id: 'nouveau',
 			name: 'Nouveau',
-			icon: '🌟',
 			description: 'Bienvenue ! Vous avez effectué votre première prestation.',
 			unlockedAt: nouveauUnlockedAt,
 		},
 		{
 			id: 'regulier',
 			name: 'Régulier',
-			icon: '🔥',
 			description: 'Fidélité récompensée : vous êtes venu au moins 3 mois différents. Offre 2€ de rabais par passage !',
 			unlockedAt: regulierUnlockedAt,
 		},
 		{
 			id: 'vip',
 			name: 'VIP',
-			icon: '👑',
 			description: "Le summum de la fidélité. Vous avez atteint le grade Or !",
 			unlockedAt: vipUnlockedAt,
 		},
