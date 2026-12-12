@@ -1,15 +1,15 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { toast } from 'sonner';
-import { Pencil, Plus, Trash2, Wrench } from 'lucide-react';
+import { ImagePlus, Pencil, Plus, Trash2, Wrench } from 'lucide-react';
 import { useAuthedProfessional } from '@/lib/useAuthedProfessional';
 import { isRoleReadOnly } from '@/lib/permissions';
 import { createService, deleteService, getAllServices, updateService, uploadServiceImage, type Service } from '@/lib/queries';
 import { getServiceImageFallback } from '@/lib/serviceImages';
 import ImageCropper from '@/components/standard/ui/StandardImageCropper';
-import { Busy, EmptyState, PageHeader, PageSkeleton, Panel, TableSkeleton } from '@/components/standard/ui/StandardKit';
+import { Busy, EmptyState, PageHeader, PageSkeleton, Sheet, TableSkeleton } from '@/components/standard/ui/StandardKit';
 import { CATEGORIES, CATEGORIE_PAR_DEFAUT, libelleCategorie, optionsCategorie } from './categories';
 
 const schema = z.object({
@@ -23,6 +23,8 @@ const schema = z.object({
 type FormValues = z.infer<typeof schema>;
 
 const READ_ONLY = 'Action désactivée : cette démonstration est en lecture seule.';
+
+const FORM_ID = 'sa-form-prestation';
 
 /**
  * Photo de la prestation. Le repli commun ne connaît que des photos locales de coiffure et,
@@ -43,15 +45,15 @@ export default function ServicesPanel() {
 	const [croppingImageSrc, setCroppingImageSrc] = useState<string | null>(null);
 	const [uploading, setUploading] = useState(false);
 	const [editingId, setEditingId] = useState<string | null>(null);
+	// Le formulaire s'ouvre dans un panneau latéral (ajout comme modification).
+	const [panelOpen, setPanelOpen] = useState(false);
 	// Catégorie enregistrée de la prestation modifiée : gardée dans le menu même hors liste.
 	const [categorieInitiale, setCategorieInitiale] = useState<string | null>(null);
-	const formRef = useRef<HTMLFormElement>(null);
 
 	const {
 		register,
 		handleSubmit,
 		reset,
-		setFocus,
 		formState: { errors },
 	} = useForm<FormValues>({ resolver: zodResolver(schema), defaultValues: { category: CATEGORIE_PAR_DEFAUT } });
 
@@ -73,9 +75,17 @@ export default function ServicesPanel() {
 		e.target.value = '';
 	}
 
-	function scrollToForm() {
-		formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-		window.setTimeout(() => setFocus('name'), 350);
+	function viderFormulaire() {
+		reset({ name: '', category: CATEGORIE_PAR_DEFAUT, description: '', durationMinutes: undefined, price: undefined });
+	}
+
+	function handleAdd() {
+		setEditingId(null);
+		setImageFile(null);
+		setFormError(null);
+		setCategorieInitiale(null);
+		viderFormulaire();
+		setPanelOpen(true);
 	}
 
 	function handleEdit(service: Service) {
@@ -90,14 +100,16 @@ export default function ServicesPanel() {
 			durationMinutes: service.duration_minutes,
 			price: service.price,
 		});
-		scrollToForm();
+		setPanelOpen(true);
 	}
 
-	function handleCancelEdit() {
+	function handleClose() {
+		setPanelOpen(false);
 		setEditingId(null);
 		setImageFile(null);
+		setFormError(null);
 		setCategorieInitiale(null);
-		reset({ name: '', category: CATEGORIE_PAR_DEFAUT, description: '', durationMinutes: undefined, price: undefined });
+		viderFormulaire();
 	}
 
 	async function onSubmit(values: FormValues) {
@@ -139,9 +151,10 @@ export default function ServicesPanel() {
 				setServices((prev) => [...prev, created]);
 				toast.success(`« ${values.name} » a été ajoutée.`);
 			}
-			reset({ name: '', category: CATEGORIE_PAR_DEFAUT, description: '', durationMinutes: undefined, price: undefined });
+			viderFormulaire();
 			setCategorieInitiale(null);
 			setImageFile(null);
+			setPanelOpen(false);
 		} catch (err: any) {
 			console.error(err);
 			setFormError(err?.message || "Erreur lors de l'enregistrement.");
@@ -183,7 +196,7 @@ export default function ServicesPanel() {
 						: `${services.length} prestation${services.length > 1 ? 's' : ''}, dont ${activeCount} visible${activeCount > 1 ? 's' : ''} à la réservation. Une prestation masquée reste dans l'historique mais ne peut plus être réservée.`
 				}
 				actions={
-					<button type="button" onClick={() => { handleCancelEdit(); scrollToForm(); }} className="sa-btn sa-btn--primary">
+					<button type="button" onClick={handleAdd} className="sa-btn sa-btn--primary">
 						<Plus size={16} aria-hidden="true" />
 						Ajouter une prestation
 					</button>
@@ -197,8 +210,14 @@ export default function ServicesPanel() {
 			) : services.length === 0 ? (
 				<div className="sa-panel">
 					<EmptyState kind="list" title="Aucune prestation pour le moment.">
-						Ajoutez votre première intervention (diagnostic, réparation…) avec le formulaire ci-dessous.
+						Ajoutez votre première intervention (diagnostic, réparation…) : elle apparaîtra sur la page de réservation.
 					</EmptyState>
+					<div className="flex justify-center pb-6">
+						<button type="button" onClick={handleAdd} className="sa-btn sa-btn--primary">
+							<Plus size={16} aria-hidden="true" />
+							Ajouter une prestation
+						</button>
+					</div>
 				</div>
 			) : (
 				<div className="sa-panel overflow-hidden">
@@ -290,20 +309,32 @@ export default function ServicesPanel() {
 				</div>
 			)}
 
-			<form ref={formRef} onSubmit={handleSubmit(onSubmit)} className="mt-8 scroll-mt-24">
-				<Panel
-					title={editingId ? 'Modifier la prestation' : 'Ajouter une prestation'}
-					description={editingId ? 'Les changements s’appliquent aux prochaines réservations.' : 'Nom, durée et prix apparaissent tels quels sur la page de réservation.'}
-					bodyClassName="sa-panel-body grid gap-5 sm:grid-cols-2"
-				>
-					<div>
+			<Sheet
+				open={panelOpen}
+				onClose={handleClose}
+				title={editingId ? 'Modifier la prestation' : 'Ajouter une prestation'}
+				description={editingId ? 'Les changements s’appliquent aux prochaines réservations.' : 'Nom, durée et prix apparaissent tels quels sur la page de réservation.'}
+				width="34rem"
+				footer={
+					<>
+						<button type="submit" form={FORM_ID} disabled={uploading} className="sa-btn sa-btn--primary">
+							{uploading ? 'Envoi de la photo...' : editingId ? 'Enregistrer les modifications' : 'Ajouter'}
+						</button>
+						<button type="button" onClick={handleClose} className="sa-btn sa-btn--quiet">
+							{editingId ? 'Annuler la modification' : 'Annuler'}
+						</button>
+					</>
+				}
+			>
+				<form id={FORM_ID} onSubmit={handleSubmit(onSubmit)} className="grid gap-5 sm:grid-cols-2">
+					<div className="sm:col-span-2">
 						<label className="sa-label" htmlFor="name">
 							Nom
 						</label>
 						<input id="name" className="sa-input" placeholder="Remplacement d'écran" {...register('name')} />
 						{errors.name && <p className="sa-error">{errors.name.message}</p>}
 					</div>
-					<div>
+					<div className="sm:col-span-2">
 						<label className="sa-label" htmlFor="category">
 							Catégorie
 						</label>
@@ -320,28 +351,32 @@ export default function ServicesPanel() {
 						<label className="sa-label" htmlFor="durationMinutes">
 							Durée (minutes)
 						</label>
-						<input id="durationMinutes" type="number" className="sa-input sa-num" {...register('durationMinutes')} />
+						<input id="durationMinutes" type="number" inputMode="numeric" className="sa-input sa-num" {...register('durationMinutes')} />
 						{errors.durationMinutes && <p className="sa-error">{errors.durationMinutes.message}</p>}
 					</div>
 					<div>
 						<label className="sa-label" htmlFor="price">
 							Prix (€)
 						</label>
-						<input id="price" type="number" step="0.01" className="sa-input sa-num" {...register('price')} />
+						<input id="price" type="number" step="0.01" inputMode="decimal" className="sa-input sa-num" {...register('price')} />
 						{errors.price && <p className="sa-error">{errors.price.message}</p>}
 					</div>
 					<div className="sm:col-span-2">
 						<label className="sa-label" htmlFor="description">
 							Description
 						</label>
-						<textarea id="description" rows={2} className="sa-input" {...register('description')} />
+						<textarea id="description" rows={3} className="sa-input" {...register('description')} />
 					</div>
 					<div className="sm:col-span-2">
-						<label className="sa-label" htmlFor="image">
-							Photo (optionnelle)
+						<span className="sa-label">Photo (optionnelle)</span>
+						<label
+							htmlFor="image"
+							className="flex cursor-pointer items-center gap-3 rounded-[5px] border border-dashed border-[var(--sa-line)] bg-[var(--sa-panel)] px-4 py-4 text-sm font-medium text-ink-soft transition-colors hover:border-brand hover:text-ink focus-within:border-brand"
+						>
+							<ImagePlus size={20} className="shrink-0 text-ink-mute" aria-hidden="true" />
+							Choisir une image, recadrée ensuite au format carré
+							<input id="image" type="file" accept="image/*" onChange={handleFileChange} className="sr-only" />
 						</label>
-						<input id="image" type="file" accept="image/*" onChange={handleFileChange} className="sa-input" />
-						<p className="sa-hint">Recadrée en carré avant l'envoi.</p>
 						{imageFile && (
 							<div className="mt-3 flex items-center gap-4">
 								<img src={URL.createObjectURL(imageFile)} alt="Aperçu de la photo" width={80} height={80} className="h-20 w-20 rounded-[5px] border border-[var(--sa-line)] object-cover" />
@@ -351,19 +386,9 @@ export default function ServicesPanel() {
 							</div>
 						)}
 					</div>
-					{formError && <p className="sa-alert col-span-full">{formError}</p>}
-					<div className="col-span-full flex flex-wrap items-center gap-3 border-t border-[var(--sa-line-soft)] pt-5">
-						<button type="submit" disabled={uploading} className="sa-btn sa-btn--primary">
-							{uploading ? 'Envoi de la photo...' : editingId ? 'Enregistrer les modifications' : 'Ajouter'}
-						</button>
-						{editingId && (
-							<button type="button" onClick={handleCancelEdit} className="sa-btn sa-btn--quiet">
-								Annuler la modification
-							</button>
-						)}
-					</div>
-				</Panel>
-			</form>
+					{formError && <p className="sa-alert sm:col-span-2">{formError}</p>}
+				</form>
+			</Sheet>
 
 			{croppingImageSrc && (
 				<ImageCropper

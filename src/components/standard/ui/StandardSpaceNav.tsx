@@ -5,8 +5,6 @@ import { signOut } from '@/lib/auth';
 
 export interface SpaceLink {
 	label: string;
-	/** Libellé court pour la barre d'onglets mobile */
-	short?: string;
 	href: string;
 	icon: LucideIcon;
 }
@@ -18,18 +16,16 @@ interface Props {
 	links: SpaceLink[];
 	/** Titre de la liste de navigation (« Espace pro », « Espace client ») */
 	title: string;
-	/** Barre d'onglets en bas de l'écran sur mobile (espace client) */
-	bottomTabs?: boolean;
 }
 
 const normalize = (p: string) => (p.length > 1 ? p.replace(/\/+$/, '') : p);
 
 /**
  * Navigation des espaces connectés : liste verticale dans la barre latérale (bureau),
- * bouton « Menu » et tiroir (mobile), barre d'onglets basse pour l'espace client.
+ * bouton « Menu » et tiroir (mobile).
  * Rendue dans la barre latérale du layout (astro-island en display: contents).
  */
-export default function StandardSpaceNav({ basePath = '', currentPath = '', links, title, bottomTabs = false }: Props) {
+export default function StandardSpaceNav({ basePath = '', currentPath = '', links, title }: Props) {
 	const [path, setPath] = useState(normalize(currentPath));
 	const [open, setOpen] = useState(false);
 	const reduce = useReducedMotion();
@@ -152,21 +148,6 @@ export default function StandardSpaceNav({ basePath = '', currentPath = '', link
 					</>
 				)}
 			</AnimatePresence>
-
-			{/* Mobile, espace client : onglets en bas d'écran */}
-			{bottomTabs && (
-				<nav aria-label={`${title} (raccourcis)`} className="sa-tabbar lg:hidden">
-					{links.map((link) => {
-						const Icon = link.icon;
-						return (
-							<a key={link.href} href={`${basePath}${link.href}`} aria-current={isActive(link.href) ? 'page' : undefined}>
-								<Icon size={20} strokeWidth={1.7} aria-hidden="true" />
-								{link.short ?? link.label}
-							</a>
-						);
-					})}
-				</nav>
-			)}
 		</>
 	);
 }

@@ -1364,38 +1364,6 @@ a:hover > .st-logo-mark { background: var(--color-brand); }
     background: rgb(16 27 51 / 0.25);
 }
 
-/* Barre d'onglets en bas (espace client, mobile) */
-.sa-tabbar {
-    position: fixed;
-    inset: auto 0 0 0;
-    z-index: 40;
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    padding: 0.35rem 0.5rem calc(0.35rem + env(safe-area-inset-bottom));
-    background: var(--sa-panel);
-    border-top: 1px solid var(--sa-line);
-}
-.sa-tabbar a {
-    position: relative;
-    display: grid;
-    justify-items: center;
-    gap: 0.2rem;
-    padding: 0.4rem 0.25rem;
-    font-size: 0.72rem;
-    font-weight: 550;
-    color: var(--color-ink-mute);
-}
-.sa-tabbar a[aria-current='page'] { color: var(--color-brand); }
-.sa-tabbar a[aria-current='page']::before {
-    content: '';
-    position: absolute;
-    top: -0.36rem;
-    left: 30%;
-    right: 30%;
-    height: 2px;
-    background: var(--color-brand);
-}
-
 .sa-main { min-width: 0; }
 .sa-content {
     width: 100%;
@@ -2204,20 +2172,6 @@ select.sa-input { padding-right: 2rem; }
     .sa-chip { transition: none; }
 }
 } /* fin @layer components (espaces connectés) */
-
-/*
- * Bloc RGPD partagé (AccountPrivacyActions, src/components/shared) réhabillé depuis la page
- * profil de l'espace client. Hors couche pour passer devant ses utilitaires (rounded-2xl, bg-white).
- */
-.sa-privacy > section {
-    margin-top: 2rem;
-    border: 1px solid var(--sa-line);
-    border-radius: 6px;
-    background: var(--sa-panel);
-}
-.sa-privacy h2 { font-size: 1rem; font-weight: 600; letter-spacing: -0.01em; color: var(--color-ink); }
-.sa-privacy button { border-radius: 5px; font-size: 0.875rem; }
-.sa-privacy input { border-radius: 5px; }
 
 /* ---------- Aperçu à données fictives (/demo-standard/apercu/dashboard/…) ---------- */
 
