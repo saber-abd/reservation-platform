@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { motion, useReducedMotion } from 'motion/react';
@@ -11,10 +11,12 @@ import { getServiceImageFallback } from '@/lib/serviceImages';
 import ImageCropper from '@/components/diamant/ui/DiamantImageCropper';
 import { EASE, EnChargement, EtatVide, MenuActions, Panneau, Squelette, cx } from './kit/primitives';
 import { avertirLectureSeule, confirmer, signalerErreur } from './kit/notifier';
+import { CATEGORIE_PAR_DEFAUT, estCategorieConnue, libelleCategorie, optionsCategorie } from './categories';
 
 const schema = z.object({
 	name: z.string().min(2, 'Nom trop court'),
-	category: z.enum(['Femmes', 'Hommes', 'Enfants']),
+	// Texte libre en base : les catégories du salon (./categories) ou une ancienne valeur conservée.
+	category: z.string().trim().min(1, 'Choisissez une catégorie'),
 	description: z.string().optional(),
 	durationMinutes: z.coerce.number().int().positive('Doit être positif'),
 	price: z.coerce.number().nonnegative('Doit être positif ou nul'),
@@ -34,15 +36,18 @@ export default function ServicesPanel() {
 	const [panneauOuvert, setPanneauOuvert] = useState(false);
 	// Titre gardé pendant la fermeture du panneau (editingId repasse à null avant la fin de l'animation).
 	const [modeEdition, setModeEdition] = useState(false);
+	// Catégorie enregistrée de la prestation modifiée : gardée dans le menu même si elle n'est plus dans la liste.
+	const [categorieInitiale, setCategorieInitiale] = useState<string | null>(null);
 	const reduit = useReducedMotion();
 
 	const {
 		register,
+		control,
 		handleSubmit,
 		reset,
 		setFocus,
 		formState: { errors },
-	} = useForm<FormValues>({ resolver: zodResolver(schema) });
+	} = useForm<FormValues>({ resolver: zodResolver(schema), defaultValues: { name: '', category: CATEGORIE_PAR_DEFAUT, description: '' } });
 
 	useEffect(() => {
 		if (!professional) return;
@@ -76,11 +81,12 @@ export default function ServicesPanel() {
 
 	function handleEdit(service: Service) {
 		setEditingId(service.id);
+		setCategorieInitiale(service.category?.trim() || null);
 		setImageFile(null);
 		setFormError(null);
 		reset({
 			name: service.name,
-			category: (service.category as 'Femmes' | 'Hommes' | 'Enfants') || 'Femmes',
+			category: libelleCategorie(service.category, service.name),
 			description: service.description ?? '',
 			durationMinutes: service.duration_minutes,
 			price: service.price,
@@ -90,8 +96,9 @@ export default function ServicesPanel() {
 
 	function handleCancelEdit() {
 		setEditingId(null);
+		setCategorieInitiale(null);
 		setImageFile(null);
-		reset({ name: '', category: 'Femmes', description: '', durationMinutes: undefined, price: undefined });
+		reset({ name: '', category: CATEGORIE_PAR_DEFAUT, description: '', durationMinutes: undefined, price: undefined });
 	}
 
 	function nouvellePrestation() {
@@ -259,7 +266,7 @@ export default function ServicesPanel() {
 										<div className="min-w-0">
 											<p className="truncate text-sm font-semibold text-dx-encre">{service.name}</p>
 											<p className="mt-0.5 text-xs text-dx-gris">
-												{service.category || 'Femmes'}
+												{libelleCategorie(service.category, service.name)}
 												<span className="dx-tabulaire sm:hidden">, {service.duration_minutes} min</span>
 											</p>
 										</div>
@@ -332,11 +339,29 @@ export default function ServicesPanel() {
 					</div>
 					<div className="sm:col-span-2">
 						<label className="dx-champ-label" htmlFor="category">Catégorie</label>
-						<select id="category" className="dx-champ" {...register('category')}>
-							<option value="Femmes">Femmes</option>
-							<option value="Hommes">Hommes</option>
-							<option value="Enfants">Enfants</option>
-						</select>
+						{/* Menu contrôlé : la valeur et ses options changent dans le même rendu, une ancienne
+						    catégorie ne peut donc pas s'afficher vide. */}
+						<Controller
+							name="category"
+							control={control}
+							render={({ field }) => (
+								<select
+									id="category"
+									className="dx-champ"
+									name={field.name}
+									ref={field.ref}
+									value={field.value ?? CATEGORIE_PAR_DEFAUT}
+									onChange={field.onChange}
+									onBlur={field.onBlur}
+								>
+									{optionsCategorie(categorieInitiale, field.value).map((c) => (
+										<option key={c} value={c}>
+											{estCategorieConnue(c) ? c : `${c} (ancienne catégorie)`}
+										</option>
+									))}
+								</select>
+							)}
+						/>
 						{errors.category && <p className="dx-champ-erreur">{errors.category.message}</p>}
 					</div>
 					<div>

@@ -3,6 +3,14 @@ import { supabase } from '@/lib/supabase';
 import { enrollClientInDemo, getDemoTag } from '@/lib/queries';
 import { ArrowRight, Phone, User, Mail, Scissors } from 'lucide-react';
 import { MAX_NAME_LENGTH } from '@/lib/limits';
+import { AVATARS, AvatarDisplay, srcAvatar } from '@/components/diamant/ui/DiamantAvatarPicker';
+
+/** Avatar de la série Diamant attribué par défaut, toujours le même pour un compte donné. */
+function avatarParDefaut(graine: string): string {
+	let h = 0;
+	for (let i = 0; i < graine.length; i++) h = (h * 31 + graine.charCodeAt(i)) >>> 0;
+	return AVATARS[h % AVATARS.length].src;
+}
 
 interface CompleteProfileFormProps {
 	user: any;
@@ -16,7 +24,9 @@ export default function CompleteProfileForm({ user, targetDemo, onCompleted }: C
 
 	const initialFullName = meta.full_name || meta.name || '';
 	const initialEmail = user?.email || '';
-	const initialAvatar = meta.avatar_url || meta.picture || `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(initialFullName || 'Client')}&backgroundColor=f08080,f8ad9d,ffdab9`;
+	// Photo du compte (Google, par exemple) si elle est affichable ; sinon un avatar dessiné du salon
+	// (public/images/diamant/avatars), sans appel à un service externe.
+	const initialAvatar = srcAvatar(meta.avatar_url) || srcAvatar(meta.picture) || avatarParDefaut(String(user?.id || initialEmail || initialFullName || 'client'));
 
 	const [fullName, setFullName] = useState(initialFullName);
 	const [phone, setPhone] = useState('');
@@ -81,12 +91,8 @@ export default function CompleteProfileForm({ user, targetDemo, onCompleted }: C
 	return (
 		<div className="w-full max-w-md mx-auto animate-in fade-in zoom-in-95 duration-300">
 			<div className="text-center mb-6">
-				<div className="relative w-20 h-20 mx-auto mb-4">
-					<img 
-						src={avatarUrl} 
-						alt="Avatar" 
-						className="w-full h-full rounded-full object-cover border-2 border-primary shadow-md bg-white p-0.5" 
-					/>
+				<div className="mx-auto mb-4 w-fit rounded-full border-2 border-primary bg-white p-0.5 shadow-md">
+					<AvatarDisplay avatarKey={avatarUrl} nom={fullName} size={76} />
 				</div>
 				<h2 className="font-heading text-3xl leading-tight text-stone-900">Finaliser votre compte</h2>
 				<p className="text-xs text-stone-500 mt-1 max-w-sm mx-auto leading-relaxed">
@@ -166,6 +172,32 @@ export default function CompleteProfileForm({ user, targetDemo, onCompleted }: C
 						/>
 					</div>
 				</div>
+
+				<fieldset>
+					<legend className="text-sm font-medium text-stone-700 block mb-2">Photo de profil</legend>
+					<div role="radiogroup" aria-label="Avatars" className="grid grid-cols-6 gap-2">
+						{AVATARS.map((a) => {
+							const choisi = avatarUrl === a.src;
+							return (
+								<button
+									key={a.cle}
+									type="button"
+									role="radio"
+									aria-checked={choisi}
+									aria-label={a.label}
+									title={a.label}
+									onClick={() => setAvatarUrl(a.src)}
+									className={`aspect-square w-full overflow-hidden rounded-full bg-white transition-shadow ${
+										choisi ? 'ring-2 ring-primary ring-offset-2' : 'ring-1 ring-stone-200 hover:ring-stone-400'
+									}`}
+								>
+									<img src={a.src} alt="" width={48} height={48} loading="lazy" className="h-full w-full" />
+								</button>
+							);
+						})}
+					</div>
+					<p className="text-[11px] text-stone-400 mt-1.5">Modifiable plus tard depuis votre espace, où vous pourrez aussi importer votre photo.</p>
+				</fieldset>
 
 				<button
 					type="submit"

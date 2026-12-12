@@ -181,7 +181,7 @@ export default function HeaderAuthButton({ basePath = '' }: { basePath?: string 
 				onClick={() => setMenuOpen((v) => !v)}
 				className="flex items-center gap-2 rounded-full px-2 py-1.5 text-sm font-medium text-[#1f1813] transition-colors hover:bg-[#1f1813]/5"
 			>
-				<AvatarDisplay avatarKey={user.avatarKey} size={32} />
+				<AvatarDisplay avatarKey={user.avatarKey} nom={user.displayName} size={32} />
 				<span className="hidden sm:block">{firstWord}</span>
 				<svg
 					xmlns="http://www.w3.org/2000/svg"

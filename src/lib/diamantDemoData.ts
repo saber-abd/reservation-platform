@@ -4,13 +4,14 @@ export type AppointmentWithService = Appointment & {
 	services: { name: string; duration_minutes: number; price: number } | null;
 };
 
+// Avatars : la série dessinée du salon (public/images/diamant/avatars), comme dans les espaces connectés.
 export const DEMO_DIAMANT_CLIENTS: (Client & { email?: string })[] = [
 	{
 		id: 'demo-client-123',
 		full_name: 'Victoria Belmont',
 		phone: '06 12 34 56 78',
 		email: 'victoria.b@email.com',
-		avatar_url: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Victoria%20Belmont&backgroundColor=f08080,f8ad9d,ffdab9',
+		avatar_url: '/images/diamant/avatars/profil-chignon.svg',
 		created_at: new Date(Date.now() - 320 * 86400000).toISOString(),
 		tag_bd: 'diamant'
 	},
@@ -19,7 +20,7 @@ export const DEMO_DIAMANT_CLIENTS: (Client & { email?: string })[] = [
 		full_name: 'Sophie Martin',
 		phone: '06 23 45 67 89',
 		email: 'sophie.martin@demo.fr',
-		avatar_url: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Sophie&backgroundColor=f08080,f8ad9d,ffdab9',
+		avatar_url: '/images/diamant/avatars/profil-carre.svg',
 		created_at: new Date(Date.now() - 280 * 86400000).toISOString(),
 		tag_bd: 'diamant'
 	},
@@ -28,7 +29,7 @@ export const DEMO_DIAMANT_CLIENTS: (Client & { email?: string })[] = [
 		full_name: 'Camille Bernard',
 		phone: '06 34 56 78 90',
 		email: 'camille.b@demo.fr',
-		avatar_url: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Camille&backgroundColor=f08080,f8ad9d,ffdab9',
+		avatar_url: '/images/diamant/avatars/profil-ondule.svg',
 		created_at: new Date(Date.now() - 210 * 86400000).toISOString(),
 		tag_bd: 'diamant'
 	},
@@ -37,7 +38,7 @@ export const DEMO_DIAMANT_CLIENTS: (Client & { email?: string })[] = [
 		full_name: 'Lucas Moreau',
 		phone: '07 45 67 89 01',
 		email: 'lucas.moreau@demo.fr',
-		avatar_url: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Lucas&backgroundColor=f08080,f8ad9d,ffdab9',
+		avatar_url: '/images/diamant/avatars/profil-barbe.svg',
 		created_at: new Date(Date.now() - 170 * 86400000).toISOString(),
 		tag_bd: 'diamant'
 	},
@@ -46,7 +47,7 @@ export const DEMO_DIAMANT_CLIENTS: (Client & { email?: string })[] = [
 		full_name: 'Emma Petit',
 		phone: '06 56 78 90 12',
 		email: 'emma.petit@demo.fr',
-		avatar_url: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Emma&backgroundColor=f08080,f8ad9d,ffdab9',
+		avatar_url: '/images/diamant/avatars/profil-boucles.svg',
 		created_at: new Date(Date.now() - 120 * 86400000).toISOString(),
 		tag_bd: 'diamant'
 	},
@@ -55,7 +56,7 @@ export const DEMO_DIAMANT_CLIENTS: (Client & { email?: string })[] = [
 		full_name: 'Jade Lefebvre',
 		phone: '06 67 89 01 23',
 		email: 'jade.lefebvre@demo.fr',
-		avatar_url: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Jade&backgroundColor=f08080,f8ad9d,ffdab9',
+		avatar_url: '/images/diamant/avatars/meche.svg',
 		created_at: new Date(Date.now() - 85 * 86400000).toISOString(),
 		tag_bd: 'diamant'
 	},
@@ -64,7 +65,7 @@ export const DEMO_DIAMANT_CLIENTS: (Client & { email?: string })[] = [
 		full_name: 'Nathan Rousseau',
 		phone: '07 78 90 12 34',
 		email: 'nathan.rousseau@demo.fr',
-		avatar_url: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Nathan&backgroundColor=f08080,f8ad9d,ffdab9',
+		avatar_url: '/images/diamant/avatars/ciseaux.svg',
 		created_at: new Date(Date.now() - 45 * 86400000).toISOString(),
 		tag_bd: 'diamant'
 	},
@@ -73,7 +74,7 @@ export const DEMO_DIAMANT_CLIENTS: (Client & { email?: string })[] = [
 		full_name: 'Élodie Fontaine',
 		phone: '06 89 01 23 45',
 		email: 'elodie.f@demo.fr',
-		avatar_url: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Elodie&backgroundColor=f08080,f8ad9d,ffdab9',
+		avatar_url: '/images/diamant/avatars/flacon.svg',
 		created_at: new Date(Date.now() - 25 * 86400000).toISOString(),
 		tag_bd: 'diamant'
 	},
@@ -82,7 +83,7 @@ export const DEMO_DIAMANT_CLIENTS: (Client & { email?: string })[] = [
 		full_name: 'Clara Delacroix',
 		phone: '06 90 12 34 56',
 		email: 'clara.delacroix@demo.fr',
-		avatar_url: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Clara&backgroundColor=f08080,f8ad9d,ffdab9',
+		avatar_url: '/images/diamant/avatars/miroir.svg',
 		created_at: new Date(Date.now() - 12 * 86400000).toISOString(),
 		tag_bd: 'diamant'
 	},
@@ -91,7 +92,7 @@ export const DEMO_DIAMANT_CLIENTS: (Client & { email?: string })[] = [
 		full_name: 'Alexandre Dumas',
 		phone: '07 01 23 45 67',
 		email: 'alex.dumas@demo.fr',
-		avatar_url: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Alexandre&backgroundColor=f08080,f8ad9d,ffdab9',
+		avatar_url: '/images/diamant/avatars/peigne.svg',
 		created_at: new Date(Date.now() - 4 * 86400000).toISOString(),
 		tag_bd: 'diamant'
 	}
