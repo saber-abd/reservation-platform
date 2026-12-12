@@ -37,3 +37,7 @@ Captures d'écran des démos du site, refaites le 12 décembre 2026 (tour 3 de l
 
 `commercial/galerie-standard-fond-1600` n'est pas une capture (photo de fond de `/galerie/standard`) : non modifiée.
 Les fichiers `galerie/standard/*`, `galerie/premium/{site-vitrine,rendez-vous,statistiques}` et `galerie/diamant/site-vitrine` ne sont pas affichés (les pages utilisent la version `commercial/` à la place) ; ils sont tenus identiques à celle-ci.
+
+## Vérification (12/12/2026)
+
+Chaque PNG regardé avant encodage ; toutes les images référencées par `index.astro`, `Capture.astro`, `CadreTelephone.astro` et `FormulaGallery.astro` présentes (AVIF + WebP, toutes tailles) ; `/`, `/galerie/standard`, `/galerie/premium` et `/galerie/diamant` regardées avec les nouvelles images, aucune image en erreur ; `tests/pages.spec.ts -g "commerciale|galerie"` : 26/26.
