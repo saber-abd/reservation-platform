@@ -37,7 +37,7 @@ export function hasDemoTag(tagBd: string | null | undefined, tag: string): boole
  * Ajoute un tag de démo à une liste de tags existante sans doublon.
  * Permet à un même utilisateur d'appartenir à plusieurs démos sans écraser ses inscriptions.
  */
-export function addDemoTag(existingTags: string | null | undefined, newTag: string): string {
+function addDemoTag(existingTags: string | null | undefined, newTag: string): string {
 	const cleanNew = newTag.trim().toLowerCase();
 	if (!existingTags || !existingTags.trim()) return cleanNew;
 	const list = existingTags.split(',').map(t => t.trim().toLowerCase()).filter(Boolean);
@@ -778,7 +778,7 @@ export async function createClient(client: Pick<Client, 'id'> & Partial<Client>,
 	return enrollClientInDemo(client.id, tag, client);
 }
 
-export function getClientOverrides(): Record<string, Partial<Client>> {
+function getClientOverrides(): Record<string, Partial<Client>> {
 	if (typeof window === 'undefined') return {};
 	try {
 		const raw = localStorage.getItem('diamant_clients_overrides');
@@ -788,7 +788,7 @@ export function getClientOverrides(): Record<string, Partial<Client>> {
 	}
 }
 
-export function saveClientOverride(clientId: string, changes: Partial<Client>): void {
+function saveClientOverride(clientId: string, changes: Partial<Client>): void {
 	if (typeof window === 'undefined') return;
 	try {
 		const overrides = getClientOverrides();

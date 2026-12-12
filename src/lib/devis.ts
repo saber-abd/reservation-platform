@@ -129,7 +129,7 @@ export function aDesFrais(tarif: Tarif): boolean {
 }
 
 /** Services inclus + options cochées, disponibles dans la formule. */
-export function lignesRetenues(data: DevisData, formule: FormuleId, options: Iterable<string>): LigneDevis[] {
+function lignesRetenues(data: DevisData, formule: FormuleId, options: Iterable<string>): LigneDevis[] {
 	const coches = new Set(options);
 	const lignes: LigneDevis[] = [];
 	for (const service of data.services) {
@@ -178,11 +178,11 @@ export function formatEuros(value: number): string {
 }
 
 /** Prix unitaire (peut avoir des centimes) : « 0,07 € ». */
-export function formatPrixUnitaire(value: number): string {
+function formatPrixUnitaire(value: number): string {
 	return eurosPrecis.format(value);
 }
 
-export function formatNombre(value: number): string {
+function formatNombre(value: number): string {
 	return nombre.format(value);
 }
 
