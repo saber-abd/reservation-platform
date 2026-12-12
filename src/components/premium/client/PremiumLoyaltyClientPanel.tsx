@@ -17,15 +17,12 @@ const PALIERS = [
 	{ nom: 'Or', points: 600 },
 ] as const;
 
-// Pictogrammes des badges (au trait, à la place des emoji fournis par la logique commune).
+// Pictogrammes des badges, au trait.
 const ICONES: Record<string, ReactNode> = {
 	nouveau: <Flag />,
 	regulier: <CalendarCheck />,
 	vip: <Crown />,
 };
-
-/** Les textes de bonus viennent de la logique commune et peuvent commencer par un emoji : on l'ôte à l'affichage. */
-const sansEmoji = (t: string) => t.replace(/^[^\p{L}\p{N}]+/u, '');
 
 export default function LoyaltyClientPanel() {
 	const [data, setData] = useState<LoyaltyData | null>(null);
@@ -152,7 +149,7 @@ export default function LoyaltyClientPanel() {
 								<ul className="mt-2 grid gap-2 text-[0.9375rem]">
 									{data.activeBonuses.map((bonus, i) => (
 										<li key={i} className="border-l-2 border-pe-rouge pl-3">
-											{sansEmoji(bonus)}
+											{bonus}
 										</li>
 									))}
 								</ul>

@@ -14,7 +14,6 @@ import {
 } from '@/lib/queries';
 import { generateSlotsForDate, type GeneratedSlot } from '@/lib/slots';
 import { getSession } from '@/lib/auth';
-import { getServiceImageFallback } from '@/lib/serviceImages';
 import { getBannedClientRecord, checkIsClientBannedInDb } from '@/lib/permissions';
 import { MAX_NAME_LENGTH } from '@/lib/limits';
 
