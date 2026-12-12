@@ -47,14 +47,6 @@ export function addDemoTag(existingTags: string | null | undefined, newTag: stri
 	return list.join(',');
 }
 
-/**
- * Renvoie le tableau des tags de démo pour un client donné.
- */
-export function getClientDemoTags(tagBd: string | null | undefined): string[] {
-	if (!tagBd || !tagBd.trim()) return ['diamant'];
-	return tagBd.split(',').map(t => t.trim().toLowerCase()).filter(Boolean);
-}
-
 export interface Professional {
 	id: string;
 	user_id: string;
@@ -82,15 +74,6 @@ export interface Service {
 	is_deleted: boolean;
 	image_url: string | null;
 	created_at: string;
-	tag_bd: string;
-}
-
-export interface Availability {
-	id: string;
-	professional_id: string;
-	start_time: string;
-	end_time: string;
-	is_booked: boolean;
 	tag_bd: string;
 }
 
@@ -243,43 +226,6 @@ export async function deleteService(id: string, tag = getDemoTag()) {
 	if (error) throw error;
 }
 
-export async function getAvailableSlots(professionalId: string, tag = getDemoTag()): Promise<Availability[]> {
-	const { data, error } = await supabase
-		.from('availabilities')
-		.select('*')
-		.eq('professional_id', professionalId)
-		.eq('tag_bd', tag)
-		.eq('is_booked', false)
-		.gte('start_time', new Date().toISOString())
-		.order('start_time');
-	if (error) throw error;
-	return data ?? [];
-}
-
-export async function getAllSlots(professionalId: string, tag = getDemoTag()): Promise<Availability[]> {
-	const { data, error } = await supabase
-		.from('availabilities')
-		.select('*')
-		.eq('professional_id', professionalId)
-		.eq('tag_bd', tag)
-		.order('start_time');
-	if (error) throw error;
-	return data ?? [];
-}
-
-export async function createAvailability(availability: Pick<Availability, 'professional_id' | 'start_time' | 'end_time'>, tag = getDemoTag()) {
-	assertNotPreview();
-	const { data, error } = await supabase.from('availabilities').insert({ ...availability, tag_bd: tag }).select().single();
-	if (error) throw error;
-	return data as Availability;
-}
-
-export async function deleteAvailability(id: string, tag = getDemoTag()) {
-	assertNotPreview();
-	const { error } = await supabase.from('availabilities').delete().eq('id', id).eq('tag_bd', tag);
-	if (error) throw error;
-}
-
 export async function createAppointment(appointment: {
 	professional_id: string;
 	service_id: string;
@@ -359,25 +305,6 @@ export async function deleteAvailabilityRule(id: string, tag = getDemoTag()) {
 	assertNotPreview();
 	const { error } = await supabase.from('availability_rules').delete().eq('id', id).eq('tag_bd', tag);
 	if (error) throw error;
-}
-
-export async function getRegisteredClients(professionalId: string, tag = getDemoTag()): Promise<Client[]> {
-	if (isPreviewMode()) return getPreviewData().clients;
-	const { data, error } = await supabase
-		.from('appointments')
-		.select('clients(id, full_name, phone, avatar_url, created_at, tag_bd)')
-		.eq('professional_id', professionalId)
-		.eq('tag_bd', tag)
-		.not('client_id', 'is', null);
-	if (error) throw error;
-	const rows = (data ?? []) as unknown as { clients: Client | null }[];
-	const byId = new Map<string, Client>();
-	for (const row of rows) {
-		if (row.clients && hasDemoTag(row.clients.tag_bd, tag)) {
-			byId.set(row.clients.id, row.clients);
-		}
-	}
-	return Array.from(byId.values());
 }
 
 export async function getAllClients(

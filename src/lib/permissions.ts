@@ -190,11 +190,6 @@ function rowToMember(r: any): TeamMember {
 	};
 }
 
-/** Membres déjà chargés (synchrone). Appelez refreshTeamMembers() pour les rafraîchir. */
-export function getTeamMembers(_proId?: string): TeamMember[] {
-	return teamCache;
-}
-
 export async function refreshTeamMembers(): Promise<TeamMember[]> {
 	const { data, error } = await supabase
 		.from('team_members')
@@ -321,10 +316,6 @@ export function getBannedClientRecord(
 	}
 
 	return null;
-}
-
-export function isClientBanned(clientId?: string | null, clientEmail?: string | null, clientName?: string | null): boolean {
-	return getBannedClientRecord(clientId, clientEmail, clientName) !== null;
 }
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -491,23 +482,4 @@ export async function deleteClientAccount(clientId: string): Promise<void> {
 			window.dispatchEvent(new CustomEvent('diamant:client-deleted', { detail: { clientId } }));
 		} catch (e) {}
 	}
-}
-
-/**
- * Vérifie si une route donnée est accessible pour un rôle donné (affichage de l'interface).
- * Les données elles-mêmes sont protégées par la base, pas par cette fonction.
- */
-export function isTabAllowedForRole(pathname: string, role: ProRole): boolean {
-	if (role === 'admin' || role === 'demo') return true; // Le rôle Démo a accès à tous les onglets en consultation complète
-
-	// Pour l'employé, seuls ces onglets sont autorisés :
-	const allowedPaths = [
-		'/dashboard/disponibilites',
-		'/dashboard/clients',
-		'/dashboard/messages',
-		'/dashboard/recherche',
-		'/dashboard/profil' // accessible en lecture seule uniquement
-	];
-
-	return allowedPaths.some(p => pathname.includes(p));
 }
