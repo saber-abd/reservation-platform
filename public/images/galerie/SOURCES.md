@@ -41,3 +41,9 @@ Les fichiers `galerie/standard/*`, `galerie/premium/{site-vitrine,rendez-vous,st
 ## Vérification (12/12/2026)
 
 Chaque PNG regardé avant encodage ; toutes les images référencées par `index.astro`, `Capture.astro`, `CadreTelephone.astro` et `FormulaGallery.astro` présentes (AVIF + WebP, toutes tailles) ; `/`, `/galerie/standard`, `/galerie/premium` et `/galerie/diamant` regardées avec les nouvelles images, aucune image en erreur ; `tests/pages.spec.ts -g "commerciale|galerie"` : 26/26.
+
+## Refaire les captures
+
+1. Serveur de dev lancé (`npx astro dev --port 4322`).
+2. `MSYS_NO_PATHCONV=1 node scripts/captures/captures.mjs <dossier-png> [nom1,nom2...]` : PNG bruts (bureau 2160×1350, mobile 780×1688), à regarder avant de continuer.
+3. `node scripts/captures/encoder.mjs <dossier-png> [nom1,nom2...]` : AVIF + WebP aux tailles attendues dans `public/images/galerie/` et `public/images/commercial/`.
