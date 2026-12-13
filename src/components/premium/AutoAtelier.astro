@@ -312,23 +312,40 @@ const mm = (n: number) => new Intl.NumberFormat('fr-FR').format(n).replace(/ |
 			window.setTimeout(liberer, 900);
 		}
 
-		// Rodage : 20 images rendues d'affilée pendant que le dessin est encore affiché.
-		// Médiane > 24 ms (ou > 48 ms dès la sixième image) : l'appareil est trop lent, on garde le dessin.
-		const roder = (s: SceneAtelier) =>
-			new Promise<boolean>((fin) => {
+		// Rodage : 20 images rendues d'affilée pendant que le dessin est encore affiché, après deux images de
+		// chauffe (envoi des tampons au GPU). Médiane des intervalles > 24 ms (ou > 48 ms dès la dixième
+		// image) : trop lent. Une seconde tentative, au repos, écarte un pic d'activité passager de la page.
+		// data-rodage garde la médiane mesurée (ms), data-rodage-cpu celle du temps de poser() : utiles pour
+		// vérifier la garde sur un appareil.
+		const attendre = (f: () => void) =>
+			'requestIdleCallback' in window ? window.requestIdleCallback(f, { timeout: 1500 }) : window.setTimeout(f, 200);
+		const mesurerRodage = (s: SceneAtelier) =>
+			new Promise<number>((fin) => {
 				const t: number[] = [];
+				const cpu: number[] = [];
 				let prec = 0;
+				let chauffe = 2;
 				const tour = (ts: number) => {
-					if (document.hidden) return fin(true); // onglet masqué : mesure impossible, on fait confiance
+					if (document.hidden) return fin(0); // onglet masqué : mesure impossible, on fait confiance
+					const c0 = performance.now();
 					s.poser(Math.max(0, progression));
+					if (chauffe > 0) {
+						chauffe--;
+						return requestAnimationFrame(tour);
+					}
+					cpu.push(performance.now() - c0);
 					if (prec) t.push(ts - prec);
 					prec = ts;
-					if (t.length >= 6 && mediane(t) > 48) return fin(false);
-					if (t.length >= 20) return fin(mediane(t) <= 24);
+					const med = mediane(t);
+					section.dataset.rodage = med.toFixed(1);
+					section.dataset.rodageCpu = mediane(cpu).toFixed(1);
+					if ((t.length >= 10 && med > 48) || t.length >= 20) return fin(med);
 					requestAnimationFrame(tour);
 				};
-				requestAnimationFrame(tour);
+				// Démarrage quand le fil principal est au repos : on mesure la scène, pas le chargement de la page.
+				attendre(() => requestAnimationFrame(tour));
 			});
+		const roder = async (s: SceneAtelier) => (await mesurerRodage(s)) <= 24 || (await mesurerRodage(s)) <= 24;
 
 		const charger = async () => {
 			if (chargement || scene || repli || !mq.matches) return;
