@@ -111,7 +111,7 @@ export async function getLoyaltyData(clientId: string, rewards: LoyaltyRewards):
 		}
 	}
 	if (regulierUnlockedAt) {
-		perks.push('Réduction permanente : -2€ sur chaque passage (Badge Régulier)');
+		perks.push('Réduction permanente : 2 € de moins sur chaque passage (badge Régulier)');
 	}
 
 	const badges: Badge[] = [
@@ -124,7 +124,7 @@ export async function getLoyaltyData(clientId: string, rewards: LoyaltyRewards):
 		{
 			id: 'regulier',
 			name: 'Régulier',
-			description: 'Fidélité récompensée : vous êtes venu au moins 3 mois différents. Offre 2€ de rabais par passage !',
+			description: 'Fidélité récompensée : vous êtes venu au moins 3 mois différents. 2 € de remise sur chaque passage.',
 			unlockedAt: regulierUnlockedAt,
 		},
 		{
