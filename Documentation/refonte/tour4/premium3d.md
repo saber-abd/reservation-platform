@@ -28,7 +28,7 @@ Fait (`ce0a81b`, marqué wip) : berline low-poly sur pont (`AutoAtelier.astro`, 
 
 ## Reprise (pause du 13/12/2026)
 
-Commité : `ce0a81b` (voiture, repli SVG, garde) et `762e887` (wip : réglages d'`AutoAtelier.astro` faits après les mesures). Mesures « après » terminées au moment de l'arrêt ; dernier résultat connu : en CPU ralenti, la garde voit une médiane de 33 ms et 50 ms et bascule bien sur le repli. Les chiffres détaillés sont restés dans le dossier de travail temporaire de l'agent (perdu) : si besoin, remesurer rapidement (CDP `Emulation.setCPUThrottlingRate` ×4 et ×1, médiane des temps d'image) avant/après via `git stash`-free : comparer `ce0a81b^` et `HEAD` dans deux checkouts n'est pas nécessaire, mesurer seulement l'état actuel et noter les chiffres « avant » de la roue si disponibles, sinon l'indiquer.
+Commité : `ce0a81b` (voiture, repli SVG, garde) et `762e887` (wip : réglages d'`AutoAtelier.astro` faits après les mesures). Mesures « après » terminées au moment de l'arrêt ; dernier résultat connu : en CPU ralenti, la garde voit une médiane de 33 ms et 50 ms et bascule bien sur le repli. Les chiffres détaillés sont restés dans le dossier de travail temporaire de l'agent (perdu) : remesurer l'état actuel (CDP `Emulation.setCPUThrottlingRate` ×1 et ×4, médiane des temps d'image) et signaler dans le rapport que les chiffres « avant » de la roue ne sont plus disponibles.
 
 Reste à faire :
 1. Relire `git show 762e887` et finir ce réglage.
