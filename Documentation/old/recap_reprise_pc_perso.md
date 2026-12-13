@@ -21,7 +21,7 @@ Documents de référence dans `projet perso/` :
 - **GitHub hébergement** (différent du compte GitHub connecté à Copilot) : `saber-abd`, email `fatima.72@hotmail.it`
 - **Repo GitHub** : public, créé et déjà poussé → https://github.com/saber-abd/reservation-platform
 - **Cloudflare** : compte créé, projet Workers "reservation-platform" connecté au repo GitHub → déployé en Phase 7 (voir section dédiée plus bas). URL de prod : https://reservation-platform.demonstration-pro.workers.dev (sous-domaine de compte renommé de `fatima-72` vers `demonstration-pro` pour une URL plus neutre)
-- **Supabase** : compte créé, projet configuré en Phase 3 → id `rmhsnuvrwdmiolrhahrp`, région `eu-west-1`, URL `https://rmhsnuvrwdmiolrhahrp.supabase.co`
+- **Supabase** : compte créé, projet configuré en Phase 3 → id `<identifiant du projet>`, région `eu-west-1`, URL `<URL du projet Supabase, voir .env>`
 - **Google Cloud Platform** : compte créé, Cloud Shell activé (pas utilisé pour l'instant) → utilisé en Phase 6 (API Google Calendar)
 
 ⚠️ **Sécurité** : ne jamais partager de token/PAT/mot de passe dans le chat Copilot. Toute authentification Git doit passer par Git Credential Manager (popup navigateur) ou saisie directe par toi-même dans le terminal.
@@ -72,7 +72,7 @@ Repo cloné dans `C:\Users\cash31\Desktop\reservation-platform\reservation-platf
 
 ## Phase 3 — Supabase (fait — session du 2026-07-18)
 
-- Projet Supabase créé : id `rmhsnuvrwdmiolrhahrp`, région `eu-west-1`.
+- Projet Supabase créé : id `<identifiant du projet>`, région `eu-west-1`.
 - Schéma SQL écrit dans `supabase/schema.sql` : tables `professionals`, `services`, `availabilities`, `clients`, `appointments` + toutes les Row Level Security policies (lecture publique pour la vitrine, écriture réservée au propriétaire via `auth.uid()`).
 - Schéma exécuté avec succès dans le SQL Editor Supabase (vérifié via Table Editor).
 - `@supabase/supabase-js` installé, client créé dans `src/lib/supabase.ts` (utilise `import.meta.env.PUBLIC_SUPABASE_URL` / `PUBLIC_SUPABASE_ANON_KEY`, typés dans `src/env.d.ts`).
@@ -196,8 +196,8 @@ Changements :
 - **Statistiques pro** : nouvelle page `/dashboard/statistiques` (`StatsPanel.tsx`) — rendez-vous cette semaine/à venir, CA estimé du mois, total, annulations, prestation la plus demandée (calculé côté client à partir des données déjà chargées, pas de nouvelle requête serveur).
 - **Messagerie pro ↔ client** : nouvelle table `messages`. Page pro `/dashboard/clients` (`ClientsPanel.tsx`) liste les clients inscrits ayant déjà réservé et permet d'ouvrir une conversation. Page client `/espace-client/messages` (`MessagesClientPanel.tsx`) permet d'écrire au salon. Composant partagé `src/components/shared/MessageThread.tsx`.
 - **Comptes clients de test créés** (session du 2026-07-24, via script Node temporaire utilisant uniquement la clé anon, supprimé après usage) pour tester `/espace-client` :
-  - `client.test1@example.com` / `TestClient123!`
-  - `client.test2@example.com` / `TestClient123!`
+  - `client.test1@example.com` (mot de passe retiré de la documentation)
+  - `client.test2@example.com` (mot de passe retiré de la documentation)
 - Build (`npm run build`) validé sans erreur.
 
 ⚠️ Prochaine étape technique : exécuter la migration `0003_rules_messages.sql`, puis dans `/dashboard/disponibilites`, définir au moins un horaire récurrent (ex. Lun-Ven 8h-16h, 30 min) pour que la réservation publique affiche des créneaux.
@@ -218,10 +218,10 @@ Changements :
 - **Données de démo SQL** (`supabase/seed/demo_data.sql`) : 10 prestations coiffure avec durées et prix, 5 clients fictifs et 30 réservations passées sur 3 mois — à exécuter dans le SQL Editor Supabase pour avoir des stats significatives.
 
 ### Comptes de test (inchangés)
-- **Pro** : `pro-test@example.com` / `Test-Password-123!`
+- **Pro** : `pro-test@example.com` (mot de passe retiré de la documentation)
 - **Clients** :
-  - `client.test1@example.com` / `TestClient123!`
-  - `client.test2@example.com` / `TestClient123!`
+  - `client.test1@example.com` (mot de passe retiré de la documentation)
+  - `client.test2@example.com` (mot de passe retiré de la documentation)
 
 ## Lot 2 — session du 2026-07-25 (matin)
 

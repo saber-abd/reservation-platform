@@ -6,11 +6,11 @@ Chaque étape précise où cliquer. Faites-les dans l'ordre. Comptez environ 2 h
 
 ## A. Activer la gestion d'équipe en base (indispensable)
 
-### A1. Exécuter la migration 0013
-1. Ouvrez https://supabase.com/dashboard et choisissez votre projet.
+### A1. Exécuter les migrations 0010 à 0013
+1. Ouvrez https://supabase.com/dashboard et choisissez votre projet. Avant de toucher à la base de production, faites une sauvegarde (**Database**, puis **Backups**) ou essayez d'abord sur un projet de test.
 2. Menu de gauche : **SQL Editor**, puis **New query**.
-3. Ouvrez le fichier `supabase/migrations/0013_team_rbac.sql` dans VS Code, copiez tout, collez dans l'éditeur.
-4. Cliquez **Run** (en bas à droite). Message attendu : « Success. No rows returned ».
+3. Si ce n'est pas déjà fait, exécutez dans l'ordre `0010_name_max_length.sql`, `0011_ban_status_lookup.sql` puis `0012_security_hardening.sql` (dossier `supabase/migrations/`) : ouvrez le fichier dans VS Code, copiez tout, collez dans l'éditeur, **Run**. Si `0012` échoue à l'étape 4 (contrainte `appointments_no_overlap`), des rendez-vous existants se chevauchent : la requête qui les liste est en commentaire juste au-dessus dans le fichier ; annulez ou déplacez les doublons, puis relancez.
+4. Faites de même avec `supabase/migrations/0013_team_rbac.sql`. Message attendu : « Success. No rows returned ».
 5. Si une erreur apparaît, copiez-la-moi telle quelle.
 
 ### A2. Récupérer la clé « service_role »
@@ -36,18 +36,18 @@ pour vérifier qu'une ligne existe avec votre `user_id`.
 
 ### A5. Créer le compte « démo » en lecture seule (pour montrer le site à des clients)
 1. Supabase : **Authentication**, puis **Users**, puis **Add user**, puis **Create new user**.
-2. Email `demo@votre-domaine.fr` (n'importe quel email), mot de passe de votre choix, cochez **Auto Confirm User**, puis **Create**.
+2. Email `demo@example.com` et le mot de passe écrit dans la constante `DEMO_PASSWORD` de `src/components/diamant/auth/DiamantLoginForm.tsx` (c'est ce couple qu'utilise le bouton « Accéder à la démo » de la page de connexion ; si vous en choisissez d'autres, modifiez aussi ces deux constantes). Cochez **Auto Confirm User**, puis **Create**.
 3. Copiez l'**UID** de l'utilisateur créé.
 4. Récupérez l'id de l'établissement : dans SQL Editor, `select id from professionals;`
 5. Exécutez en remplaçant les deux valeurs :
 ```sql
 insert into public.team_members (professional_id, user_id, name, email, role, specialty, tag_bd)
-values ('<ID_ETABLISSEMENT>', '<UID_UTILISATEUR>', 'Visite démo', 'demo@votre-domaine.fr',
+values ('<ID_ETABLISSEMENT>', '<UID_UTILISATEUR>', 'Visite démo', 'demo@example.com',
         'demo', 'Compte démonstration (lecture seule)', 'diamant');
 ```
 6. Les visiteurs peuvent maintenant se connecter avec ce compte : ils voient le tableau de bord sans pouvoir rien modifier (la base l'interdit).
 
-**Important :** l'ancien accès « sans connexion » aux dashboards des démos n'existe plus (c'était une faille). Pour montrer la démo Diamant à un prospect, donnez-lui ce compte démo. Les dashboards Premium et Standard exigent aussi une connexion : Premium a son propriétaire (`pro-premium@example.com`) ; Standard n'a aucun établissement en base pour l'instant.
+**Important :** l'ancien accès « sans connexion » aux dashboards des démos n'existe plus (c'était une faille). Pour montrer la démo Diamant à un prospect, la page de connexion Diamant propose un bouton « Accéder à la démo (lecture seule) » qui se connecte avec ce compte. Les dashboards Premium et Standard exigent aussi une connexion : Premium a son propriétaire (`pro-premium@example.com`) ; Standard n'a aucun établissement en base pour l'instant. Pour ces deux démos, la page de connexion propose un aperçu à données fictives, sans compte (`/demo-premium/apercu/dashboard`, `/demo-standard/apercu/dashboard/services`).
 
 ### A6. Tester
 1. Connectez-vous avec votre compte propriétaire, allez dans **Gestion des droits**, créez un collaborateur (mot de passe d'au moins 8 caractères).
@@ -124,10 +124,8 @@ Pour recevoir `contact@ponctuo.fr`, activez **Email Routing** dans Cloudflare (g
 
 ## F. Juridique (à faire avec un juriste ou un modèle sérieux)
 
-### F1. Polices
-Les fichiers `public/fonts/*.woff2` (Monimer Serif, Cocogoose, Coolvetica, Type Machine) sont dérivés de polices en version d'essai ou à usage personnel : tant que vous n'avez pas la licence commerciale, ne vendez pas le site tel quel. Deux options :
-- **Gratuit et sûr :** remplacez-les par des polices Google Fonts. Allez sur https://fonts.google.com, choisissez par exemple *Playfair Display* (titres élégants) et *Inter* (texte), puis téléchargez-les. Dites-moi lesquelles et je mettrai à jour `src/styles/global.css`.
-- **Payant :** achetez les licences « web » sur les sites des créateurs (vérifiez qu'elles autorisent l'usage pour des sites de clients).
+### F1. Polices (fait)
+Les polices sous licence d'essai ou d'usage personnel (Monimer Serif, Cocogoose, Coolvetica, Type Machine, Recoleta) ont été retirées pendant la refonte (`public/fonts/` supprimé) et remplacées par des polices libres auto-hébergées (Fontsource, licence SIL OFL) : Instrument Sans, Archivo, Fraunces, Hanken Grotesk, Bricolage Grotesque, Geist. Rien à faire.
 
 ### F2. Documents légaux
 1. **Mentions légales** : https://www.cnil.fr/fr/modele/mention/mentions-legales-et-informations-sur-lhebergeur. Il faut : votre nom ou raison sociale, SIRET, adresse, email, directeur de publication, et l'hébergeur (Cloudflare Inc., 101 Townsend St, San Francisco, USA).

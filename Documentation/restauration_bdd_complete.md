@@ -2,6 +2,8 @@
 
 Ce document contient l'intégralité du code SQL nécessaire pour **recréer ou restaurer de zéro la base de données Supabase / PostgreSQL**, consolidant le schéma initial (`schema.sql`) et toutes les migrations successives (`0002` à `0009`).
 
+> **Incomplet :** ce script s'arrête à la migration `0009`. Après l'avoir exécuté, appliquez dans l'ordre `0010_name_max_length.sql`, `0011_ban_status_lookup.sql`, `0012_security_hardening.sql` et `0013_team_rbac.sql` (dossier `supabase/migrations/`, procédure dans `guide_pas_a_pas.md`, étape A1). Sans `0012` et `0013`, la connexion pro et la gestion des droits ne fonctionnent pas.
+
 ---
 
 ## 1. Procédure de Restauration dans Supabase
