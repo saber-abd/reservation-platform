@@ -831,7 +831,7 @@ a:hover > .st-logo-mark { background: var(--color-brand); }
 @keyframes st-eclate-fade { from { opacity: 0; } }
 @keyframes st-eclate-item { from { opacity: 0.3; } }
 
-/* ---------- Curseur d'accompagnement (StandardCursor.astro) ---------- */
+/* ---------- Curseur « tête de vis » (StandardCursor.astro) ---------- */
 
 /* Masqué tant que le script ne l'a pas activé : sans script, rien ne change. */
 .st-cursor { display: none; }
@@ -872,10 +872,14 @@ a:hover > .st-logo-mark { background: var(--color-brand); }
     transform: scaleX(0);
     transition: transform 0.35s var(--st-ease);
 }
-/* Sur un lien : accent bleu, liseré clair pour rester lisible sur un bouton bleu ou un fond sombre */
+/* Sur un lien : vis agrandie et tournée, trait bleu à liseré clair (lisible sur un bouton bleu ou un fond
+   sombre) et disque bleu à 18 % : ce qui est dessous reste lisible. */
 .st-has-cursor .st-cursor[data-state='link'] { mix-blend-mode: normal; color: var(--color-brand); }
+.st-cursor circle { fill: transparent; transition: fill 0.2s ease; }
+.st-cursor[data-state='link'] circle { fill: rgb(31 79 214 / 0.18); }
 .st-cursor[data-state='link'] svg {
     transform: scale(1.55) rotate(45deg);
+    opacity: 0.85;
     filter: drop-shadow(0 0 0.6px #fff) drop-shadow(0 0 0.6px #fff);
 }
 .st-cursor[data-state='rule'] svg { transform: scale(0.4); opacity: 0; }
@@ -2198,3 +2202,12 @@ select.sa-input { padding-right: 2rem; }
 @media (min-width: 768px) {
     .sa-preview { padding-inline: 2.5rem; }
 }
+
+/* ---------- Curseur « tête de vis » : masquage du curseur natif (StandardCursor.astro) ---------- */
+/* Curseur natif masqué seulement sous html.st-has-cursor (posée par le script au premier mouvement de
+   souris) ; il revient dans les zones natives, même liste que ZONES_NATIVES du script. Hors couche
+   (@layer) exprès, pour passer devant les utilitaires cursor-* et les styles des composants (bandeau cookies). */
+html.st-has-cursor,
+html.st-has-cursor *:not(:is(input:not([type='checkbox'], [type='radio'], [type='submit'], [type='button'], [type='reset'], [type='image'], [type='range'], [type='color'], [type='file']), textarea, select, [contenteditable=''], [contenteditable='true'], .leaflet-container, iframe, dialog[open], [role='dialog'], [role='alertdialog']), :is(textarea, select, [contenteditable=''], [contenteditable='true'], .leaflet-container, dialog[open], [role='dialog'], [role='alertdialog']) *) { cursor: none; }
+/* Racines des zones natives : curseur du navigateur (sans spécificité : la main de Leaflet garde la priorité). */
+:where(html.st-has-cursor) :where(input, textarea, select, [contenteditable=''], [contenteditable='true'], .leaflet-container, iframe, dialog[open], [role='dialog'], [role='alertdialog']) { cursor: auto; }

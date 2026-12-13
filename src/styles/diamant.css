@@ -799,7 +799,7 @@ html.dia-visionneuse-ouverte { overflow: hidden; }
 @keyframes dia-fondu { from { opacity: 0; } }
 
 /* ---------- Curseur personnalisé (DiamantCurseur.astro) ----------
-   Rien n'est masqué tant que le script n'a pas posé .dia-curseur-actif sur <html>. */
+   Rien n'est masqué tant que le script n'a pas posé .dia-curseur-actif sur <html> (premier mouvement de souris). */
 .dia-curseur { display: none; }
 html.dia-curseur-actif .dia-curseur {
     display: block;
@@ -823,31 +823,24 @@ html.dia-curseur-actif .dia-curseur {
     border-radius: 50%;
     background: var(--dia-terre);
     transform: scale(var(--s));
-    transition: transform 0.5s var(--dia-ease), background-color 0.3s ease;
+    transition: transform 0.5s var(--dia-ease), background-color 0.3s ease, box-shadow 0.3s ease;
 }
 .dia-curseur.is-presse .dia-curseur__rond { transform: scale(calc(var(--s) * 0.82)); }
-.dia-curseur__mot {
-    position: absolute;
-    left: 0;
-    top: 0;
-    color: #fff;
-    font-size: 0.8125rem;
-    font-weight: 600;
-    letter-spacing: 0.01em;
-    white-space: nowrap;
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(0.6);
-    transition: opacity 0.2s ease, transform 0.5s var(--dia-ease);
+/* Sur ce qui se clique : disque terre cuite à 18 % cerclé d'un filet, le contenu reste lisible dessous.
+   Photos de la galerie et liens de réservation (data-curseur) : même disque, plus grand. Aucun texte. */
+.dia-curseur:is([data-etat='lien'], [data-etat='grand']) .dia-curseur__rond {
+    background: rgb(168 75 37 / 0.18);
+    box-shadow: inset 0 0 0 calc(1.2px / var(--s)) rgb(168 75 37 / 0.6);
 }
-.dia-curseur[data-etat='lien'] .dia-curseur__rond { --s: 0.46; background: rgb(168 75 37 / 0.2); }
-.dia-curseur[data-etat='mot'] .dia-curseur__rond { --s: 1; background: var(--dia-encre); }
-.dia-curseur[data-etat='mot'] .dia-curseur__mot { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.dia-curseur[data-etat='lien'] .dia-curseur__rond { --s: 0.46; }
+.dia-curseur[data-etat='grand'] .dia-curseur__rond { --s: 1; }
 
 html.dia-curseur-actif body,
-html.dia-curseur-actif :is(a, button, [role='button'], label, summary, [data-curseur]) { cursor: none; }
-/* Curseur natif conservé : champs, formulaires, carte (Leaflet garde sa main), zones marquées. */
-html.dia-curseur-actif :is(input, textarea, select, [contenteditable], .dia-panneau, [data-curseur-natif]) { cursor: auto; }
-html.dia-curseur-actif :is(.dia-panneau, [data-curseur-natif], .leaflet-container) :is(a, button, [role='button'], label, summary, select) { cursor: pointer; }
+html.dia-curseur-actif :is(a, button, [role='button'], label, summary, input, [data-curseur]) { cursor: none; }
+/* Curseur natif conservé : champs, listes, formulaires, carte (Leaflet garde sa main), fenêtres de dialogue,
+   zones marquées (même liste que ZONES_NATIVES du script). */
+html.dia-curseur-actif :is(input:not([type='checkbox'], [type='radio'], [type='submit'], [type='button'], [type='reset'], [type='image'], [type='range'], [type='color'], [type='file']), textarea, select, [contenteditable=''], [contenteditable='true'], .dia-panneau, [data-curseur-natif], iframe, dialog[open], [role='dialog'], [role='alertdialog']) { cursor: auto; }
+html.dia-curseur-actif :is(.dia-panneau, [data-curseur-natif], .leaflet-container, dialog[open], [role='dialog'], [role='alertdialog']) :is(a, button, [role='button'], label, summary, input:is([type='checkbox'], [type='radio'], [type='submit'], [type='button'])) { cursor: pointer; }
 
 
 /* ---------- Animations continues (CSS) ---------- */

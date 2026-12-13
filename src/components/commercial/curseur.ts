@@ -2,17 +2,21 @@
 //
 // Règles :
 //  - actif seulement avec une souris (pointer: fine, hover: hover) et sans préférence de mouvement réduit ;
-//  - le curseur natif n'est masqué que lorsque la classe html.curseur-actif est posée, donc après que
-//    ce script a tourné : sans JS ou en cas d'erreur, le curseur normal reste ;
-//  - le curseur natif reste sur le texte (titres, paragraphes) et les champs de formulaire : le rond
-//    s'efface alors pour laisser la barre de saisie ;
-//  - sur un lien ou un bouton, le rond grandit ; sur un élément portant data-curseur="Mot", il affiche
-//    ce mot (captures cliquables : « Voir »).
+//  - le curseur natif n'est masqué que lorsque la classe html.curseur-actif est posée, au premier mouvement
+//    de souris : sans JS, en cas d'erreur ou au doigt, le curseur normal reste ;
+//  - le curseur natif revient dans les champs, les listes déroulantes, les zones éditables, les iframes et
+//    les boîtes de dialogue (NATIF), ainsi que sur le texte courant (TEXTE) : le rond s'efface alors ;
+//  - sur un lien ou un bouton, le rond grandit et devient un disque rose transparent cerclé d'un filet ;
+//    sur un élément portant data-curseur (captures cliquables, vue 3D), il grandit davantage, toujours
+//    transparent. Aucun texte dans le curseur : la valeur de data-curseur est ignorée.
 //  - aucune boucle permanente : l'animation ne tourne que tant que le rond n'a pas rattrapé la souris.
+// Les listes ci-dessous doivent rester accordées avec les règles du curseur de commercial.css.
 
+const NATIF =
+	'input:not([type="checkbox"], [type="radio"], [type="submit"], [type="button"], [type="reset"], [type="image"], [type="range"], [type="color"], [type="file"]), textarea, select, [contenteditable=""], [contenteditable="true"], iframe, dialog[open], [role="dialog"], [role="alertdialog"], .leaflet-container';
 const INTERACTIF =
-	'a[href], button:not(:disabled), summary, label, select, [role="button"], input[type="checkbox"], input[type="radio"], input[type="submit"], [data-curseur]';
-const TEXTE = 'p, h1, h2, h3, h4, h5, h6, dd, dt, blockquote, figcaption, td, th, input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]), textarea, [contenteditable]';
+	'a[href], button:not(:disabled), summary, label, [role="button"], input, [data-curseur]';
+const TEXTE = 'p, h1, h2, h3, h4, h5, h6, dd, dt, blockquote, figcaption, td, th';
 
 export function initCurseur() {
 	const mq = window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
@@ -30,9 +34,6 @@ function demarrer(): () => void {
 	const rond = document.createElement('div');
 	rond.className = 'curseur';
 	rond.setAttribute('aria-hidden', 'true');
-	const mot = document.createElement('span');
-	mot.className = 'curseur-mot';
-	rond.append(mot);
 	document.body.append(rond);
 
 	let x = -100;
@@ -60,14 +61,13 @@ function demarrer(): () => void {
 	const etat = (cible: Element | null) => {
 		if (cible === cibleCourante) return;
 		cibleCourante = cible;
-		const interactif = cible?.closest(INTERACTIF) ?? null;
-		const motCible = interactif?.closest<HTMLElement>('[data-curseur]')?.dataset.curseur ?? '';
-		const texte = !interactif && !!cible?.closest(TEXTE);
-		const dialogue = !!cible?.closest('dialog[open]');
-		rond.classList.toggle('est-lien', !!interactif && !motCible);
-		rond.classList.toggle('est-mot', !!motCible);
-		rond.classList.toggle('est-cache', texte || dialogue);
-		if (motCible) mot.textContent = motCible;
+		const natif = !cible || !!cible.closest(NATIF);
+		const interactif = natif ? null : (cible?.closest(INTERACTIF) ?? null);
+		const grand = !!interactif?.closest('[data-curseur]');
+		const texte = !natif && !interactif && !!cible?.closest(TEXTE);
+		rond.classList.toggle('est-lien', !!interactif && !grand);
+		rond.classList.toggle('est-grand', grand);
+		rond.classList.toggle('est-cache', natif || texte);
 	};
 
 	const bouge = (e: PointerEvent) => {
@@ -80,6 +80,7 @@ function demarrer(): () => void {
 			cx = x;
 			cy = y;
 			rond.classList.add('est-visible');
+			racine.classList.add('curseur-actif');
 		}
 		etat(e.target as Element);
 		if (!frame) frame = requestAnimationFrame(tick);
@@ -107,7 +108,6 @@ function demarrer(): () => void {
 	window.addEventListener('pointerdown', appuie);
 	window.addEventListener('pointerup', relache);
 	window.addEventListener('scroll', defile, { passive: true });
-	racine.classList.add('curseur-actif');
 
 	return () => {
 		window.removeEventListener('pointermove', bouge);

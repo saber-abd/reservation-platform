@@ -262,7 +262,8 @@
 
 /* ---------- Curseur réticule (script du layout, souris et mouvement autorisé seulement) ----------
  * Quatre traits de 1 px autour du pointeur ; sur un élément cliquable ils se resserrent et pivotent
- * de 45°. Traits blancs à liseré sombre : lisibles sur le carbone, le rouge et le blanc. Le curseur natif n'est masqué que sous .pa-curseur-actif (posée par le script). */
+ * de 45° sur un disque rouge transparent. Traits blancs à liseré sombre : lisibles sur le carbone, le rouge et le blanc.
+ * Aucun texte. Le curseur natif n'est masqué que sous .pa-curseur-actif (posée par le script au premier mouvement de souris). */
 .pa-curseur { display: none; }
 .pa-curseur-actif .pa-curseur { display: block; position: fixed; left: 0; top: 0; z-index: 95; width: 0; height: 0; pointer-events: none; transform: translate3d(-100px, -100px, 0); }
 .pa-curseur__in { position: absolute; left: 0; top: 0; --e: 8px; --l: 9px; transition: transform 0.35s var(--pa-ease), opacity 0.2s ease; }
@@ -274,6 +275,10 @@
 .pa-curseur__in i:nth-child(2) { transform: translateX(var(--e)); }
 .pa-curseur__in i:nth-child(4) { transform: translateX(calc(-1 * (var(--e) + var(--l)))); }
 .pa-curseur.is-lien .pa-curseur__in { --e: 3px; --l: 7px; transform: rotate(45deg) scale(1.15); }
+/* Sur ce qui se clique : disque rouge à 20 % sous les traits, un peu estompés ; le contenu reste lisible dessous. */
+.pa-curseur__in::before { content: ''; position: absolute; left: -16px; top: -16px; width: 32px; height: 32px; border-radius: 50%; background: rgb(220 43 32 / 0.2); box-shadow: inset 0 0 0 1px rgb(220 43 32 / 0.5); opacity: 0; transform: scale(0.4); transition: transform 0.35s var(--pa-ease), opacity 0.2s ease; }
+.pa-curseur.is-lien .pa-curseur__in::before { opacity: 1; transform: scale(1); }
+.pa-curseur.is-lien .pa-curseur__in i { opacity: 0.85; }
 .pa-curseur.is-appui .pa-curseur__in { transform: rotate(45deg) scale(0.8); }
 .pa-curseur.is-cache .pa-curseur__in, .pa-curseur.is-hors .pa-curseur__in { opacity: 0; }
 
@@ -868,14 +873,19 @@
 
 } /* fin @layer components */
 
-/* Curseur natif masqué sous le réticule (hors couche : doit battre les utilitaires cursor-pointer des îlots). */
-.pa-curseur-actif, .pa-curseur-actif body, .pa-curseur-actif a, .pa-curseur-actif button, .pa-curseur-actif [role='button'], .pa-curseur-actif summary, .pa-curseur-actif label[for] { cursor: none; }
+/* Curseur natif masqué sous le réticule (hors couche : doit battre les utilitaires cursor-pointer des îlots).
+   Il revient sur le texte courant, les champs, les listes, les formulaires, la carte et les fenêtres de dialogue
+   (listes ZONES et TEXTE du script de PremiumLayout). */
+.pa-curseur-actif, .pa-curseur-actif body, .pa-curseur-actif a, .pa-curseur-actif button, .pa-curseur-actif [role='button'], .pa-curseur-actif summary, .pa-curseur-actif label { cursor: none; }
+/* Bandeau cookies (composant partagé, styles à portée plus spécifiques) : même règle. */
+.pa-curseur-actif #cookie-banner :is(button, label, label :not(input)) { cursor: none; }
 .pa-curseur-actif :is(p, li, dd, td, th, figcaption, blockquote) { cursor: auto; }
 .pa-curseur-actif :is(p, li, dd, td, th, figcaption, blockquote) a { cursor: none; }
-.pa-curseur-actif :is(input, textarea, [contenteditable]) { cursor: text; }
-.pa-curseur-actif :is(.pa-fiche, .pa-auth-shell__form, .leaflet-container) { cursor: auto; }
-.pa-curseur-actif :is(.pa-fiche, .pa-auth-shell__form, .leaflet-container) :is(a, button, select, label[for], [role='button']) { cursor: pointer; }
-.pa-curseur-actif :is(.pa-fiche, .pa-auth-shell__form) :is(input, textarea) { cursor: text; }
+.pa-curseur-actif :is(select, iframe, input) { cursor: auto; }
+.pa-curseur-actif :is(input:not([type='checkbox'], [type='radio'], [type='submit'], [type='button'], [type='reset'], [type='image'], [type='range'], [type='color'], [type='file']), textarea, [contenteditable=''], [contenteditable='true']) { cursor: text; }
+.pa-curseur-actif :is(.pa-fiche, .pa-auth-shell__form, .leaflet-container, dialog[open], [role='dialog'], [role='alertdialog']) { cursor: auto; }
+.pa-curseur-actif :is(.pa-fiche, .pa-auth-shell__form, .leaflet-container, dialog[open], [role='dialog'], [role='alertdialog']) :is(a, button, label, [role='button'], summary) { cursor: pointer; }
+.pa-curseur-actif :is(.pa-fiche, .pa-auth-shell__form, dialog[open], [role='dialog'], [role='alertdialog']) :is(input:not([type='checkbox'], [type='radio'], [type='submit'], [type='button'], [type='reset'], [type='image'], [type='range'], [type='color'], [type='file']), textarea) { cursor: text; }
 
 /* États de départ des titres découpés en lignes (hors couche : doivent battre les utilitaires). */
 .js [data-lines] .pa-line > span { transform: translateY(110%); }

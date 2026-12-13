@@ -96,34 +96,44 @@ const canonicalURL = new URL(Astro.url.pathname, siteConfig.url);
 				});
 
 				// Curseur réticule (souris seulement) : quatre traits fins qui se resserrent et pivotent sur ce qui
-				// se clique. Le curseur natif reste sur les champs, les formulaires et le texte courant ; sans ce
-				// script, rien n'est masqué (la classe pa-curseur-actif n'est posée qu'ici).
-				const curseur = document.querySelector<HTMLElement>('[data-curseur]');
+				// se clique, sur un disque rouge transparent (le contenu reste lisible dessous). Aucun texte.
+				// Le curseur natif revient sur les champs, les listes, les formulaires, la carte, les fenêtres de
+				// dialogue et le texte courant (le réticule s'efface alors). La classe pa-curseur-actif, qui masque
+				// le curseur natif, n'est posée qu'ici, au premier mouvement de souris : sans script, rien n'est masqué.
+				// Listes accordées avec les règles du curseur de premium.css.
+				const curseur = document.querySelector<HTMLElement>('.pa-curseur');
 				if (curseur && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-					const CLIQUABLE = 'a[href], button, [role="button"], summary, select, label[for], [data-magnetic]';
-					const NATIF = 'input, textarea, select, [contenteditable], .pa-fiche, .pa-auth-shell__form, .leaflet-container, p, li, dd, td, th, figcaption, blockquote';
-					document.documentElement.classList.add('pa-curseur-actif');
+					const CLIQUABLE = 'a[href], button, [role="button"], summary, label, [data-magnetic]';
+					const ZONES = 'input, textarea, select, [contenteditable=""], [contenteditable="true"], iframe, dialog[open], [role="dialog"], [role="alertdialog"], .pa-fiche, .pa-auth-shell__form, .leaflet-container';
+					const TEXTE = 'p, li, dd, td, th, figcaption, blockquote';
+					const racine = document.documentElement;
+					const analyser = (cible: Element | null) => {
+						const zone = !cible || cible.closest(ZONES);
+						const lien = zone ? null : cible?.closest(CLIQUABLE);
+						const texte = !zone && !lien && cible?.closest(TEXTE);
+						curseur.classList.toggle('is-lien', Boolean(lien));
+						curseur.classList.toggle('is-cache', Boolean(zone) || Boolean(texte));
+					};
 					document.addEventListener(
 						'pointermove',
 						(e) => {
 							if (e.pointerType !== 'mouse') return curseur.classList.add('is-hors');
+							if (!racine.classList.contains('pa-curseur-actif')) {
+								// Premier mouvement : le réticule apparaît, et seulement alors la flèche s'efface.
+								racine.classList.add('pa-curseur-actif');
+								analyser(e.target instanceof Element ? e.target : null);
+							}
 							curseur.classList.remove('is-hors');
 							curseur.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
 						},
 						{ passive: true },
 					);
 					document.addEventListener('pointerover', (e) => {
-						const cible = e.target instanceof Element ? e.target : null;
-						const lien = cible?.closest(CLIQUABLE);
-						const natif = cible?.closest(NATIF);
-						// Un lien dans un formulaire garde le curseur natif ; un lien dans un paragraphe prend le réticule.
-						const dansFormulaire = cible?.closest('.pa-fiche, .pa-auth-shell__form, .leaflet-container');
-						curseur.classList.toggle('is-lien', Boolean(lien) && !dansFormulaire);
-						curseur.classList.toggle('is-cache', Boolean(dansFormulaire) || (Boolean(natif) && !lien));
+						if (e.pointerType === 'mouse') analyser(e.target instanceof Element ? e.target : null);
 					});
 					document.addEventListener('pointerdown', () => curseur.classList.add('is-appui'));
 					document.addEventListener('pointerup', () => curseur.classList.remove('is-appui'));
-					document.documentElement.addEventListener('mouseleave', () => curseur.classList.add('is-hors'));
+					racine.addEventListener('mouseleave', () => curseur.classList.add('is-hors'));
 				}
 
 				// Boutons « magnétiques » : ils suivent un peu le pointeur (souris uniquement).

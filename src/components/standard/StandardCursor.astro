@@ -1,11 +1,14 @@
 ---
 /*
- * Curseur d'accompagnement : une tête de vis cruciforme (le motif du logo) qui suit le pointeur.
- * Le curseur natif n'est jamais masqué : ce repère s'ajoute à côté, avec un léger retard.
- * - sur un lien ou un bouton : il s'agrandit et tourne d'un quart de tour, comme une vis qu'on serre ;
- * - sur une ligne de la carte des prix : il devient un filet horizontal, une règle de lecture ;
- * - sur un champ de formulaire, la carte ou hors de la fenêtre : il disparaît.
- * Actif seulement avec un pointeur fin (souris) et sans préférence de mouvement réduit.
+ * Curseur « tête de vis » : une vis cruciforme (le motif du logo) qui remplace la flèche de la souris.
+ * - sur un lien ou un bouton : elle s'agrandit, tourne d'un quart de tour (comme une vis qu'on serre) et
+ *   se remplit d'un bleu très léger : le texte dessous reste lisible ;
+ * - sur une ligne de la carte des prix : elle devient un filet horizontal, une règle de lecture ;
+ * - dans un champ, une liste déroulante, la carte, une iframe ou une fenêtre de dialogue : elle disparaît
+ *   et le curseur natif revient (barre de saisie, main de la carte…) ; de même hors de la fenêtre.
+ * Le curseur natif n'est masqué que par la classe html.st-has-cursor, posée par ce script au premier
+ * mouvement de souris : sans script, avec un écran tactile ou en mouvement réduit, rien ne change.
+ * La liste ZONES_NATIVES doit rester identique à celle de standard.css (règles du curseur).
  */
 ---
 
@@ -17,11 +20,22 @@
 </div>
 
 <script>
+	const racine = document.documentElement;
 	const el = document.querySelector<HTMLElement>('.st-cursor');
-	const fin = window.matchMedia('(pointer: fine) and (prefers-reduced-motion: no-preference)');
+	const fin = window.matchMedia('(hover: hover) and (pointer: fine)');
+	const reduit = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-	if (el && fin.matches) {
-		document.documentElement.classList.add('st-has-cursor');
+	// Zones où le curseur natif revient (même liste que standard.css).
+	const ZONES_NATIVES =
+		'input:not([type="checkbox"], [type="radio"], [type="submit"], [type="button"], [type="reset"], [type="image"], [type="range"], [type="color"], [type="file"]), textarea, select, [contenteditable=""], [contenteditable="true"], .leaflet-container, iframe, dialog[open], [role="dialog"], [role="alertdialog"]';
+	const ETATS: [string, string][] = [
+		[ZONES_NATIVES, 'off'],
+		['.st-price', 'rule'],
+		['a[href], button, [role="button"], label, summary, input', 'link'],
+	];
+
+	if (el) {
+		let actif = false;
 		let x = -100;
 		let y = -100;
 		let cx = x;
@@ -35,34 +49,54 @@
 			raf = Math.abs(x - cx) + Math.abs(y - cy) > 0.3 ? requestAnimationFrame(tick) : 0;
 		};
 
-		const ETATS: [string, string][] = [
-			['input, textarea, select, [contenteditable], .leaflet-container, iframe', 'off'],
-			['.st-price', 'rule'],
-			['a, button, [role="button"], label[for], summary', 'link'],
-		];
-
-		document.addEventListener(
-			'pointermove',
-			(e) => {
-				if (e.pointerType !== 'mouse') return;
-				x = e.clientX;
-				y = e.clientY;
-				if (!el.dataset.visible) {
-					cx = x;
-					cy = y;
-					el.dataset.visible = 'true';
-				}
-				if (!raf) raf = requestAnimationFrame(tick);
-			},
-			{ passive: true },
-		);
-		document.addEventListener('pointerover', (e) => {
-			const cible = e.target as Element | null;
+		const analyser = (cible: Element | null) => {
 			const etat = ETATS.find(([sel]) => cible?.closest(sel));
-			el.dataset.state = etat ? etat[1] : '';
-		});
-		document.documentElement.addEventListener('pointerleave', () => {
+			el.dataset.state = cible ? (etat ? etat[1] : '') : 'off';
+		};
+
+		const bouger = (e: PointerEvent) => {
+			if (e.pointerType !== 'mouse') return;
+			x = e.clientX;
+			y = e.clientY;
+			if (!el.dataset.visible) {
+				// Première position connue : la vis apparaît sous la souris, et seulement alors la flèche s'efface.
+				cx = x;
+				cy = y;
+				el.dataset.visible = 'true';
+				racine.classList.add('st-has-cursor');
+				analyser(e.target as Element);
+			}
+			if (!raf) raf = requestAnimationFrame(tick);
+		};
+		const survoler = (e: PointerEvent) => {
+			if (e.pointerType === 'mouse') analyser(e.target as Element);
+		};
+		const sortir = () => {
 			delete el.dataset.visible;
-		});
+		};
+		// Après un défilement, l'élément sous la souris a changé sans qu'elle bouge.
+		const defiler = () => {
+			if (el.dataset.visible) analyser(document.elementFromPoint(x, y));
+		};
+
+		const activer = () => {
+			const doit = fin.matches && !reduit.matches;
+			if (doit === actif) return;
+			actif = doit;
+			const methode = actif ? 'addEventListener' : 'removeEventListener';
+			document[methode]('pointermove', bouger as EventListener, { passive: true } as AddEventListenerOptions);
+			document[methode]('pointerover', survoler as EventListener);
+			racine[methode]('pointerleave', sortir);
+			window[methode]('scroll', defiler, { passive: true } as AddEventListenerOptions);
+			if (!actif) {
+				cancelAnimationFrame(raf);
+				raf = 0;
+				sortir();
+				racine.classList.remove('st-has-cursor');
+			}
+		};
+		activer();
+		fin.addEventListener('change', activer);
+		reduit.addEventListener('change', activer);
 	}
 </script>
