@@ -157,6 +157,17 @@ Demande du propriétaire : finir tout ce qui s'était arrêté, puis tout mettre
 - Tailwind lit les `CLAUDE.md` de `src/components/<démo>/` via `@source` (sans effet notable) ; ajouter `@source not` si besoin.
 - Étape 6 : compte rendu au propriétaire (fait dans la conversation du 13/12).
 
+## Tour 4 (13 décembre 2026, EN COURS)
+
+Demandes du propriétaire : audit de la base, nouveau nom **AG2I** (Accompagnement, Gestion, Informatique et Infrastructure), logo, prix Standard 700 € HT / Premium 1 100 € HT / Diamant sur devis, TVA, page devis plus claire (notre prestation HT en gras, frais de fonctionnement à part), légende des captures de l'accueil retirée, curseurs (flèche native invisible sur Standard, plus de texte, survol semi-transparent), 3D de Premium allégée (une voiture à la place de la roue, fluide sur tout appareil), kit « nouveau client » (fiche client + procédure pour générer un site).
+
+**Fait**
+- Migration 0014 vérifiée appliquée. Audit : `supabase/migrations/0015_audit_securite.sql` écrite (NON appliquée : le MCP Supabase est en lecture seule ; le propriétaire la lance dans le SQL Editor). Code : `createAppointment` sans relecture (réservation sans compte cassée depuis juillet), `busy_slots` pour les créneaux pris (`ff13e86`).
+- Logo : projet Framer « AG2I · pistes de logo » (page de design « Pistes de logo AG2I ») : quatre piliers, socle, monogramme, relief (shader verre).
+
+**En cours (agents, travail non commité possible dans l'arbre)** : page commerciale AG2I + prix + devis (`src/pages/*.astro`, `components/commercial/`, `devis.json`, `devis.ts`, `marque.ts`, `Logo.astro`) ; curseurs (`curseur.ts`, `StandardCursor.astro`, CSS) ; 3D Premium (`components/premium/atelier-voiture.ts`) ; kit `Documentation/nouveau-client/`.
+À la reprise : `git status`, relire les diffs, finir chaque chantier, `npm run build`, Playwright complet, pousser.
+
 ## Direction artistique par chantier
 
 Règles communes, liste de ce qui « fait IA » et consignes de vérification : `brief-commun.md`.
