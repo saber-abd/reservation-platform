@@ -1,0 +1,410 @@
+---
+// Moment fort de l'accueil : une berline low-poly (three.js, atelier3d.ts) tourne sur un pont ciseaux
+// pendant le défilement d'une section épinglée ; quatre repères montrent les points d'intervention et la
+// liste à gauche suit l'étape. Bureau seulement (≥ 992 px, pointeur fin, mouvement autorisé, appareil
+// assez puissant) ; three n'est importé qu'à l'approche de la section. Partout ailleurs, et tant que la
+// 3D n'est pas prête : dessin technique SVG de la même voiture (atelier-voiture.ts) avec les repères
+// numérotés, et la liste complète des interventions.
+import type { Prestation } from './prestations';
+import { COTES, POINTS, ROUES, profilCaisse, profilPavillon, profilVitrage, type Point2 } from './atelier-voiture';
+
+interface Props {
+	numero?: string;
+	prestations?: Prestation[];
+}
+const { numero = '02', prestations = [] } = Astro.props;
+const basePath = '/demo-premium';
+
+// Prestation de la carte la plus proche de chaque intervention (Supabase ou liste de repli) : nom et prix
+// affichés tels quels, lien de réservation qui la présélectionne. Rien d'affiché si aucune ne correspond.
+const trouver = (motifs: RegExp[]) => {
+	for (const motif of motifs) {
+		const p = prestations.find((x) => motif.test(x.nom.toLowerCase()));
+		if (p) return p;
+	}
+	return undefined;
+};
+
+const interventions = [
+	{
+		titre: 'Pneus et freins',
+		texte: 'Usure des pneus mesurée au profondimètre à chaque passage sur le pont : le témoin légal est à 1,6 mm, on vous prévient dès 3 mm. Plaquettes remplacées sous 3 mm de garniture, disques mesurés au palmer.',
+		fiche: [['Pneus', 'Témoin à 1,6 mm'], ['Plaquettes', '3 mm au minimum']],
+		prestation: trouver([/plaquette|frein/, /pneu|montage|équilibr/]),
+	},
+	{
+		titre: 'Vidange et moteur',
+		texte: 'Huile et filtre remplacés selon le carnet du constructeur, niveaux complétés, courroie et durites contrôlées voiture levée. Les pièces remplacées vous sont montrées à la restitution.',
+		fiche: [['Huile', 'Norme du constructeur'], ['Contrôle', 'Fuites, courroie, durites']],
+		prestation: trouver([/vidange|huile/, /bilan|révision|revision|entretien/, /moteur/]),
+	},
+	{
+		titre: 'Diagnostic électronique',
+		texte: 'Lecture des calculateurs à la valise par la prise de diagnostic, relevé des codes défaut et essai routier. Vous repartez avec un compte rendu écrit.',
+		fiche: [['Prise', 'Sous la planche de bord'], ['Rendu', 'Compte rendu écrit']],
+		prestation: trouver([/diagnostic|électronique|electronique|valise/]),
+	},
+	{
+		titre: 'Carrosserie et finition',
+		texte: 'Tour du véhicule avec vous à l’arrivée : rayures et impacts sont notés. Lavage à la main, lustrage et protection de la peinture avant la restitution.',
+		fiche: [['État des lieux', 'À l’arrivée, avec vous'], ['Finition', 'Lavage, lustrage']],
+		prestation: trouver([/lustrage|céramique|ceramique|carrosserie|polissage/, /lavage|detailing|détailing/]),
+	},
+];
+const pad = (n: number) => String(n).padStart(2, '0');
+const reserver = (p?: Prestation) => `${basePath}/reservation${p?.id ? `?service=${p.id}` : ''}`;
+
+// ---------- Dessin technique de repli : vue de côté, 100 unités par mètre, y vers le bas ----------
+const BASE = 10; // la voiture repose sur les longerons du pont (0,10 m)
+const chemin = (pts: Point2[]) => 'M' + pts.map(([x, y]) => `${(x * 100).toFixed(1)} ${(-y * 100).toFixed(1)}`).join(' L') + ' Z';
+const caisse = chemin(profilCaisse());
+const vitrage = chemin(profilVitrage());
+const pavillon = chemin(profilPavillon().map(([x, y]) => [x, y - 0.06] as Point2));
+const roues = [ROUES.avant, ROUES.arriere].map((x) => ({ x: x * 100, y: -ROUES.rayon * 100 }));
+const branches = Array.from({ length: 5 }, (_, k) => {
+	const a = (k / 5) * Math.PI * 2 - Math.PI / 2;
+	return { x: (Math.cos(a) * 21).toFixed(1), y: (Math.sin(a) * 21).toFixed(1) };
+});
+// Repères : ancrage (projection de côté du point 3D), coude, numéro.
+const ancre = (i: number) => [POINTS[i].pos[0] * 100, -POINTS[i].pos[1] * 100 - BASE] as const;
+const reperes = [
+	{ a: ancre(0), c: [262, ancre(0)[1]], t: [270, ancre(0)[1] + 5.5], cote: 'start' },
+	{ a: ancre(1), c: [205, -168], t: [205, -176], cote: 'middle' },
+	{ a: ancre(2), c: [80, -168], t: [80, -176], cote: 'middle' },
+	{ a: ancre(3), c: [-205, -168], t: [-205, -176], cote: 'middle' },
+];
+const mm = (n: number) => new Intl.NumberFormat('fr-FR').format(n).replace(/ | /g, ' ');
+---
+
+<section class="pa-atelier" data-atelier data-mode="dessin" aria-labelledby="atelier-titre">
+	<div class="pa-atelier__sticky">
+		<div class="pa-wrap pa-atelier__in">
+			<div class="pa-atelier__tete">
+				<p class="pa-num"><b>{numero}</b> L’atelier</p>
+				<h2 id="atelier-titre" class="pa-h2 mt-5" data-lines>
+					<span class="pa-line"><span>Votre voiture au pont,</span></span>
+					<span class="pa-line"><span>point par point.</span></span>
+				</h2>
+				<p class="pa-text pa-atelier__chapo mt-5">
+					Chaque voiture passe sur le pont. Voici ce que le technicien contrôle, à partir de quand il vous
+					propose une intervention, et ce qu’elle coûte.
+				</p>
+				<p class="pa-tech pa-atelier__aide">Faites défiler : la voiture tourne sur le pont et chaque point d’intervention est décrit.</p>
+			</div>
+
+			<figure class="pa-atelier__scene">
+				<div class="pa-atelier__stage" data-atelier-stage>
+					<svg class="pa-atelier__dessin" viewBox="-300 -205 600 280" role="img" aria-label="Dessin de côté d'une berline posée sur un pont élévateur, avec quatre repères numérotés : roue avant, capot, planche de bord, aile arrière.">
+						<path d="M-292 0 H292" class="d-sol" />
+						<rect x="-175" y={-BASE} width="350" height="7" class="d-pont" />
+						<path d="M-120 -3 L120 -1 M-120 -1 L120 -3" class="d-ciseau" />
+						<g transform={`translate(0 ${-BASE})`}>
+							<path d={caisse} class="d-caisse" />
+							<path d={vitrage} class="d-vitrage" />
+							<path d={pavillon} class="d-caisse" />
+							<rect x="-23" y="-136" width="10" height="47" class="d-caisse" />
+							<path d="M-90 -22 H130" class="d-bas" />
+							<rect x="214" y="-66" width="9" height="8" class="d-feu" />
+							<rect x="-227" y="-82" width="8" height="8" class="d-rouge" />
+							{roues.map((r) => (
+								<g transform={`translate(${r.x} ${r.y})`}>
+									<circle r="34" class="d-pneu" />
+									<circle r="23" class="d-voile" />
+									<path d="M-13 -15 A20 20 0 0 1 9 -18" class="d-etrier" />
+									{branches.map((b) => <path d={`M0 0 L${b.x} ${b.y}`} class="d-branche" />)}
+									<circle r="5" class="d-moyeu" />
+								</g>
+							))}
+						</g>
+						{reperes.map((r, i) => (
+							<g class="d-repere" data-atelier-repere>
+								<path d={`M${r.a[0].toFixed(1)} ${r.a[1].toFixed(1)} L${r.c[0]} ${r.c[1]}`} />
+								<path d={`M${(r.a[0] - 5).toFixed(1)} ${r.a[1].toFixed(1)} h10 M${r.a[0].toFixed(1)} ${(r.a[1] - 5).toFixed(1)} v10`} class="d-viseur" />
+								<text x={r.t[0]} y={r.t[1]} text-anchor={r.cote}>{pad(i + 1)}</text>
+							</g>
+						))}
+						<g class="d-cote">
+							<path d={`M${ROUES.arriere * 100} 26 H${ROUES.avant * 100} M${ROUES.arriere * 100} 21 v10 M${ROUES.avant * 100} 21 v10`} />
+							<text x={((ROUES.avant + ROUES.arriere) / 2) * 100} y="44" text-anchor="middle">Empattement {mm(COTES.empattement)} mm</text>
+							<path d="M-222 56 H223 M-222 51 v10 M223 51 v10" />
+							<text x="0" y="72" text-anchor="middle">Longueur {mm(COTES.longueur)} mm</text>
+						</g>
+					</svg>
+					<canvas class="pa-atelier__canvas" data-atelier-canvas aria-hidden="true"></canvas>
+					<svg class="pa-atelier__liens" aria-hidden="true"><path data-atelier-trait /></svg>
+					{interventions.map((_, i) => (
+						<span class="pa-atelier__point" data-atelier-point aria-hidden="true"><b>{pad(i + 1)}</b></span>
+					))}
+					{interventions.map((x, i) => (
+						<div class="pa-atelier__bulle" data-atelier-bulle aria-hidden="true">
+							<p class="pa-atelier__bulle-n"><b>{pad(i + 1)}</b> sur {pad(interventions.length)}</p>
+							<p class="pa-atelier__bulle-titre">{x.titre}</p>
+							<p class="pa-atelier__bulle-texte">{x.texte}</p>
+							<dl>
+								{x.fiche.map(([k, v]) => (
+									<div><dt>{k}</dt><dd>{v}</dd></div>
+								))}
+								{x.prestation && (
+									<div class="pa-atelier__tarif"><dt>{x.prestation.nom}</dt><dd>{x.prestation.prix}</dd></div>
+								)}
+							</dl>
+						</div>
+					))}
+					<div class="pa-atelier__jauge" aria-hidden="true"><i data-atelier-jauge></i></div>
+				</div>
+				<figcaption class="pa-tech pa-atelier__legende">Berline sur pont ciseaux : quatre points d’intervention, repérés de 01 à 04.</figcaption>
+			</figure>
+
+			<div class="pa-atelier__suite">
+				<ol class="pa-atelier__etapes">
+					{interventions.map((x, i) => (
+						<li class="pa-atelier__etape" data-atelier-etape>
+							<span class="pa-atelier__n" aria-hidden="true">{pad(i + 1)}</span>
+							<div class="min-w-0">
+								<h3 class="pa-h3">{x.titre}</h3>
+								<div class="pa-atelier__detail">
+									<p>{x.texte}</p>
+									<dl>
+										{x.fiche.map(([k, v]) => (
+											<div><dt>{k}</dt><dd>{v}</dd></div>
+										))}
+									</dl>
+									{x.prestation && (
+										<a href={reserver(x.prestation)} class="pa-atelier__prix">
+											<span>{x.prestation.nom}</span>
+											<b>{x.prestation.prix}</b>
+										</a>
+									)}
+								</div>
+							</div>
+						</li>
+					))}
+				</ol>
+
+				<a href={`${basePath}/reservation`} class="pa-link pa-atelier__lien">
+					Réserver un passage à l’atelier
+					<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" /></svg>
+				</a>
+			</div>
+		</div>
+	</div>
+</section>
+
+<script>
+	import type { PointEcran, SceneAtelier } from '@/components/premium/atelier3d';
+
+	const section = document.querySelector<HTMLElement>('[data-atelier]');
+	const stage = section?.querySelector<HTMLElement>('[data-atelier-stage]');
+	const canvas = section?.querySelector<HTMLCanvasElement>('[data-atelier-canvas]');
+
+	if (section && stage && canvas) {
+		// Même condition que la règle CSS qui épingle la section.
+		const mq = window.matchMedia('(min-width: 992px) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+		const etapes = Array.from(section.querySelectorAll<HTMLElement>('[data-atelier-etape]'));
+		const bulles = Array.from(section.querySelectorAll<HTMLElement>('[data-atelier-bulle]'));
+		const reperes = Array.from(section.querySelectorAll<SVGGElement>('[data-atelier-repere]'));
+		const points = Array.from(section.querySelectorAll<HTMLElement>('[data-atelier-point]'));
+		const trait = section.querySelector<SVGPathElement>('[data-atelier-trait]');
+		const jauge = section.querySelector<HTMLElement>('[data-atelier-jauge]');
+
+		// Garde de performance, avant tout téléchargement : appareil modeste = dessin fixe.
+		const nav = navigator as Navigator & { deviceMemory?: number };
+		const modeste = (nav.hardwareConcurrency ?? 8) <= 4 || (nav.deviceMemory ?? 8) <= 4;
+
+		let progression = -1;
+		let etape = -1;
+		let scene: SceneAtelier | null = null;
+		let chargement = false;
+		let repli = modeste;
+		let visible = false;
+		let demande = 0;
+		// Géométrie mise en cache (lue au redimensionnement seulement, jamais pendant le défilement).
+		let haut = 0;
+		let course = 1;
+		let bulleX = 0;
+		let bulleY = 0;
+		// Surveillance en continu : intervalles entre deux rendus consécutifs.
+		let dernier = 0;
+		const intervalles: number[] = [];
+
+		const mediane = (xs: number[]) => {
+			const s = [...xs].sort((a, b) => a - b);
+			return s[Math.floor(s.length / 2)] ?? 0;
+		};
+
+		const choisirEtape = (i: number) => {
+			if (i === etape) return;
+			etape = i;
+			etapes.forEach((el, k) => el.classList.toggle('is-active', k === i));
+			bulles.forEach((el, k) => el.classList.toggle('is-active', k === i));
+			reperes.forEach((el, k) => el.classList.toggle('is-active', k === i));
+			points.forEach((el, k) => el.classList.toggle('is-active', k === i));
+		};
+
+		// Repères 3D : écriture de transform seulement ; trait de rappel vers la légende.
+		const placer = (pts: PointEcran[]) => {
+			pts.forEach((pt, k) => {
+				const el = points[k];
+				el.style.transform = `translate3d(${pt.x.toFixed(1)}px, ${pt.y.toFixed(1)}px, 0)`;
+				el.classList.toggle('is-cache', !pt.visible || !pt.face);
+			});
+			const pt = pts[etape];
+			if (!trait) return;
+			if (!pt || !pt.visible || !pt.face) {
+				trait.setAttribute('d', '');
+				return;
+			}
+			// Trait en équerre : horizontal depuis le repère, vertical, puis vers la légende.
+			const coude = Math.max(pt.x + 24, bulleX - 28);
+			trait.setAttribute('d', `M${(pt.x + 9).toFixed(1)} ${pt.y.toFixed(1)} H${coude.toFixed(1)} V${bulleY} H${bulleX}`);
+		};
+
+		const mesurer = () => {
+			const r = section.getBoundingClientRect();
+			haut = r.top + window.scrollY;
+			course = Math.max(1, section.offsetHeight - window.innerHeight);
+			const b = bulles[0];
+			if (b) {
+				bulleX = b.offsetLeft - 14;
+				bulleY = b.offsetTop + 34;
+			}
+			scene?.redimensionner();
+			progression = -1;
+			planifier();
+		};
+
+		// Au plus un calcul et un rendu par image : les événements scroll ne font que demander une image.
+		const image = (ts: number) => {
+			demande = 0;
+			if (!mq.matches) return;
+			const p = Math.min(1, Math.max(0, (window.scrollY - haut) / course));
+			if (p === progression) return;
+			progression = p;
+			choisirEtape(Math.min(etapes.length - 1, Math.floor(p * etapes.length)));
+			if (jauge) jauge.style.transform = `scaleX(${p})`;
+			if (scene && visible && !repli) {
+				placer(scene.poser(p));
+				if (dernier && ts - dernier < 120) {
+					intervalles.push(ts - dernier);
+					if (intervalles.length > 40) intervalles.shift();
+					if (intervalles.length === 40 && mediane(intervalles) > 30) basculer('lent');
+				}
+				dernier = ts;
+			}
+		};
+		function planifier() {
+			if (!demande && visible) demande = requestAnimationFrame(image);
+		}
+
+		const liberer = () => {
+			scene?.detruire();
+			scene = null;
+		};
+
+		// Bascule sans à-coup vers le dessin : fondu enchaîné, puis libération de la scène.
+		function basculer(raison: string) {
+			if (repli) return;
+			repli = true;
+			section!.dataset.mode = 'repli';
+			section!.dataset.repli = raison;
+			stage!.classList.remove('is-3d');
+			trait?.setAttribute('d', '');
+			window.setTimeout(liberer, 900);
+		}
+
+		// Rodage : 20 images rendues d'affilée pendant que le dessin est encore affiché.
+		// Médiane > 24 ms (ou > 48 ms dès la sixième image) : l'appareil est trop lent, on garde le dessin.
+		const roder = (s: SceneAtelier) =>
+			new Promise<boolean>((fin) => {
+				const t: number[] = [];
+				let prec = 0;
+				const tour = (ts: number) => {
+					if (document.hidden) return fin(true); // onglet masqué : mesure impossible, on fait confiance
+					s.poser(Math.max(0, progression));
+					if (prec) t.push(ts - prec);
+					prec = ts;
+					if (t.length >= 6 && mediane(t) > 48) return fin(false);
+					if (t.length >= 20) return fin(mediane(t) <= 24);
+					requestAnimationFrame(tour);
+				};
+				requestAnimationFrame(tour);
+			});
+
+		const charger = async () => {
+			if (chargement || scene || repli || !mq.matches) return;
+			chargement = true;
+			try {
+				const { creerSceneAtelier } = await import('@/components/premium/atelier3d');
+				if (!mq.matches || repli) return;
+				const s = await creerSceneAtelier(canvas);
+				if (!(await roder(s))) {
+					s.detruire();
+					section.dataset.mode = 'repli';
+					section.dataset.repli = 'rodage';
+					repli = true;
+					return;
+				}
+				scene = s;
+				section.dataset.mode = '3d';
+				stage.classList.add('is-3d');
+				progression = -1;
+				planifier();
+			} catch (e) {
+				// WebGL indisponible : le dessin SVG reste affiché.
+				section.dataset.mode = 'repli';
+				section.dataset.repli = 'webgl';
+				repli = true;
+				console.warn('Vue 3D indisponible, dessin conservé.', e);
+			} finally {
+				chargement = false;
+			}
+		};
+
+		if (modeste) {
+			section.dataset.mode = 'repli';
+			section.dataset.repli = 'appareil';
+		}
+
+		// Import de three quand la section arrive à moins d'un écran ; calcul et rendu seulement si elle est visible.
+		new IntersectionObserver(
+			(entrees) => {
+				if (entrees.some((e) => e.isIntersecting)) charger();
+			},
+			{ rootMargin: '100% 0px 100% 0px' },
+		).observe(section);
+		new IntersectionObserver((entrees) => {
+			visible = entrees.some((e) => e.isIntersecting);
+			dernier = 0;
+			if (visible) {
+				progression = -1;
+				planifier();
+			}
+		}).observe(section);
+
+		window.addEventListener('scroll', planifier, { passive: true });
+		// La hauteur de la page change quand les images au-dessus se chargent : on remesure.
+		new ResizeObserver(() => mesurer()).observe(document.body);
+		mesurer();
+		if (mq.matches) choisirEtape(0);
+
+		mq.addEventListener('change', () => {
+			if (mq.matches) {
+				mesurer();
+				charger();
+			} else {
+				liberer();
+				stage.classList.remove('is-3d');
+				[...etapes, ...bulles, ...reperes, ...points].forEach((el) => el.classList.remove('is-active'));
+				etape = -1;
+			}
+		});
+		window.addEventListener('pagehide', () => {
+			liberer();
+			stage.classList.remove('is-3d');
+		});
+		// Retour par l'historique (page restaurée depuis le cache) : on reconstruit la scène.
+		window.addEventListener('pageshow', (e) => {
+			if (e.persisted) charger();
+		});
+	}
+</script>

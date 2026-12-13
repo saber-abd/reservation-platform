@@ -554,71 +554,101 @@
     .js .pa-band .pa-band__pied { padding-block: 18px 22px; }
 }
 
-/* ---------- Freins et pneus : roue en 3D épinglée (AutoFrein + frein3d.ts) ----------
- * Par défaut (mobile, tablette, mouvement réduit, sans JS) : dessin SVG et liste complète des pièces.
- * Bureau à pointeur fin : section haute, bloc collant, canvas three, légende unique reliée par un trait. */
-.pa-frein { border-top: 1px solid var(--pa-filet); background: var(--pa-carbone); }
-.pa-frein__sticky { padding-block: clamp(72px, 10vw, 140px); }
-.pa-frein__in { display: grid; gap: 40px; }
-@media (min-width: 992px) { .pa-frein__in { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 4vw, 64px); align-items: start; } }
-.pa-frein__aide { display: none; }
-.pa-frein__etapes { margin-top: 32px; border-top: 1px solid var(--pa-filet); }
-.pa-frein__etape { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 4px 14px; padding-block: 20px; border-bottom: 1px solid var(--pa-filet); }
-.pa-frein__n { font-weight: 800; font-stretch: 118%; font-size: 1.45rem; line-height: 1.05; font-variant-numeric: tabular-nums; color: var(--pa-acier-sombre); transition: color 0.4s ease; }
-.pa-frein__detail p { margin-top: 8px; color: var(--pa-acier); max-width: 52ch; }
-.pa-frein__detail dl, .pa-frein__bulle dl { margin-top: 14px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 20px; }
-.pa-frein__detail dl > div, .pa-frein__bulle dl > div { border-top: 1px solid var(--pa-filet); padding-top: 8px; min-width: 0; }
-.pa-frein__detail dt, .pa-frein__bulle dt { font-stretch: 85%; font-size: 0.8125rem; color: var(--pa-acier); }
-.pa-frein__detail dd, .pa-frein__bulle dd { margin-top: 2px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.pa-frein__lien { margin-top: 28px; }
-.pa-frein__stage { position: relative; aspect-ratio: 300 / 262; }
-.pa-frein__dessin { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; transition: opacity 0.8s ease; }
-.pa-frein__dessin .d-gomme { fill: #1b1c1e; stroke: #4a4f55; stroke-width: 1; }
-.pa-frein__dessin .d-trait-sombre { fill: none; stroke: #2c2f33; stroke-width: 1; }
-.pa-frein__dessin .d-levre { fill: #2c2f33; stroke: #c9cdd1; stroke-width: 1.4; }
-.pa-frein__dessin .d-fut { fill: #111214; stroke: #3a3e43; stroke-width: 0.8; }
-.pa-frein__dessin .d-disque { fill: #6d7176; stroke: #9aa0a6; stroke-width: 0.8; }
-.pa-frein__dessin .d-strie { fill: none; stroke: #868b91; stroke-width: 0.4; }
-.pa-frein__dessin .d-trou { fill: #17181a; }
-.pa-frein__dessin .d-bol { fill: #46494e; stroke: #5c6066; stroke-width: 0.8; }
-.pa-frein__dessin .d-etrier { fill: var(--pa-rouge); stroke: #8f1a12; stroke-width: 0.8; }
-.pa-frein__dessin .d-branche { fill: #c4c8cc; stroke: #2c2f33; stroke-width: 0.7; stroke-linejoin: round; }
-.pa-frein__dessin .d-moyeu { fill: #34373b; stroke: #c4c8cc; stroke-width: 0.8; }
-.pa-frein__dessin .d-ecrou { fill: #d8dbde; }
-.pa-frein__dessin .d-cache { fill: #d2d5d8; }
-.pa-frein__dessin .d-repere path { fill: none; stroke: var(--pa-blanc); stroke-width: 0.7; }
-.pa-frein__dessin text { fill: var(--pa-blanc); font-size: 11px; font-weight: 800; font-stretch: 118%; font-variant-numeric: tabular-nums; }
-.pa-frein__dessin .d-cote path { fill: none; stroke: var(--pa-acier); stroke-width: 0.7; }
-.pa-frein__dessin .d-cote text { fill: var(--pa-acier); font-weight: 500; font-stretch: 85%; font-size: 9px; }
-.pa-frein__canvas, .pa-frein__liens, .pa-frein__bulle, .pa-frein__jauge { display: none; }
-.pa-frein__legende { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--pa-filet); }
+/* ---------- L'atelier : berline low-poly sur pont, épinglée (AutoAtelier + atelier3d.ts) ----------
+ * Par défaut (mobile, tablette, mouvement réduit, sans JS) : en-tête, dessin SVG de la voiture avec ses
+ * repères numérotés, puis liste complète des interventions.
+ * Bureau à pointeur fin : section haute, bloc collant, canvas three, repères projetés, légende unique.
+ * data-mode="repli" (appareil modeste, rodage trop lent, WebGL absent) : même mise en page, dessin fixe. */
+.pa-atelier { border-top: 1px solid var(--pa-filet); background: var(--pa-carbone); }
+.pa-atelier__sticky { padding-block: clamp(72px, 10vw, 140px); }
+.pa-atelier__in { display: grid; gap: 36px; grid-template-areas: "tete" "scene" "suite"; }
+@media (min-width: 992px) {
+    .pa-atelier__in { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-areas: "tete scene" "suite scene"; grid-template-rows: auto 1fr; gap: 0 clamp(32px, 4vw, 64px); align-items: start; }
+    .pa-atelier__suite { margin-top: 8px; }
+    /* Hors épinglage (mouvement réduit, tablette large) : le dessin reste en vue pendant la lecture de la liste. */
+    .pa-atelier__scene { position: sticky; top: calc(var(--pa-entete) + 24px); }
+}
+.pa-atelier__tete { grid-area: tete; }
+.pa-atelier__scene { grid-area: scene; min-width: 0; }
+.pa-atelier__suite { grid-area: suite; min-width: 0; }
+.pa-atelier__aide { display: none; }
+.pa-atelier__etapes { border-top: 1px solid var(--pa-filet); }
+.pa-atelier__etape { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 4px 14px; padding-block: 20px; border-bottom: 1px solid var(--pa-filet); }
+.pa-atelier__n { font-weight: 800; font-stretch: 118%; font-size: 1.45rem; line-height: 1.05; font-variant-numeric: tabular-nums; color: var(--pa-acier-sombre); transition: color 0.4s ease; }
+.pa-atelier__detail p { margin-top: 8px; color: var(--pa-acier); max-width: 56ch; }
+.pa-atelier__detail dl, .pa-atelier__bulle dl { margin-top: 14px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 20px; }
+.pa-atelier__detail dl > div, .pa-atelier__bulle dl > div { border-top: 1px solid var(--pa-filet); padding-top: 8px; min-width: 0; }
+.pa-atelier__detail dt, .pa-atelier__bulle dt { font-stretch: 85%; font-size: 0.8125rem; color: var(--pa-acier); }
+.pa-atelier__detail dd, .pa-atelier__bulle dd { margin-top: 2px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.pa-atelier__bulle .pa-atelier__tarif { grid-column: 1 / -1; }
+.pa-atelier__bulle .pa-atelier__tarif dd { color: var(--pa-blanc); font-size: 1.125rem; }
+.pa-atelier__prix { margin-top: 14px; display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 10px 0; border-top: 1px solid var(--pa-filet); border-bottom: 1px solid var(--pa-filet); color: var(--pa-blanc); transition: color 0.3s ease; }
+.pa-atelier__prix span { font-stretch: 85%; color: var(--pa-acier); }
+.pa-atelier__prix b { font-weight: 700; font-variant-numeric: tabular-nums; }
+.pa-atelier__prix:hover b, .pa-atelier__prix:focus-visible b { color: var(--pa-rouge); }
+.pa-atelier__lien { margin-top: 28px; }
+.pa-atelier__stage { position: relative; aspect-ratio: 600 / 280; }
+.pa-atelier__dessin { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; transition: opacity 0.8s ease; }
+.pa-atelier__dessin .d-sol { fill: none; stroke: var(--pa-filet); stroke-width: 1; }
+.pa-atelier__dessin .d-pont { fill: #45494f; }
+.pa-atelier__dessin .d-ciseau { fill: none; stroke: #45494f; stroke-width: 1.5; }
+.pa-atelier__dessin .d-caisse { fill: #e4e2db; stroke: #8d9097; stroke-width: 0.8; stroke-linejoin: round; }
+.pa-atelier__dessin .d-vitrage { fill: #23272c; stroke: #8d9097; stroke-width: 0.8; stroke-linejoin: round; }
+.pa-atelier__dessin .d-bas { fill: none; stroke: #2c2f34; stroke-width: 5; }
+.pa-atelier__dessin .d-feu { fill: #f4f3ee; stroke: #8d9097; stroke-width: 0.6; }
+.pa-atelier__dessin .d-rouge, .pa-atelier__dessin .d-etrier { fill: var(--pa-rouge); }
+.pa-atelier__dessin .d-etrier { fill: none; stroke: var(--pa-rouge); stroke-width: 6; }
+.pa-atelier__dessin .d-pneu { fill: #18191b; stroke: #4a4f55; stroke-width: 1; }
+.pa-atelier__dessin .d-voile { fill: #2c2f34; stroke: #b9bdc2; stroke-width: 2; }
+.pa-atelier__dessin .d-branche { fill: none; stroke: #b9bdc2; stroke-width: 4; stroke-linecap: round; }
+.pa-atelier__dessin .d-moyeu { fill: #b9bdc2; }
+.pa-atelier__dessin .d-repere path { fill: none; stroke: var(--pa-acier); stroke-width: 1; }
+.pa-atelier__dessin .d-repere .d-viseur { stroke: var(--pa-blanc); stroke-width: 1.4; }
+.pa-atelier__dessin .d-repere text { fill: var(--pa-blanc); font-size: 18px; font-weight: 800; font-stretch: 118%; font-variant-numeric: tabular-nums; transition: fill 0.3s ease; }
+.pa-atelier__dessin .d-repere.is-active text { fill: var(--pa-rouge); }
+.pa-atelier__dessin .d-repere.is-active .d-viseur { stroke: var(--pa-rouge); }
+.pa-atelier__dessin .d-cote path { fill: none; stroke: var(--pa-acier); stroke-width: 0.8; }
+.pa-atelier__dessin .d-cote text { fill: var(--pa-acier); font-weight: 500; font-stretch: 85%; font-size: 12px; }
+.pa-atelier__canvas, .pa-atelier__liens, .pa-atelier__point, .pa-atelier__bulle, .pa-atelier__jauge { display: none; }
+.pa-atelier__legende { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--pa-filet); }
 
 @media (min-width: 992px) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    .js .pa-frein { height: 420svh; }
-    .js .pa-frein .pa-frein__sticky { position: sticky; top: 0; height: 100svh; padding-block: calc(var(--pa-entete) + 20px) 28px; overflow: hidden; display: flex; }
-    .js .pa-frein .pa-frein__in { flex: 1 1 auto; min-height: 0; align-items: stretch; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); }
-    .js .pa-frein .pa-h2 { font-size: clamp(1.85rem, 3.3vw, 3.1rem); }
-    .js .pa-frein .pa-frein__texte { display: flex; flex-direction: column; min-height: 0; }
-    .js .pa-frein .pa-frein__aide { display: block; margin-top: 18px; }
-    .js .pa-frein .pa-frein__etapes { margin-top: auto; }
-    .js .pa-frein .pa-frein__etape { padding-block: 14px; opacity: 0.45; transition: opacity 0.4s ease; }
-    .js .pa-frein .pa-frein__etape.is-active { opacity: 1; }
-    .js .pa-frein .pa-frein__etape.is-active .pa-frein__n { color: var(--pa-rouge); }
-    .js .pa-frein .pa-frein__detail { display: none; }
-    .js .pa-frein .pa-frein__lien { margin-top: 22px; align-self: flex-start; }
-    .js .pa-frein .pa-frein__scene { display: flex; flex-direction: column; min-height: 0; }
-    .js .pa-frein .pa-frein__stage { aspect-ratio: auto; flex: 1 1 auto; min-height: 0; }
-    .js .pa-frein .pa-frein__dessin { width: 62%; left: 2%; }
-    .js .pa-frein .pa-frein__canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.8s ease; }
-    .js .pa-frein .is-3d .pa-frein__canvas { opacity: 1; }
-    .js .pa-frein .is-3d .pa-frein__dessin { opacity: 0; }
-    .js .pa-frein .pa-frein__liens { display: block; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-    .js .pa-frein .pa-frein__liens path { fill: none; stroke: var(--pa-blanc); stroke-width: 1; }
-    .js .pa-frein .pa-frein__bulle {
+    .js .pa-atelier { height: 420svh; }
+    .js .pa-atelier .pa-atelier__sticky { position: sticky; top: 0; height: 100svh; padding-block: calc(var(--pa-entete) + 20px) 28px; overflow: hidden; display: flex; }
+    .js .pa-atelier .pa-atelier__in { flex: 1 1 auto; min-height: 0; align-items: stretch; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); }
+    .js .pa-atelier .pa-h2 { font-size: clamp(1.85rem, 3.3vw, 3.1rem); }
+    .js .pa-atelier .pa-atelier__aide { display: block; margin-top: 18px; }
+    .js .pa-atelier .pa-atelier__suite { display: flex; flex-direction: column; justify-content: flex-end; min-height: 0; }
+    .js .pa-atelier .pa-atelier__etape { padding-block: 14px; opacity: 0.45; transition: opacity 0.4s ease; }
+    .js .pa-atelier .pa-atelier__etape.is-active { opacity: 1; }
+    .js .pa-atelier .pa-atelier__etape.is-active .pa-atelier__n { color: var(--pa-rouge); }
+    .js .pa-atelier .pa-atelier__detail { display: none; }
+    .js .pa-atelier .pa-atelier__lien { margin-top: 22px; align-self: flex-start; }
+    .js .pa-atelier .pa-atelier__scene { position: relative; top: auto; display: flex; flex-direction: column; min-height: 0; height: 100%; }
+    .js .pa-atelier .pa-atelier__stage { aspect-ratio: auto; flex: 1 1 auto; min-height: 0; }
+    .js .pa-atelier .pa-atelier__dessin { width: 64%; left: 0; }
+    .js .pa-atelier .pa-atelier__canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.8s ease; }
+    .js .pa-atelier .is-3d .pa-atelier__canvas { opacity: 1; }
+    .js .pa-atelier .is-3d .pa-atelier__dessin { opacity: 0; }
+    .js .pa-atelier .pa-atelier__liens { display: block; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; opacity: 0; transition: opacity 0.6s ease; }
+    .js .pa-atelier .is-3d .pa-atelier__liens { opacity: 1; }
+    .js .pa-atelier .pa-atelier__liens path { fill: none; stroke: var(--pa-blanc); stroke-width: 1; }
+    /* Repère projeté : viseur fin et numéro, sans pastille. */
+    .js .pa-atelier .pa-atelier__point { display: block; position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+    .js .pa-atelier .is-3d .pa-atelier__point { opacity: 0.55; }
+    .js .pa-atelier .is-3d .pa-atelier__point.is-active { opacity: 1; }
+    .js .pa-atelier .is-3d .pa-atelier__point.is-cache { opacity: 0; }
+    .pa-atelier__point::before, .pa-atelier__point::after { content: ""; position: absolute; background: var(--pa-blanc); }
+    .pa-atelier__point::before { left: -8px; top: -0.5px; width: 16px; height: 1px; }
+    .pa-atelier__point::after { left: -0.5px; top: -8px; width: 1px; height: 16px; }
+    .pa-atelier__point b { position: absolute; left: 8px; bottom: 6px; font-weight: 800; font-stretch: 118%; font-size: 0.9375rem; line-height: 1; font-variant-numeric: tabular-nums; color: var(--pa-blanc); }
+    .pa-atelier__point.is-active::before, .pa-atelier__point.is-active::after { background: var(--pa-rouge); }
+    .pa-atelier__point.is-active b { color: var(--pa-rouge); font-size: 1.25rem; }
+    .js .pa-atelier .pa-atelier__bulle {
         display: block;
         position: absolute;
         right: 0;
-        top: 8%;
+        top: 6%;
         width: min(300px, 33%);
         padding: 4px 0 0 18px;
         border-left: 1px solid var(--pa-filet);
@@ -627,16 +657,16 @@
         transition: opacity 0.35s ease, transform 0.6s var(--pa-ease);
         pointer-events: none;
     }
-    .js .pa-frein .pa-frein__bulle.is-active { opacity: 1; transform: none; transition-delay: 0.08s; }
-    .pa-frein__bulle-n { font-stretch: 85%; font-size: 0.875rem; color: var(--pa-acier); }
-    .pa-frein__bulle-n b { font-weight: 800; font-stretch: 118%; font-size: 1.6rem; letter-spacing: -0.02em; color: var(--pa-rouge); margin-right: 6px; }
-    .pa-frein__bulle-titre { margin-top: 6px; font-weight: 800; font-stretch: 120%; text-transform: uppercase; letter-spacing: -0.01em; font-size: 1.5rem; line-height: 1; }
-    .pa-frein__bulle-texte { margin-top: 12px; color: #c3c6c9; font-size: 0.9375rem; line-height: 1.5; }
-    .js .pa-frein .pa-frein__jauge { display: block; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--pa-filet); }
-    .pa-frein__jauge i { display: block; height: 100%; background: var(--pa-rouge); transform: scaleX(0); transform-origin: 0 50%; }
+    .js .pa-atelier .pa-atelier__bulle.is-active { opacity: 1; transform: none; transition-delay: 0.08s; }
+    .pa-atelier__bulle-n { font-stretch: 85%; font-size: 0.875rem; color: var(--pa-acier); }
+    .pa-atelier__bulle-n b { font-weight: 800; font-stretch: 118%; font-size: 1.6rem; letter-spacing: -0.02em; color: var(--pa-rouge); margin-right: 6px; }
+    .pa-atelier__bulle-titre { margin-top: 6px; font-weight: 800; font-stretch: 120%; text-transform: uppercase; letter-spacing: -0.01em; font-size: 1.5rem; line-height: 1; }
+    .pa-atelier__bulle-texte { margin-top: 12px; color: #c3c6c9; font-size: 0.9375rem; line-height: 1.5; }
+    .js .pa-atelier .pa-atelier__jauge { display: block; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--pa-filet); }
+    .pa-atelier__jauge i { display: block; height: 100%; background: var(--pa-rouge); transform: scaleX(0); transform-origin: 0 50%; }
 }
 @media (min-width: 992px) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (max-height: 820px) {
-    .js .pa-frein .pa-frein__chapo { display: none; }
+    .js .pa-atelier .pa-atelier__chapo { display: none; }
 }
 
 /* ---------- Déroulé d'une intervention ---------- */
