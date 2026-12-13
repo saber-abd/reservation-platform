@@ -40,7 +40,7 @@
 ## Stockage et événements
 
 - `localStorage` `preferred_demo` et `sessionStorage` `oauth_demo_redirect` (écrits par `src/lib/auth.ts`) décident de la démo de destination.
-- `CommercialOAuthCallback` et `CommercialCompleteProfileForm` écrivent des clés `diamant_…` (`diamant_client_email`, `diamant_client_emails`, `diamant_client_avatar`, `diamant_pref_<id>`), quelle que soit la démo d'origine. Aucun événement `window` propre.
+- `CommercialOAuthCallback` et `CommercialCompleteProfileForm` écrivent les clés de la démo d'origine (`prefixeDemo()` : `<démo>_client_email`, `<démo>_client_emails`, `<démo>_client_avatar`, `<démo>_pref_<id>`, `diamant` par défaut), comme la connexion de cette démo. Avant le 13/12/2026 elles étaient toujours en `diamant_…` (reste de l'authentification commune). `enrollClientInDemo` (`src/lib/queries.ts`) écrit en plus `diamant_client_emails` pour toutes les démos. Aucun événement `window` propre.
 
 ## Tests
 
@@ -50,4 +50,4 @@
 
 - Une page dans un nouveau sous-dossier de `src/pages/` (hors `galerie/`) n'a pas de `@source` : ses classes Tailwind ne seront pas générées.
 - Les pages galerie ont gardé leur structure d'avant la refonte (choix du propriétaire) ; certains commentaires HTML (« Glassmorphism ») sont des restes.
-- L'écran « Finaliser votre compte » n'a jamais été vu en vrai (retour Google nécessaire).
+- L'écran « Finaliser votre compte » n'a été vu qu'avec le faux backend (session client simulée sur `/connexion`, `oauth_demo_redirect` posé, fiche client renvoyée sans téléphone) : jamais avec un vrai retour Google.

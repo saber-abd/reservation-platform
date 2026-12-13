@@ -21,6 +21,7 @@
 
 - Site : `Auto*.astro` (sections de l'accueil), `frein3d.ts`, `prestations.ts`, `PremiumHeader`, `PremiumHeaderAuthButton.tsx`, `PremiumFooter`, `PremiumPageHead`, `PremiumPicture` (AVIF + WebP, `srcset`), `PremiumCta`, `PremiumMap`, `PremiumLegalPage`, `PremiumReservationForm.tsx`.
 - `auth/`, `client/` (nav, rendez-vous, fidélité, messages, profil), `dashboard/` (nav, rendez-vous, disponibilités, clients, prestations, statistiques, profil, `categories.ts` : Diagnostic, Entretien, Freinage, Pneus, Carrosserie, Esthétique, Autre).
+- Logique commune avec Diamant dans `src/lib/` (voir `Documentation/architecture_par_demo.md`) : `useHeaderUser.ts` (en-tête), `useReservation.ts` (réservation), `useConnexion.ts` (connexion) ; les composants Premium n'en gardent que le rendu. Un changement de logique dans ces fichiers touche aussi Diamant.
 - `dashboard/kit/` : `Base.tsx` (en-tête, statut, squelettes, états vides, chiffres `@number-flow/react`), `Interactive.tsx` (jauge, onglets, panneau latéral, menu d'actions), `WeekAgenda.tsx` (agenda de la semaine en grille), `dates.ts`. `ui/` : messagerie, avatars, recadrage, `TimePicker`, `PremiumToaster` (sonner).
 
 ## Layouts et CSS
@@ -40,7 +41,7 @@
 ## Stockage et événements
 
 - `localStorage` : `premium_client_email`, `premium_client_emails`, `premium_client_avatar`, `premium_pref_<id>`, `premium_dash_sidebar` (`replie` / `ouvert`), `premium_conversations_meta`, `premium_messages_<pro>_<client>`.
-- Événements `window` : `premium:new-message` (messagerie), `premium:avatar-changed` (écouté par l'en-tête, émis nulle part aujourd'hui).
+- Événements `window` : `premium:new-message` (messagerie), `premium:avatar-changed` (`detail: { avatarUrl }`, émis par le profil client et le profil pro après enregistrement de l'avatar, écouté par l'en-tête ; le profil client met aussi à jour `premium_client_avatar`).
 - Images : `public/images/premium/` (sources dans `SOURCES.md`), `avatars/` au style de la démo.
 
 ## Tests

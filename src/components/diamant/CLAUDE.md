@@ -32,6 +32,7 @@
 ## Tableau de bord et espace client
 
 - Raccourcis : `Ctrl+K` (palette : pages et clients indexés), `G` puis une lettre en moins d'une seconde (A, P, C, M, R, S, T, D, F : voir `pagesPro.ts`), `[` replie la barre latérale.
+- Logique commune avec Premium dans `src/lib/` (voir `Documentation/architecture_par_demo.md`) : `useHeaderUser.ts` (`DiamantHeaderAuthButton`), `useReservation.ts` (`DiamantReservationForm`), `useConnexion.ts` (`DiamantLoginForm`, qui ajoute le bouton du compte de démonstration) ; les composants Diamant n'en gardent que le rendu. Un changement de logique dans ces fichiers touche aussi Premium.
 - Kit `dashboard/kit/` : `primitives.tsx`, `DiamantPageHead.astro`, `notifier.ts` (toasts), `lectureSeule.ts`, `periode.ts` (7 jours, 30 jours, 12 mois, plage libre), `indexClients.ts`.
 - Rôles admin / employé / démo depuis `my_pro_context()` (`src/lib/permissions.ts`). Démo : tout visible, rien de modifiable (RLS + `isRoleReadOnly()`), messagerie bloquée. Sans session, `DiamantDashboardNav` renvoie vers la connexion (côté navigateur).
 - Données de démonstration (`src/lib/diamantDemoData.ts`) : les clients fictifs `DEMO_DIAMANT_CLIENTS` sont toujours ajoutés à la clientèle ; des rendez-vous générés remplacent la base quand elle n'en a aucun (`periode.ts`, vue d'ensemble).
@@ -50,5 +51,6 @@
 
 - Six à dix ScrollTrigger par page au plus ; ne jamais animer l'élément épinglé, seulement ses enfants ; garder `overflow-x: clip` (un `hidden` casse l'épinglage).
 - `DiamantMessenger` est en `client:only="react"`.
+- `DiamantHeaderAuthButton` a deux instances : la prop `dansMenu` (menu mobile) ouvre le menu du compte dans le flux, sinon il flotterait sur « Retour au portfolio » et serait coupé par le menu (`overflow: hidden`).
 - Catégories : les anciennes valeurs « Hommes » / « Enfants » restent affichées et marquées (`dashboard/categories.ts`).
 - Deux fiches clients en base ont encore une adresse Dicebear dans `avatar_url`, filtrée par `DiamantAvatarPicker.tsx`. Les photos importées sont stockées en data URL dans `avatar_url`.
