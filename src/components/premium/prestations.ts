@@ -2,6 +2,7 @@
 // Chargées depuis Supabase côté serveur quand la base répond ; sinon, repli sur
 // la liste ci-dessous (mêmes prestations que la démo d'origine).
 import { getPrimaryProfessional, getServices } from '@/lib/queries';
+import { formatEuros } from '@/lib/money';
 
 export interface Prestation {
 	/** Identifiant Supabase : présélectionne la prestation dans le formulaire de réservation. */
@@ -96,7 +97,8 @@ function formatDuree(minutes: number): string {
 
 function formatPrix(prix: number): string {
 	if (!prix) return 'Sur devis';
-	return `${new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 }).format(prix)} €`;
+	// « 89,50 € » avec ses centimes, « 129 € » s'il est rond.
+	return formatEuros(prix);
 }
 
 function delai<T>(promesse: Promise<T>, ms: number): Promise<T> {
