@@ -265,6 +265,15 @@ export async function mockSupabase(page: Page, { demo, role = 'anonyme', proRole
 					: null);
 			}
 			if (rpc === 'get_ban_status') return json(route, null);
+			if (rpc === 'busy_slots') {
+				// Même réponse que la fonction SQL de la migration 0015 : heures prises, sans donnée client.
+				const a = (req.postDataJSON?.() ?? {}) as Record<string, string>;
+				const from = Date.parse(a.p_from), to = Date.parse(a.p_to);
+				return json(route, (db.appointments ?? [])
+					.filter((r) => r.professional_id === a.p_professional && r.status !== 'cancelled')
+					.filter((r) => { const t = Date.parse(String(r.start_time)); return t >= from && t <= to; })
+					.map((r) => ({ id: r.id, start_time: r.start_time, end_time: r.end_time })));
+			}
 			writes.push({ method: 'RPC', table: rpc, body: req.postDataJSON?.() ?? null });
 			return json(route, null);
 		}

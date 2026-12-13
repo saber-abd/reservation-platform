@@ -241,13 +241,21 @@ export async function createAppointment(appointment: {
 	if (new Date(appointment.start_time) <= new Date()) {
 		throw new Error("Impossible de réserver un créneau déjà passé.");
 	}
-	const { data, error } = await supabase
-		.from('appointments')
-		.insert({ ...appointment, client_name: clampName(appointment.client_name), tag_bd: tag })
-		.select()
-		.single();
-	if (error) throw error;
-	return data as Appointment;
+	// Identifiant créé ici et insertion sans relecture : un visiteur sans compte n'a pas le droit
+	// de relire un rendez-vous (RLS), et un INSERT … RETURNING refusé annulerait toute la réservation.
+	const row = {
+		...appointment,
+		id: crypto.randomUUID(),
+		client_name: clampName(appointment.client_name),
+		tag_bd: tag,
+		status: 'pending' as const,
+	};
+	const { error } = await supabase.from('appointments').insert(row);
+	if (error) {
+		if (error.code === '23P01') throw new Error('Ce créneau vient d’être réservé. Choisissez-en un autre.');
+		throw error;
+	}
+	return { ...row, created_at: new Date().toISOString() } as Appointment;
 }
 
 export async function getAppointmentsForProfessional(
@@ -266,8 +274,21 @@ export async function getAppointmentsForProfessional(
 	})[];
 }
 
-export async function getAppointmentsForDate(professionalId: string, date: string, tag = getDemoTag()): Promise<Appointment[]> {
+/** Créneaux occupés d'une journée (identifiant, début, fin), pour le calcul des disponibilités. */
+export type BusySlot = Pick<Appointment, 'id' | 'start_time' | 'end_time'>;
+
+export async function getAppointmentsForDate(professionalId: string, date: string, tag = getDemoTag()): Promise<BusySlot[]> {
 	if (isPreviewMode()) return getPreviewData().appointments.filter((a) => new Date(a.start_time).toLocaleDateString('sv') === date && a.status !== 'cancelled');
+	// busy_slots (migration 0015) renvoie les heures prises de tous les clients, sans donnée personnelle :
+	// la RLS ne laisse voir à un visiteur ou à un client que ses propres rendez-vous.
+	const busy = await supabase.rpc('busy_slots', {
+		p_professional: professionalId,
+		p_tag: tag,
+		p_from: `${date}T00:00:00`,
+		p_to: `${date}T23:59:59`,
+	});
+	if (!busy.error && Array.isArray(busy.data)) return busy.data as BusySlot[];
+	// Migration 0015 non appliquée : lecture directe (complète seulement pour l'équipe).
 	const { data, error } = await supabase
 		.from('appointments')
 		.select('*')
