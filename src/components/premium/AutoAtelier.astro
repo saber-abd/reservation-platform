@@ -223,8 +223,10 @@ const mm = (n: number) => new Intl.NumberFormat('fr-FR').format(n).replace(/ |
 		let course = 1;
 		let bulleX = 0;
 		let bulleY = 0;
-		// Surveillance en continu : intervalles entre deux rendus consécutifs.
+		// Surveillance pendant le défilement : intervalles entre deux rendus consécutifs. Le rodage (plus bas)
+		// mesure la scène seule, page au repos ; ici on voit le coût réel (défilement lissé, reste de la page).
 		let dernier = 0;
+		let mesurees = 0;
 		const intervalles: number[] = [];
 
 		const mediane = (xs: number[]) => {
@@ -287,7 +289,12 @@ const mm = (n: number) => new Intl.NumberFormat('fr-FR').format(n).replace(/ |
 				if (dernier && ts - dernier < 120) {
 					intervalles.push(ts - dernier);
 					if (intervalles.length > 40) intervalles.shift();
-					if (intervalles.length === 40 && mediane(intervalles) > 30) basculer('lent');
+					mesurees++;
+					// 20 premières images en défilement : médiane > 24 ms, repli. Ensuite, sur les 40 dernières :
+					// médiane > 30 ms (l'appareil ralentit en cours de route : batterie, autre onglet).
+					if (mesurees === 20) section.dataset.cadence = mediane(intervalles).toFixed(1);
+					if ((mesurees === 20 && mediane(intervalles) > 24) || (intervalles.length === 40 && mediane(intervalles) > 30))
+						basculer('lent');
 				}
 				dernier = ts;
 			}
@@ -345,7 +352,16 @@ const mm = (n: number) => new Intl.NumberFormat('fr-FR').format(n).replace(/ |
 				// Démarrage quand le fil principal est au repos : on mesure la scène, pas le chargement de la page.
 				attendre(() => requestAnimationFrame(tour));
 			});
-		const roder = async (s: SceneAtelier) => (await mesurerRodage(s)) <= 24 || (await mesurerRodage(s)) <= 24;
+		const roder = async (s: SceneAtelier) => {
+			// Canvas à peine opaque pendant la mesure : invisible, mais composé comme il le sera (à opacité 0,
+			// le navigateur ne le dessine pas et la mesure serait trop optimiste).
+			canvas.style.opacity = '0.01';
+			try {
+				return (await mesurerRodage(s)) <= 24 || (await mesurerRodage(s)) <= 24;
+			} finally {
+				canvas.style.opacity = '';
+			}
+		};
 
 		const charger = async () => {
 			if (chargement || scene || repli || !mq.matches) return;

@@ -3,7 +3,7 @@
 // le dessin SVG de repli : atelier-voiture.ts), aucun fichier 3D téléchargé.
 //
 // Budget de performance (voir src/components/premium/CLAUDE.md) :
-// - environ 2 000 triangles et 10 appels de dessin : la voiture est fusionnée par matière, le pont est un
+// - 2 830 triangles et 11 appels de dessin par image : la voiture est fusionnée par matière, le pont est un
 //   seul InstancedMesh ;
 // - matériaux Lambert sans carte d'environnement, une lumière hémisphérique et une directionnelle, pas de
 //   tone mapping ni d'ombre temps réel (ombre de contact en texture) ;
@@ -246,13 +246,15 @@ export async function creerSceneAtelier(canvas: HTMLCanvasElement): Promise<Scen
 	};
 
 	// ---------- Plateau tournant, filets de repère, ombre de contact ----------
+	// Rayon juste supérieur à la demi-diagonale de la voiture (2,40 m) : le cadrage reste serré.
+	const RAYON = 2.6;
 	const plateau = new THREE.Group();
-	const sol = new THREE.Mesh(new THREE.CylinderGeometry(2.9, 2.9, SOL, 40), m.sol);
+	const sol = new THREE.Mesh(new THREE.CylinderGeometry(RAYON, RAYON, SOL, 40), m.sol);
 	sol.position.y = SOL / 2;
-	const graduations: THREE.BufferGeometry[] = [new THREE.RingGeometry(2.7, 2.73, 48).rotateX(-Math.PI / 2)];
+	const graduations: THREE.BufferGeometry[] = [new THREE.RingGeometry(RAYON - 0.18, RAYON - 0.15, 48).rotateX(-Math.PI / 2)];
 	for (let k = 0; k < 36; k++) {
 		const long = k % 9 === 0 ? 0.22 : 0.1;
-		graduations.push(new THREE.PlaneGeometry(0.025, long).rotateX(-Math.PI / 2).translate(0, 0, 2.7 - long / 2).rotateY((k / 36) * Math.PI * 2));
+		graduations.push(new THREE.PlaneGeometry(0.025, long).rotateX(-Math.PI / 2).translate(0, 0, RAYON - 0.18 - long / 2).rotateY((k / 36) * Math.PI * 2));
 	}
 	const filets = new THREE.Mesh(fusion(graduations), m.filet);
 	filets.position.y = SOL + 0.002;
@@ -291,11 +293,11 @@ export async function creerSceneAtelier(canvas: HTMLCanvasElement): Promise<Scen
 		poserPont(pose.h);
 		m.ombre.opacity = 0.8 * (1 - Math.min(1, pose.h / 0.9) * 0.55);
 
-		// Cadrage : la voiture (et le plateau) dans les deux tiers gauches, la légende à droite.
+		// Cadrage : le plateau entier dans les 60 % gauches du canvas, quelle que soit sa forme (la légende
+		// occupe toujours le tiers droit) ; sur un canvas haut, c'est la largeur qui fixe la distance.
 		const demiH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-		const large = camera.aspect > 0.9;
-		const dist = Math.max(3.9 / demiH / 2, (large ? 4.9 / 0.64 : 5.4) / (2 * demiH * camera.aspect)) * pose.z;
-		const decalage = large ? dist * demiH * camera.aspect * 0.34 : 0;
+		const dist = Math.max(3.9 / demiH / 2, (2 * RAYON) / 0.6 / (2 * demiH * camera.aspect)) * pose.z;
+		const decalage = dist * demiH * camera.aspect * 0.37;
 		const viseY = 0.95;
 		camera.position.set(decalage, viseY + dist * Math.sin(pose.el), dist * Math.cos(pose.el));
 		camera.lookAt(decalage, viseY, 0);

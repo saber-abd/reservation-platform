@@ -584,7 +584,7 @@
 .pa-atelier__detail dl, .pa-atelier__bulle dl { margin-top: 14px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 20px; }
 .pa-atelier__detail dl > div, .pa-atelier__bulle dl > div { border-top: 1px solid var(--pa-filet); padding-top: 8px; min-width: 0; }
 .pa-atelier__detail dt, .pa-atelier__bulle dt { font-stretch: 85%; font-size: 0.8125rem; color: var(--pa-acier); }
-.pa-atelier__detail dd, .pa-atelier__bulle dd { margin-top: 2px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.pa-atelier__detail dd, .pa-atelier__bulle dd { margin-top: 2px; font-weight: 600; font-variant-numeric: tabular-nums; hyphens: auto; overflow-wrap: break-word; }
 .pa-atelier__bulle .pa-atelier__tarif { grid-column: 1 / -1; }
 .pa-atelier__bulle .pa-atelier__tarif dd { color: var(--pa-blanc); font-size: 1.125rem; }
 .pa-atelier__prix { margin-top: 14px; display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 10px 0; border-top: 1px solid var(--pa-filet); border-bottom: 1px solid var(--pa-filet); color: var(--pa-blanc); transition: color 0.3s ease; }
