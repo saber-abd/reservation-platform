@@ -4,6 +4,11 @@ import { enrollClientInDemo, getDemoTag } from '@/lib/queries';
 import { ArrowRight, Phone, User, Mail } from 'lucide-react';
 import { MAX_NAME_LENGTH } from '@/lib/limits';
 
+/** Préfixe des clés localStorage de la démo d'origine (`diamant` par défaut, comme getDemoTag). */
+export function prefixeDemo(tag: string): 'standard' | 'premium' | 'diamant' {
+	return tag === 'standard' || tag === 'premium' ? tag : 'diamant';
+}
+
 /** Initiales affichées tant qu'il n'y a pas de photo (« Sarah Bernard » : « SB »). */
 function initiales(nom: string): string {
 	const mots = nom.trim().split(/\s+/).filter(Boolean);
@@ -21,6 +26,8 @@ interface CompleteProfileFormProps {
 export default function CompleteProfileForm({ user, targetDemo, onCompleted }: CompleteProfileFormProps) {
 	const meta = user?.user_metadata || {};
 	const demoTag = getDemoTag(targetDemo);
+	// Clés localStorage de la démo d'origine (diamant_…, premium_…), comme son propre formulaire de finalisation.
+	const prefixe = prefixeDemo(demoTag);
 
 	const initialFullName = meta.full_name || meta.name || '';
 	const initialEmail = user?.email || '';
@@ -61,7 +68,7 @@ export default function CompleteProfileForm({ user, targetDemo, onCompleted }: C
 			// Enregistrer les préférences en BDD ou cache local
 			if (preferences.trim()) {
 				try {
-					localStorage.setItem(`diamant_pref_${user.id}`, preferences.trim());
+					localStorage.setItem(`${prefixe}_pref_${user.id}`, preferences.trim());
 					await supabase
 						.from('clients')
 						.update({ preferences: preferences.trim() })
@@ -71,8 +78,8 @@ export default function CompleteProfileForm({ user, targetDemo, onCompleted }: C
 
 			// Mettre à jour les métadonnées de session locale
 			if (typeof window !== 'undefined') {
-				if (initialEmail) localStorage.setItem('diamant_client_email', initialEmail);
-				if (avatarUrl) localStorage.setItem('diamant_client_avatar', avatarUrl);
+				if (initialEmail) localStorage.setItem(`${prefixe}_client_email`, initialEmail);
+				if (avatarUrl) localStorage.setItem(`${prefixe}_client_avatar`, avatarUrl);
 			}
 
 			if (onCompleted) {

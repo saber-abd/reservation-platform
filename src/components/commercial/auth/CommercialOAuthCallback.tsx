@@ -3,7 +3,7 @@ import { supabase } from '@/lib/supabase';
 import { getAccountType, enrollClientInDemo, createProfessional, getDemoTag } from '@/lib/queries';
 import { getBannedClientRecord, checkIsClientBannedInDb } from '@/lib/permissions';
 import { clearRejectedSession, consumeBanErrorFromUrl, fetchBanNotice, storeBanNotice } from '@/lib/ban';
-import CompleteProfileForm from './CommercialCompleteProfileForm';
+import CompleteProfileForm, { prefixeDemo } from './CommercialCompleteProfileForm';
 
 export default function OAuthCallback() {
 	const [status, setStatus] = useState('Connexion en cours...');
@@ -34,13 +34,17 @@ export default function OAuthCallback() {
 				if (session && session.user) {
 					const user = session.user;
 
-					// Cache email
+					// Email en cache sous le préfixe de la démo d'origine, comme le fait sa page de connexion
+					// (src/lib/useConnexion.ts, StandardLoginForm) : diamant_client_email(s) depuis Diamant,
+					// premium_… depuis Premium. Ces clés étaient écrites en diamant_… pour toutes les démos,
+					// reste de l'époque où l'authentification était commune.
+					const prefixe = prefixeDemo(demoTag);
 					if (typeof window !== 'undefined' && user.email) {
-						localStorage.setItem('diamant_client_email', user.email);
+						localStorage.setItem(`${prefixe}_client_email`, user.email);
 						try {
-							const map = JSON.parse(localStorage.getItem('diamant_client_emails') || '{}');
+							const map = JSON.parse(localStorage.getItem(`${prefixe}_client_emails`) || '{}');
 							map[user.id] = user.email;
-							localStorage.setItem('diamant_client_emails', JSON.stringify(map));
+							localStorage.setItem(`${prefixe}_client_emails`, JSON.stringify(map));
 						} catch (e) {}
 					}
 
