@@ -43,7 +43,7 @@ Branche locale **`refonte-graphique`** (créée depuis `main` à jour avec `orig
 - Sans session, le tableau de bord de chaque démo renvoie vers la page de connexion de la démo.
 - **Premium** : la page de connexion propose un lien vers l'aperçu à données fictives (`/demo-premium/apercu/dashboard`).
 - **Diamant** : la page de connexion propose un bouton qui connecte au compte de démonstration en lecture seule (`demo@example.com`, rôle `demo` en base, `DiamantLoginForm.tsx`).
-- **Standard** : aucun accès visiteur, la formule n'intègre pas ce type de fonctionnalité d'espace pro.
+- **Standard** : la page de connexion propose un lien vers l'aperçu à données fictives (`/demo-standard/apercu/dashboard`), comme Premium (décision du 17/11).
 - Couvert par `tests/dashboards.spec.ts`. À préserver pendant la refonte des pages de connexion et à reporter dans les `CLAUDE.md` par démo.
 
 ## Constats faits pendant l'analyse
@@ -131,29 +131,31 @@ Framer : projet « Small Areas » (`XmqGVjdpSF8xEgh3oJ46`), page d'accueil trans
 Moments forts ajoutés : accueil (écran et téléphone 3D dans « Trois formules », curseur, visionneuse de galerie), Standard (portable en vue éclatée au défilement, CSS seul ; curseur vis), Premium (roue et frein 3D « pièce par pièce » ; curseur réticule), Diamant (photo peinte au pinceau, curseur « Réserver / Voir », galerie horizontale de dix photos dans « Le salon »). Tableau de bord Diamant : coque blanche à filets, navigation en deux groupes, raccourcis `Ctrl+K`, `G` + lettre, `[`.
 **Restes** : refaire les captures `public/images/galerie/` et `public/images/commercial/` (elles montrent encore les anciennes pastilles) ; vérifier l'espace client Diamant en mouvement réduit . Tour 2 fusionné dans `main` et mis en ligne le 12/12/2026.
 
-## Tour 3 (12 décembre 2026) : restes, captures, tri (EN PAUSE)
+## Tour 3 (12 et 13 décembre 2026) : restes, captures, tri, documentation (TERMINÉ)
 
-Demande du propriétaire : finir tout ce qui s'était arrêté, puis tout mettre en ligne. Brief des agents : `brief-tour3.md`. Mis en pause à sa demande le 12/12 ; ce qui est fini et vérifié est sur `main` (build OK, `npx playwright test` 157 + 2 instables qui passent au 2e essai).
+Demande du propriétaire : finir tout ce qui s'était arrêté, puis tout mettre en ligne. Brief des agents : `brief-tour3.md`. Mis en pause le 12/12, repris et terminé le 13/12. Tout est sur `main` (build OK ; `npx playwright test` 159/159, dont 2 pages Premium qui passent au 2e essai juste après un redémarrage du serveur de dev).
 
-**Fait (sur `main`)**
-- Étape 3 : `aos`, `@types/aos`, `framer-motion` désinstallés, `public/fonts/` supprimé (`d6b86c0`).
-- Code commun : repli d'image de prestation selon la démo (`serviceImages.ts`), fidélité sans emoji (`loyalty.ts`), `components.json` → `base.css`, scripts racine `seed_loyalty.js` / `update_images.js` supprimés, fonctions mortes de `queries.ts` / `permissions.ts` retirées.
-- Diamant : catégories de salon (`dashboard/categories.ts` ; anciennes valeurs « Hommes » / « Enfants » gardées et marquées), initiale dans l'en-tête, avatars locaux (plus de Dicebear), espace client vérifié en mouvement réduit, nom et adresse du salon au lieu de valeurs inventées.
-- Standard : 12 avatars au style TechDom (`public/images/standard/avatars/`), formulaire des prestations en panneau latéral, 4 photos remplacées par des photos Unsplash sourcées (`public/images/standard/SOURCES.md`), règles `.sa-tabbar` / `.sa-privacy` retirées. Premium et page commerciale : plus de Dicebear.
-- Étape 4 : toutes les captures de `public/images/galerie/` et `public/images/commercial/` refaites ; méthode et correspondance dans `public/images/galerie/SOURCES.md` ; scripts conservés dans `scripts/captures/` (`captures.mjs`, `encoder.mjs`).
-- Étape 5 commencée : 4 lots de factorisation commités et testés (`13e99c5` retours OAuth morts supprimés, `5312cba` `src/lib/basePath.ts`, `075a6d7` `src/lib/recadrage.ts`, `29c5f6c` `src/lib/carte.ts`).
+**Fait**
+- Étape 3 : `aos`, `@types/aos`, `framer-motion` désinstallés, `public/fonts/` supprimé.
+- Code commun : repli d'image de prestation selon la démo, fidélité sans emoji et montants « 2 € », `components.json` → `base.css`, scripts racine supprimés, fonctions mortes retirées.
+- Diamant : catégories de salon, initiale dans l'en-tête, avatars locaux, espace client vérifié en mouvement réduit, nom et adresse du salon partout, menu du compte dans le menu mobile (prop `dansMenu`).
+- Standard : avatars TechDom, prestations en panneau latéral, photos sourcées, CSS inutilisé retiré ; le site public lit ses prestations en base (`components/standard/prestations.ts`, repli `itRepairConfig`).
+- Premium : plus de Dicebear ; les profils émettent `premium:avatar-changed`. Page commerciale : clés `localStorage` selon la démo d'origine ; écran « Finaliser votre compte » vu sur le faux backend. Bouton « renvoyer l'email de confirmation » réparé (Premium, Diamant).
+- Étape 4 : captures de `public/images/galerie/` et `public/images/commercial/` refaites, doublons supprimés, scripts dans `scripts/captures/`, méthode dans `public/images/galerie/SOURCES.md`.
+- Étape 5 : factorisation de la logique identique (`src/lib/basePath.ts`, `recadrage.ts`, `carte.ts`, `useHeaderUser.ts`, `useReservation.ts`, `useConnexion.ts`), le reste volontairement copié (raisons dans `Documentation/architecture_par_demo.md`). Documentation : un `CLAUDE.md` par démo dans `src/components/<démo>/`, `CLAUDE.md` racine à jour, documents obsolètes dans `Documentation/old/`, `guide_pas_a_pas.md` et `restauration_bdd_complete.md` à jour. Branche `pause-factorisation` intégrée (la branche distante peut être supprimée).
 
-**En pause**
-- Branche `pause-factorisation` (poussée) : un 5e lot non vérifié (`src/lib/useHeaderUser.ts`, en-têtes Premium et Diamant). À tester (suite complète + capture des en-têtes connectés) avant de le fusionner, ou à abandonner.
-- Suite de l'étape 5 : remesurer la duplication (méthode dans le message de l'agent : diff des fichiers homologues après neutralisation du préfixe), ne factoriser que l'identique, garder clés `localStorage` / événements et DOM identiques, vérifier les `@source` des CSS si un composant passe dans `shared/`. Relancer un agent avec `brief-tour3.md` et la consigne du chantier « factorisation ».
+**Actions du propriétaire (base Supabase, à la main)**
+1. Appliquer `supabase/migrations/0014_lecture_visiteurs.sql` dans le SQL Editor : aujourd'hui, une lecture anonyme de `services` ou `appointments` échoue (« permission denied for function my_writable_pro_ids » / « my_pro_ids », vérifié le 13/12 par l'API REST), donc les trois vitrines affichent leur liste de secours.
+2. Changer le mot de passe (ou supprimer) des comptes de test `pro-test@example.com`, `client.test1@example.com`, `client.test2@example.com` : leurs mots de passe figuraient dans `Documentation/old/recap_reprise_pc_perso.md`, public sur GitHub depuis septembre (retirés du fichier, toujours dans l'historique git).
+3. Pour que la vitrine Standard suive son tableau de bord : un professionnel `tag_bd = 'standard'` doit exister en base (aucun aujourd'hui).
+4. Facultatif : vider les 2 `avatar_url` Dicebear de clients Diamant (filtrés à l'affichage par `DiamantAvatarPicker.tsx`).
 
-**Reste à faire**
-1. Fin de l'étape 5 (ci-dessus), puis mise à jour de `Documentation/architecture_par_demo.md`.
-2. Étape 5, documentation : un `CLAUDE.md` par démo ; dans le `CLAUDE.md` racine, retirer les pièges devenus faux (`components.json` → `global.css`, scripts racine `seed_loyalty.js` / `update_images.js`), mettre à jour la section « Chantier en cours » et la règle sur les animations lourdes (three autorisé en import dynamique) ; déplacer les documents obsolètes.
-3. Petits points relevés : alias `@/components/ui` et `@/hooks` de `components.json` inexistants (à ajuster avant un `npx shadcn add`) ; montants « 2 € » en dur dans `src/lib/loyalty.ts` ; 2 fiches clients Diamant en base avec une adresse Dicebear dans `avatar_url` (filtrées à l'affichage ; les vider permettrait de retirer le dernier filtre `dicebear` de `DiamantAvatarPicker.tsx`) ; écran « Finaliser votre compte » (Premium, commercial) non vu en vrai (retour Google nécessaire) ; captures inutilisées `galerie/standard/*` et une partie de `galerie/premium` (doublons de `commercial/`, supprimables).
-4. Étape 6 : compte rendu au propriétaire.
-
-**Reprendre** : `git checkout refonte-graphique && git pull`, `npm ci`, `npx astro dev --port 4322` (tâche de fond dans Astro 7), lire `brief-tour3.md`, relancer un agent par point. Agents en parallèle : toujours `git commit -- <chemins>` (index partagé) et Playwright avec `--output <dossier>`. Ne jamais lancer `npm run build` sans relancer ensuite le serveur de dev.
+**Restes mineurs**
+- `enrollClientInDemo` (`src/lib/queries.ts`) écrit `diamant_client_emails` quelle que soit la démo : à aligner sur le préfixe de la démo si utile.
+- Avatar du compte connecté un peu flou (double cercle) dans le menu mobile Diamant.
+- `SignupForm` Premium et Diamant : logique identique, factorisable maintenant que l'import est corrigé.
+- Tailwind lit les `CLAUDE.md` de `src/components/<démo>/` via `@source` (sans effet notable) ; ajouter `@source not` si besoin.
+- Étape 6 : compte rendu au propriétaire (fait dans la conversation du 13/12).
 
 ## Direction artistique par chantier
 

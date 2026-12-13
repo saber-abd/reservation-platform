@@ -2,7 +2,7 @@
 
 Plateforme vitrine + réservation pour indépendants (coiffeur, garage…), vendue en trois formules : **Standard**, **Premium**, **Diamant**. Chaque formule a sa démo complète (site public, espace client, dashboard pro) et une page commerciale les présente. Le propriétaire communique en français : code commenté, commits et textes en français.
 
-## Refonte graphique (tours 1 à 3, presque terminée)
+## Refonte graphique (tours 1 à 3 terminés le 13/12/2026)
 
 Branche `refonte-graphique` ; ce qui est fini et vérifié a été fusionné dans `main`. État, reste à faire et historique : **`Documentation/refonte/REPRISE.md`**, à lire avant de reprendre le chantier ; règles données aux agents : `brief-commun.md`, `brief-tour2.md`, `brief-tour3.md` (même dossier). Chaque démo a son `CLAUDE.md` (`src/components/<standard|premium|diamant|commercial>/CLAUDE.md`) : le lire avant d'y toucher. Fusion dans `main` avec l'accord du propriétaire.
 
@@ -75,7 +75,7 @@ Copier `.env.example` en `.env` pour le dev local.
 - Les dashboards renvoient vers la connexion côté navigateur seulement : la protection des données repose sur la RLS.
 - Clés `localStorage` et événements `window` préfixés par la démo (`standard_…`, `premium_…`, `diamant_…`) : garder ce préfixe (liste dans chaque `CLAUDE.md` de démo).
 - **Diamant, échelle `deep-teal` inversée** dans `diamant.css` (100 = foncé, 900 = clair, pas de 50) : dans le dashboard, préférer les jetons sémantiques (`bg-secondary`, `text-primary`, `border-border`).
-- Les migrations `0010` à `0013` doivent être appliquées sur Supabase. `0012` (sécurité : RLS, fonctions admin) et `0013` (équipe) sont indispensables : sans elles, la connexion pro et la gestion des droits ne fonctionnent pas.
+- Les migrations `0010` à `0014` doivent être appliquées sur Supabase. `0012` (sécurité : RLS, fonctions admin) et `0013` (équipe) sont indispensables : sans elles, la connexion pro et la gestion des droits ne fonctionnent pas. `0014` rend aux visiteurs la lecture des prestations : sans elle, une requête anonyme sur `services` ou `appointments` échoue (« permission denied for function my_writable_pro_ids ») et les vitrines affichent leur liste de secours.
 - `SmoothScroll.astro` (Lenis, `anchors: true`) intercepte tout lien `#…` des pages qui l'utilisent (Premium, Diamant, commerciale).
 - `components.json` pointe vers `src/styles/base.css`, mais ses alias `ui` (`@/components/ui`) et `hooks` (`@/hooks`) désignent des dossiers inexistants : un `npx shadcn add` crée `src/components/ui/` ; déplacer le composant dans le `ui/` de la démo (avec son préfixe) et corriger les imports.
 - Les `CLAUDE.md` de `src/components/<démo>/` sont dans les `@source` de Tailwind : une classe citée dedans est générée.
