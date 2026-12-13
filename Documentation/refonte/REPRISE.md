@@ -166,7 +166,24 @@ Demandes du propriétaire : audit de la base, nouveau nom **AG2I** (Accompagneme
 - Logo : projet Framer « AG2I · pistes de logo » (page de design « Pistes de logo AG2I ») : quatre piliers, socle, monogramme, relief (shader verre).
 
 **En cours (agents, travail non commité possible dans l'arbre)** : page commerciale AG2I + prix + devis (`src/pages/*.astro`, `components/commercial/`, `devis.json`, `devis.ts`, `marque.ts`, `Logo.astro`) ; curseurs (`curseur.ts`, `StandardCursor.astro`, CSS) ; 3D Premium (`components/premium/atelier-voiture.ts`) ; kit `Documentation/nouveau-client/`.
-À la reprise : `git status`, relire les diffs, finir chaque chantier, `npm run build`, Playwright complet, pousser.
+Les quatre agents ont été relancés le 13/12 après une coupure de quota ; ils commitent eux-mêmes (`feat(tour4-commercial)`, `fix(tour4-curseurs)`, `feat(tour4-premium3d)`, `docs(tour4-client)`). Une nouvelle session ne reçoit pas leurs rapports : vérifier dans git.
+
+**À la reprise (nouvelle session)**
+1. `git log --oneline 67c31ea..HEAD` et `git status --short` : ce qui est commité et ce qui reste en cours. Relire chaque diff (pas de mention d'IA, pas de pastille ni de point médian, prix uniquement dans `devis.json`).
+2. Vérifier chaque demande sur le serveur de dev (`npx astro dev --port 4322`) :
+   - commercial : plus aucun « SaberWeb » affiché (garder et lister les adresses email ou domaines « saberweb » restants), logo provisoire AG2I, prix 700 / 1 100 / « Sur devis », `meta.tva` dans `devis.json` (`applicable: false`, mention art. 293 B), page `/devis` : « Notre prestation » HT en gras ligne par ligne, TVA, frais de fonctionnement séparés, total première année explicite ; légende sous les captures défilantes de l'accueil retirée ; `Documentation/commercial/` et `src/components/commercial/CLAUDE.md` mis à jour ;
+   - curseurs : Standard sans flèche native en double (`cursor: none` seulement sous la classe posée par le script, rendu sur les champs, la carte, les dialogues), plus aucun texte dans les curseurs des quatre sites, survol semi-transparent ; mettre à jour la ligne « Curseurs personnalisés » du CLAUDE.md racine et les CLAUDE.md de démo ;
+   - Premium : voiture low-poly à la place de la roue (`atelier-voiture.ts`), garde de performance et repli SVG, mesures avant/après dans le rapport de l'agent (dossier de travail), mettre à jour la mention `premium/frein3d.ts` du CLAUDE.md racine ;
+   - kit : `Documentation/nouveau-client/` (fiches par formule, procédure, fiche exemple) + une ligne dans le CLAUDE.md racine.
+3. `npm run build`, relancer le serveur de dev, `BASE_URL=http://localhost:4322 npx playwright test --trace off --output <dossier>` (159 tests ; 2 pages Premium peuvent échouer au 1er essai juste après un redémarrage).
+4. Pousser `refonte-graphique`, avancer `main` (`git merge --ff-only`), pousser, vérifier le site en ligne (https://reservation-platform.demonstration-pro.workers.dev).
+
+**Actions du propriétaire (tour 4)**
+- Lancer `supabase/migrations/0015_audit_securite.sql` dans le SQL Editor. Elle corrige : création libre de ligne `professionals` (un compte quelconque pouvait lire et modifier tous les clients d'une démo, ou devenir le pro de la vitrine Standard), double politique d'insertion de rendez-vous (contournait bannissement et contrôle de prestation), créneaux pris invisibles (`busy_slots`), droits d'exécution des fonctions de déclencheur, politiques en double, upload d'images pour l'équipe Diamant, 3 index. Après : relancer les conseillers Supabase (Advisors) ; il restera des avertissements voulus (fonctions `SECURITY DEFINER` utilisées par la RLS, `busy_slots`, `get_ban_status`).
+- Activer « Leaked password protection » (Authentication > Providers/Policies) si le plan le permet. `btree_gist` dans `public` : sans gravité, laissé.
+- Changer les mots de passe des comptes de test exposés (voir Tour 3).
+- Pour l'audit en écriture par Claude : le MCP Supabase est connecté en lecture seule (`supabase_read_only_user`).
+- Logo : choisir une piste dans Framer (projet « AG2I · pistes de logo ») ou passer par un outil dédié ; prix Premium : 1 100 € HT recommandé (cotisations micro-entreprise en BNC autour de 25,6 % en 2026, 21,2 % en BIC services selon le code d'activité ; franchise de TVA jusqu'à 37 500 € de chiffre d'affaires de services).
 
 ## Direction artistique par chantier
 
