@@ -897,19 +897,27 @@
 /* =====================================================================
    CURSEUR PERSONNALISÉ (components/commercial/curseur.ts)
    Hors couche (@layer) exprès : ces règles doivent passer devant les utilitaires cursor-* de Tailwind.
-   Rien de tout cela ne s'applique tant que le script n'a pas posé html.curseur-actif.
+   Rien de tout cela ne s'applique tant que le script n'a pas posé html.curseur-actif (premier mouvement
+   de souris). Listes accordées avec NATIF, INTERACTIF et TEXTE du script. Toutes les règles ont la même
+   spécificité : l'ordre décide.
    ===================================================================== */
 html.curseur-actif,
 html.curseur-actif * { cursor: none; }
-/* Le texte et les champs gardent le curseur natif (barre de saisie). */
-html.curseur-actif :where(p, h1, h2, h3, h4, h5, h6, dd, dt, blockquote, figcaption, td, th, textarea, [contenteditable], input:not([type='checkbox'], [type='radio'], [type='submit'], [type='button'])) { cursor: auto; }
+/* Le texte courant garde le curseur natif (le rond s'efface), y compris ce qu'il contient (gras, italique…). */
+html.curseur-actif :where(p, h1, h2, h3, h4, h5, h6, dd, dt, blockquote, figcaption, td, th),
+html.curseur-actif :where(p, h1, h2, h3, h4, h5, h6, dd, dt, blockquote, figcaption, td, th) * { cursor: auto; }
 /* Liens et boutons : rond agrandi, y compris sur le texte qu'ils contiennent. */
-html.curseur-actif :where(a[href], button, summary, label, select, [role='button'], [data-curseur], input[type='checkbox'], input[type='radio'], input[type='submit']),
-html.curseur-actif :where(a[href], button, summary, label, select, [role='button'], [data-curseur]) * { cursor: none; }
+html.curseur-actif :where(a[href], button, summary, label, [role='button'], input, [data-curseur]),
+html.curseur-actif :where(a[href], button, summary, label, [role='button'], [data-curseur]) * { cursor: none; }
+/* Bandeau cookies (composant partagé, styles à portée plus spécifiques) : même règle. */
+html.curseur-actif #cookie-banner :is(button, label, label *, input[type='checkbox']) { cursor: none; }
+/* Champs, listes déroulantes, zones éditables, iframes : curseur natif (barre de saisie, flèche). */
+html.curseur-actif :where(input:not([type='checkbox'], [type='radio'], [type='submit'], [type='button'], [type='reset'], [type='image'], [type='range'], [type='color'], [type='file']), textarea, select, [contenteditable=''], [contenteditable='true'], iframe) { cursor: auto; }
+html.curseur-actif :where(select, [contenteditable=''], [contenteditable='true']) * { cursor: auto; }
 /* Une boîte de dialogue modale passe au-dessus de tout (couche supérieure) : curseur natif dedans. */
-html.curseur-actif dialog[open],
-html.curseur-actif dialog[open] * { cursor: auto; }
-html.curseur-actif dialog[open] :is(button, a[href]) { cursor: pointer; }
+html.curseur-actif :where(dialog[open], [role='dialog'], [role='alertdialog']),
+html.curseur-actif :where(dialog[open], [role='dialog'], [role='alertdialog']) * { cursor: auto; }
+html.curseur-actif :where(dialog[open], [role='dialog'], [role='alertdialog']) :where(button, a[href], summary, label, [role='button']) { cursor: pointer; }
 
 .curseur {
   position: fixed;
@@ -937,23 +945,14 @@ html.curseur-actif dialog[open] :is(button, a[href]) { cursor: pointer; }
   transform: scale(calc(var(--s, 0.15) * var(--k, 1)));
   transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease;
 }
+/* Sur un lien ou un bouton : disque rose à 18 % cerclé d'un filet, sans inversion des couleurs, pour que
+   le texte dessous reste lisible. Sur une capture cliquable ou la vue 3D (data-curseur) : même disque, plus grand. */
 .curseur.est-lien { --s: 0.55; }
+.curseur.est-grand { --s: 1; }
+.curseur:is(.est-lien, .est-grand) { mix-blend-mode: normal; }
+.curseur:is(.est-lien, .est-grand)::before {
+  background: rgb(225 29 72 / 0.18);
+  box-shadow: inset 0 0 0 calc(1.2px / var(--s)) rgb(225 29 72 / 0.6);
+}
 .curseur.est-cache { --s: 0; }
 .curseur.est-appuye { --k: 0.8; }
-/* Mode « mot » (captures cliquables) : pastille d'encre lisible sur n'importe quelle image. */
-.curseur.est-mot { --s: 1; mix-blend-mode: normal; }
-.curseur.est-mot::before { background: rgb(28 25 23 / 0.92); }
-.curseur-mot {
-  position: absolute;
-  left: 0;
-  top: 0;
-  translate: -50% -50%;
-  white-space: nowrap;
-  font-family: var(--font-sans);
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: #fff;
-  opacity: 0;
-  transition: opacity 0.2s ease;
-}
-.curseur.est-mot .curseur-mot { opacity: 1; transition-delay: 0.08s; }
