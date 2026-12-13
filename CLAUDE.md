@@ -6,6 +6,10 @@ Plateforme vitrine + réservation pour indépendants (coiffeur, garage…), vend
 
 Branche `refonte-graphique` ; ce qui est fini et vérifié a été fusionné dans `main`. État, reste à faire et historique : **`Documentation/refonte/REPRISE.md`**, à lire avant de reprendre le chantier ; règles données aux agents : `brief-commun.md`, `brief-tour2.md`, `brief-tour3.md` (même dossier). Chaque démo a son `CLAUDE.md` (`src/components/<standard|premium|diamant|commercial>/CLAUDE.md`) : le lire avant d'y toucher. Fusion dans `main` avec l'accord du propriétaire.
 
+## Nouveau client
+
+Nouveau client : voir `Documentation/nouveau-client/` (fiche à remplir par formule, exemple rempli, et `CLAUDE.md` : mode d'emploi pour produire le site du client dans un dépôt séparé, sans toucher à ce dépôt de démonstration).
+
 ## Stack
 
 Astro 7 (`output: 'server'`) + îlots React 19, Tailwind 4 (`@tailwindcss/vite`), composants shadcn/base-ui, Supabase (Auth + Postgres), déploiement Cloudflare Workers (`@astrojs/cloudflare`, `wrangler.jsonc`). Animation : CSS, `motion` 14, `gsap` 3.15 (ScrollTrigger, SplitText), `lenis`, `three` 0.187 (import dynamique). Polices libres Fontsource (`@fontsource-variable/*`), importées dans les layouts.

@@ -111,7 +111,7 @@ Contrôle : `grep -rn "components/commercial\|layouts/commercial\|lib/devis\|com
 Sections propres au métier de la démo, à retirer ou réécrire :
 
 - Standard : `StandardEclate.astro` (vue éclatée d'un portable), bandeau `appareils` et `domaines` de l'accueil.
-- Premium : `AutoFrein.astro` et `frein3d.ts` (roue et frein en 3D, intransposables sans nouveau travail de 3D : retire `<AutoFrein>` de l'accueil), `AutoMots.astro` (mots de mécanique), « Ce qu'il faut apporter » de la page réservation (carte grise, carnet), champ « Votre véhicule » de `PremiumCompleteProfileForm.tsx`.
+- Premium : `AutoAtelier.astro` avec `atelier3d.ts` et `atelier-voiture.ts` (berline sur pont en 3D et son dessin de repli, avec la constante `interventions` ; section qui remplace au tour 4 l'ancienne roue `AutoFrein.astro`). Pour un garage, réécris `interventions` ; pour un autre métier, la 3D n'est pas transposable sans nouveau travail : retire `<AutoAtelier>` de `index.astro`. Aussi : `AutoMots.astro` (mots de mécanique), « Ce qu'il faut apporter » de la page réservation (carte grise, carnet), champ « Votre véhicule » de `PremiumCompleteProfileForm.tsx`.
 - Diamant : `DiamantPeinture.astro` (photo de coloration peinte au pinceau), `Diamant3DLogo.tsx` (ciseaux et couronne), `DiamantEtapes.astro` (étapes d'un rendez-vous au salon).
 - Vocabulaire des espaces connectés (« atelier », « garage », « véhicule », « salon », « coiffeuse ») : `grep -rn -i "atelier\|garage\|véhicule\|voiture\|salon\|coiff\|cheveu\|dépann" src` et réécris au besoin.
 
@@ -131,7 +131,7 @@ Jetons à modifier (la fiche donne les couleurs du client) :
 - Premium, `src/styles/premium.css` : `.site-premium` (`--pa-carbone`, `--pa-graphite`, `--pa-graphite-2`, `--pa-filet`, `--pa-acier`, `--pa-blanc`, `--pa-rouge`, `--pa-rouge-fonce`, `--pa-papier`, `--pa-encre`), `.theme-premium` (jetons clairs : `--primary`, `--ring`…), `.dashboard-premium` (`--pe-*`).
 - Diamant, `src/styles/diamant.css` : `.site-diamant` (`--dia-ivoire`, `--dia-papier`, `--dia-encre`, `--dia-terre`, `--dia-terre-fonce`, `--dia-terre-clair`, `--dia-nuit`…), `.dashboard-diamant` (`--dx-*`). Ne touche pas l'ordre inversé des échelles `deep-teal` et `jasmine`.
 
-Couleurs écrites en dur hors des jetons, à reprendre aussi : `grep -rn "#[0-9a-fA-F]\{6\}\|0x[0-9a-fA-F]\{6\}" src/components/<f> src/layouts/<f> src/pages` (exemples Premium : `initCartes({ color: '#dc2b20', … })` dans `PremiumMap.astro`, `PremiumStatsCharts.tsx`, matériaux de `frein3d.ts`, classes `border-[#33373c]` de `services.astro`, `<meta name="theme-color">` des layouts). Contraste du texte : au moins 4,5:1.
+Couleurs écrites en dur hors des jetons, à reprendre aussi : `grep -rn "#[0-9a-fA-F]\{6\}\|0x[0-9a-fA-F]\{6\}" src/components/<f> src/layouts/<f> src/pages` (exemples Premium : `initCartes({ color: '#dc2b20', … })` dans `PremiumMap.astro`, `PremiumStatsCharts.tsx`, matériaux de `atelier3d.ts`, classes `border-[#33373c]` de `services.astro`, `<meta name="theme-color">` des layouts). Contraste du texte : au moins 4,5:1.
 
 ### 6.2 Polices
 

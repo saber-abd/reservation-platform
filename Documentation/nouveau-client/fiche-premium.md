@@ -60,6 +60,12 @@ Réponse :
 
 Où ça va : constante `jauges` (`valeur`, `max`, `unite`, `titre`, `texte`) de `src/components/premium/AutoStats.astro`, avec le titre « Quatre ponts, cinq techniciens. » et le paragraphe de surface du même fichier. Moins de quatre chiffres réels : la section est réduite ou retirée de `src/pages/demo-premium/index.astro`.
 
+### 4.3 bis Points d'intervention de la section 3D (garage seulement : quatre zones, titre, deux phrases, deux repères chiffrés chacune)
+
+Réponse :
+
+Où ça va : constante `interventions` (`titre`, `texte`, `fiche`, mots-clés de `trouver()` qui relient chaque zone à une prestation) et titre « Votre voiture au pont, point par point. » de `src/components/premium/AutoAtelier.astro` (voiture en 3D : `atelier3d.ts`, dessin de repli : `atelier-voiture.ts`). Autre métier qu'un garage : la section est retirée de `index.astro`.
+
 ### 4.4 Mots du métier pour le bandeau défilant (huit mots)
 
 Réponse :
