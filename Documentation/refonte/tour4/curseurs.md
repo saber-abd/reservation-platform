@@ -20,3 +20,13 @@ Modifications en cours, non commitées : `curseur.ts`, `DiamantCurseur.astro`, `
 - vérifier avec Playwright (souris sur une zone vide, un lien, un bouton, une image cliquable, un champ) sur `/`, `/demo-standard/`, `/demo-premium/`, `/demo-diamant/` : la capture ne dessine pas le curseur natif, donc vérifier `getComputedStyle(el).cursor` sur les éléments survolés ; plus de texte ; opacité réduite au survol ;
 - `BASE_URL=http://localhost:4322 npx playwright test --trace off --output <dossier>` (suite complète ; signaler sans y toucher un échec dû à un autre chantier) ;
 - mettre à jour la section « Animations » ou « Pièges » des `CLAUDE.md` de démo concernés (comportement du curseur) ; le coordinateur met à jour la ligne « Curseurs personnalisés » du CLAUDE.md racine.
+
+## Reprise (pause du 13/12/2026)
+
+Commité : `eff88fb` (curseur.ts, DiamantCurseur.astro, StandardCursor.astro, PremiumLayout.astro, diamant.css, premium.css, standard.css) et `3913dc3` (wip : règles du curseur de `commercial.css` : texte et champs en curseur natif, cookies, dialogues, iframes). L'agent attendait le résultat de la suite Playwright complète quand il a été arrêté.
+
+Reste à faire :
+1. Relire `git show eff88fb 3913dc3` (aucun texte dans les curseurs, survol semi-transparent, `cursor: none` seulement sous la classe du script).
+2. Vérifier sur le serveur de dev les quatre sites (souris sur zone vide, lien, bouton, image cliquable, champ ; `getComputedStyle(el).cursor` ; capture du survol pour l'opacité). Surtout Standard : plus de flèche native par-dessus la croix.
+3. Suite complète `BASE_URL=http://localhost:4322 npx playwright test --trace off --output <dossier>` ; corriger ce qui vient des curseurs.
+4. Mettre à jour la ligne « curseur » des `CLAUDE.md` de démo (la ligne de `src/components/commercial/CLAUDE.md` parle encore du mot « Voir » sur les captures : à corriger). Commit final `fix(tour4-curseurs): …` sans « wip ».

@@ -166,7 +166,7 @@ Demandes du propriétaire : audit de la base, nouveau nom **AG2I** (Accompagneme
 - Logo : projet Framer « AG2I · pistes de logo » (page de design « Pistes de logo AG2I ») : quatre piliers, socle, monogramme, relief (shader verre).
 
 **En cours (agents, travail non commité possible dans l'arbre)** : page commerciale AG2I + prix + devis (`src/pages/*.astro`, `components/commercial/`, `devis.json`, `devis.ts`, `marque.ts`, `Logo.astro`) ; curseurs (`curseur.ts`, `StandardCursor.astro`, CSS) ; 3D Premium (`components/premium/atelier-voiture.ts`) ; kit `Documentation/nouveau-client/`.
-Les quatre agents ont été relancés le 13/12 après une coupure de quota ; ils commitent eux-mêmes (`feat(tour4-commercial)`, `fix(tour4-curseurs)`, `feat(tour4-premium3d)`, `docs(tour4-client)`). Une nouvelle session ne reçoit pas leurs rapports : vérifier dans git.
+**Pause du 13/12 (fin de session)** : agents arrêtés, tout commité. Commercial et nouveau client TERMINÉS ; curseurs et 3D Premium presque finis. Fiches de reprise détaillées : `Documentation/refonte/tour4/` (README + une fiche par agent). Historique : les quatre agents avaient été relancés le 13/12 après une coupure de quota ; ils commitent eux-mêmes (`feat(tour4-commercial)`, `fix(tour4-curseurs)`, `feat(tour4-premium3d)`, `docs(tour4-client)`). Une nouvelle session ne reçoit pas leurs rapports : vérifier dans git.
 
 **À la reprise (nouvelle session)**
 1. `git log --oneline 67c31ea..HEAD` et `git status --short` : ce qui est commité et ce qui reste en cours. Relire chaque diff (pas de mention d'IA, pas de pastille ni de point médian, prix uniquement dans `devis.json`).

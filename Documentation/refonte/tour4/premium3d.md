@@ -25,3 +25,14 @@ Fait (`ce0a81b`, marqué wip) : berline low-poly sur pont (`AutoAtelier.astro`, 
 - `BASE_URL=http://localhost:4322 npx playwright test -g "[Pp]remium" --trace off --output <dossier>` ;
 - `src/components/premium/CLAUDE.md` à jour (le coordinateur remplace `premium/frein3d.ts` dans le CLAUDE.md racine) ;
 - commit final sans « wip ».
+
+## Reprise (pause du 13/12/2026)
+
+Commité : `ce0a81b` (voiture, repli SVG, garde) et `762e887` (wip : réglages d'`AutoAtelier.astro` faits après les mesures). Mesures « après » terminées au moment de l'arrêt ; dernier résultat connu : en CPU ralenti, la garde voit une médiane de 33 ms et 50 ms et bascule bien sur le repli. Les chiffres détaillés sont restés dans le dossier de travail temporaire de l'agent (perdu) : si besoin, remesurer rapidement (CDP `Emulation.setCPUThrottlingRate` ×4 et ×1, médiane des temps d'image) avant/après via `git stash`-free : comparer `ce0a81b^` et `HEAD` dans deux checkouts n'est pas nécessaire, mesurer seulement l'état actuel et noter les chiffres « avant » de la roue si disponibles, sinon l'indiquer.
+
+Reste à faire :
+1. Relire `git show 762e887` et finir ce réglage.
+2. Mesurer l'état actuel sans ralentissement (objectif moins de 16 ms par image) et avec ×4 (la garde doit basculer sans à-coup).
+3. Captures (bureau à 5 positions de défilement, mobile, mouvement réduit), aucune erreur console, pas de débordement.
+4. `BASE_URL=http://localhost:4322 npx playwright test -g "[Pp]remium" --trace off --output <dossier>`.
+5. `src/components/premium/CLAUDE.md` à jour (AutoAtelier, atelier3d.ts, atelier-voiture.ts, garde, repli). Commit final `feat(tour4-premium3d): …` sans « wip ». Rapport avec les chiffres.

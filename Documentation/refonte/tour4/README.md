@@ -7,10 +7,14 @@ Une fiche par chantier. Pour reprendre dans une nouvelle session, lancer un agen
 | Fiche | Chantier | État au 13/12/2026 |
 |---|---|---|
 | `commercial.md` | Page commerciale : nom AG2I, prix, TVA, devis, légende des captures | **TERMINÉ** (`56eacaa`, `f1c5f97`) ; restes au propriétaire : voir `commercial.md` |
-| `curseurs.md` | Curseurs des quatre sites | modifications non commitées dans l'arbre |
-| `premium3d.md` | 3D de l'accueil Premium : voiture au lieu de la roue, performance | commit `ce0a81b` (wip) ; mesures, vérifications et docs à finir |
-| `nouveau-client.md` | Kit « nouveau client » | `e557a0d` (procédure) et `3f8a56e` (fiches) ; fiche exemple et ligne du CLAUDE.md racine à finir |
+| `curseurs.md` | Curseurs des quatre sites | **presque fini** : `eff88fb` + `3913dc3` (wip, CSS commercial) ; reste vérification, suite de tests, docs |
+| `premium3d.md` | 3D de l'accueil Premium : voiture au lieu de la roue, performance | **presque fini** : `ce0a81b` + `762e887` (wip) ; mesures faites, reste rapport, vérifications, docs, commit final |
+| `nouveau-client.md` | Kit « nouveau client » | **TERMINÉ** (`e557a0d`, `3f8a56e`, `e46308d`) ; points du code à traiter : voir `nouveau-client.md` |
 
 Règles communes (rappel) : serveur de dev partagé `npx astro dev --port 4322` ; Playwright avec `--output <dossier perso>` ; jamais `git add -A` ni `git commit -a` ; ne pas lancer `npm run build` (le coordinateur le fait à la fin, il casse le serveur de dev) ; aucune mention d'IA ; pas de pastilles, badges, points médians ni puces décoratives ; prix uniquement dans `src/data/devis.json` ; ne jamais lire ni commiter `.env`, `.dev.vars`.
 
 Après les quatre chantiers, le coordinateur : relit les diffs, `npm run build`, relance le serveur, `BASE_URL=http://localhost:4322 npx playwright test --trace off --output <dossier>`, met à jour `REPRISE.md` (section Tour 4) et le CLAUDE.md racine, pousse `refonte-graphique` puis avance `main`.
+
+## État au moment de la pause (13/12/2026, fin de session)
+
+Agents arrêtés à la demande du propriétaire, tout est commité (rien en cours dans l'arbre). Dans la nouvelle session, ne relancer que deux agents : **curseurs** et **premium3d** (fiches ci-dessus, sections « Reprise »). Commercial et nouveau client sont terminés. Ensuite, le coordinateur fait l'étape finale (build, suite complète, docs racine, push).
