@@ -4,9 +4,12 @@ import Map from '@/components/standard/StandardMap.astro';
 import StandardCta from '@/components/standard/StandardCta.astro';
 import StandardEclate from '@/components/standard/StandardEclate.astro';
 import { getSiteConfig } from '@/config/site';
+import { chargerPrestations } from '@/components/standard/prestations';
 
 const siteConfig = await getSiteConfig(Astro.url.pathname);
-const { business, services, testimonials } = siteConfig;
+const { business, testimonials } = siteConfig;
+// Prestations de la base (tableau de bord), repli sur itRepairConfig : src/components/standard/prestations.ts.
+const services = await chargerPrestations();
 
 const formatDuration = (min: number) =>
 	min < 60 ? `${min} min` : min % 60 === 0 ? `${min / 60} h` : `${Math.floor(min / 60)} h ${min % 60}`;

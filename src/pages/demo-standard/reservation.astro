@@ -3,9 +3,12 @@ import StandardLayout from '@/layouts/standard/StandardLayout.astro';
 import StandardPageHeader from '@/components/standard/StandardPageHeader.astro';
 import { getSiteConfig } from '@/config/site';
 import StandardReservationForm from '@/components/standard/StandardReservationForm';
+import { chargerPrestations } from '@/components/standard/prestations';
 
 const siteConfig = await getSiteConfig(Astro.url.pathname);
 const { business } = siteConfig;
+// Prestations de la base (tableau de bord), repli sur itRepairConfig : src/components/standard/prestations.ts.
+const services = await chargerPrestations();
 const phoneHref = `tel:${business.phone.replace(/\s+/g, '')}`;
 ---
 
@@ -19,7 +22,7 @@ const phoneHref = `tel:${business.phone.replace(/\s+/g, '')}`;
 	<section class="st-container st-section">
 		<div class="grid items-start gap-x-14 gap-y-12 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,0.65fr)]">
 			<div class="st-panel p-5 sm:p-8 md:p-10" data-reveal>
-				<StandardReservationForm client:load />
+				<StandardReservationForm client:load services={services} />
 			</div>
 
 			<aside class="lg:sticky lg:top-24" aria-label="Déroulement" data-reveal data-reveal-delay="150">

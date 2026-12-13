@@ -3,6 +3,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { itRepairConfig } from '@/config/site';
+import type { PrestationStandard } from '@/components/standard/prestations';
 import { MAX_NAME_LENGTH } from '@/lib/limits';
 
 const clientSchema = z.object({
@@ -53,8 +54,8 @@ function generateSlots(dateStr: string): Slot[] {
 	return slots;
 }
 
-export default function StandardReservationForm() {
-	const services = itRepairConfig.services;
+// `services` : prestations chargées côté serveur par la page (base, sinon itRepairConfig).
+export default function StandardReservationForm({ services = itRepairConfig.services }: { services?: PrestationStandard[] }) {
 	const [selectedServiceId, setSelectedServiceId] = useState<string>('');
 	const [selectedDate, setSelectedDate] = useState<string>(todayISO());
 	const [slots, setSlots] = useState<Slot[] | null>(null);

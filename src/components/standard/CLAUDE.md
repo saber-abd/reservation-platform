@@ -4,7 +4,7 @@
 
 ## Métier et direction artistique
 
-- TechDom, dépannage informatique à domicile et en atelier (Paris 11e). Contenus : `itRepairConfig` dans `src/config/site.ts` (nom, adresse, horaires, prestations, avis). Nom et coordonnées sont remplacés par la ligne `professionals` (`tag_bd = 'standard'`) quand Supabase répond.
+- TechDom, dépannage informatique à domicile et en atelier (Paris 11e). Contenus : `itRepairConfig` dans `src/config/site.ts` (nom, adresse, horaires, prestations, avis). Nom et coordonnées sont remplacés par la ligne `professionals` (`tag_bd = 'standard'`) quand Supabase répond ; les prestations, par celles de la table `services` (voir « Données »).
 - « Atelier bien rangé » : fond papier `#f5f3ee`, encre bleu nuit `#101b33`, un seul accent bleu `#1f4fd6`, rouge `#e63946` réservé aux signaux. Filets, numérotation, photos légendées (« Fig. 1 »). Pas de halo, de dégradé ni de photo sombre plein écran.
 - Une seule police : Instrument Sans Variable (`index.css` + `wght-italic.css`).
 
@@ -18,7 +18,7 @@
 
 ## Composants (`src/components/standard/`)
 
-- Site : `StandardHeader` (se compacte au défilement, menu mobile avec `aria-expanded`, Échap, `inert`), `StandardFooter`, `StandardPageHeader`, `StandardCta`, `StandardEclate` (SVG isométrique calculé dans le frontmatter), `StandardMap` (montage par `src/lib/carte.ts`), `StandardCursor`, `StandardLegalPage`, `StandardReservationForm.tsx`.
+- Site : `StandardHeader` (se compacte au défilement, menu mobile avec `aria-expanded`, Échap, `inert`), `StandardFooter`, `StandardPageHeader`, `StandardCta`, `StandardEclate` (SVG isométrique calculé dans le frontmatter), `StandardMap` (montage par `src/lib/carte.ts`), `StandardCursor`, `StandardLegalPage`, `StandardReservationForm.tsx`, `prestations.ts` (`chargerPrestations()`).
 - `auth/` : connexion, mot de passe oublié, réinitialisation, avis de bannissement.
 - `dashboard/` : `StandardDashboardNav` (deux liens), `StandardServicesPanel` (formulaire en panneau latéral), `StandardProfilePanel`, `categories.ts` (Diagnostic, Dépannage, Réparation, Installation, Données, Autre).
 - `ui/` : `StandardKit.tsx` (en-tête de page, panneau, onglets, squelettes, état vide, `Sheet`), `StandardSpaceNav`, `StandardToaster` (sonner), `StandardAvatarPicker` (12 avatars SVG de `public/images/standard/avatars/`), `StandardImageCropper`.
@@ -37,7 +37,8 @@
 
 ## Données, stockage, événements
 
-- Réservation : `StandardReservationForm` calcule les créneaux dans le navigateur (lundi à samedi) à partir de `itRepairConfig`, puis appelle `POST /api/calendar` (Google Agenda, compte de service) et `/api/send-email`. Aucune écriture Supabase.
+- Prestations du site public (accueil, `services`, `reservation`) : `chargerPrestations()` (`prestations.ts`), lues côté serveur dans Supabase (prestations actives du premier `professionals` en `tag_bd = 'standard'`, comme Premium et Diamant), donc celles du tableau de bord ; repli sur `itRepairConfig.services` si la base ne répond pas (2,5 s) ou n'en a aucune (cas des tests et de la base actuelle). Même forme que `itRepairConfig.services` (`name`, `description`, `durationMinutes`, `price`, 0 = « Sur devis »).
+- Réservation : la page passe ces prestations à `StandardReservationForm` (prop `services`), qui calcule les créneaux dans le navigateur (lundi à samedi, horaires fixes), puis appelle `POST /api/calendar` (Google Agenda, compte de service) et `/api/send-email`. Aucune écriture Supabase.
 - Espace pro : Supabase (`services`, `professionals`) via `useAuthedProfessional`, qui renvoie vers `/demo-standard/connexion` sans session (redirection côté navigateur).
 - `localStorage` : `standard_client_email`, `standard_client_emails` (écrits par `StandardLoginForm`). Aucun événement `window` propre à la démo.
 - Images : `public/images/standard/` (photos Unsplash en AVIF + WebP, sources dans `SOURCES.md`).
@@ -48,7 +49,7 @@
 
 ## Pièges
 
-- Les prestations et prix du site public viennent de `itRepairConfig`, pas de la base : une prestation modifiée dans le tableau de bord n'apparaît ni sur la vitrine ni dans la réservation.
+- Les prestations du site public viennent de la base seulement si un `professionals` en `tag_bd = 'standard'` existe et que la table `services` est lisible sans session ; sinon c'est le repli `itRepairConfig` qui s'affiche, sans message.
 - `standard.css` recale les échelles Tailwind `blue`, `rose`, `slate` et `stone` sur la palette de la démo (les îlots s'en servent) : ici, `rose-600` est bleu.
 - Les pages retirées sont des redirections serveur testées : ne pas les supprimer, ni réintroduire espace client ou inscription sans décision du propriétaire.
 - Garder cette démo la plus légère des trois (crescendo voulu) : pas de Lenis, GSAP ni three.
