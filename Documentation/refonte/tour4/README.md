@@ -6,7 +6,7 @@ Une fiche par chantier. Pour reprendre dans une nouvelle session, lancer un agen
 
 | Fiche | Chantier | État au 13/12/2026 |
 |---|---|---|
-| `commercial.md` | Page commerciale : nom AG2I, prix, TVA, devis, légende des captures | gros commit `56eacaa` fait ; vérifications et docs à finir |
+| `commercial.md` | Page commerciale : nom AG2I, prix, TVA, devis, légende des captures | **TERMINÉ** (`56eacaa`, `f1c5f97`) ; restes au propriétaire : voir `commercial.md` |
 | `curseurs.md` | Curseurs des quatre sites | modifications non commitées dans l'arbre |
 | `premium3d.md` | 3D de l'accueil Premium : voiture au lieu de la roue, performance | commit `ce0a81b` (wip) ; mesures, vérifications et docs à finir |
 | `nouveau-client.md` | Kit « nouveau client » | `e557a0d` (procédure) et `3f8a56e` (fiches) ; fiche exemple et ligne du CLAUDE.md racine à finir |

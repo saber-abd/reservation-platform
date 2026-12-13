@@ -27,3 +27,9 @@ Fait (`56eacaa`) : nom AG2I, `Logo.astro`, `marque.ts`, prix, Diamant sur devis,
 - `BASE_URL=http://localhost:4322 npx playwright test tests/pages.spec.ts --trace off --output <dossier>` (adapter les tests qui vérifient l'ancien nom ou les anciens prix sans affaiblir ce qu'ils vérifient).
 
 Rapport final : ce qui a changé, choix de prix des options et de la maintenance, ce qui reste « saberweb » et pourquoi, données légales manquantes.
+
+## Terminé le 13/12/2026 (`56eacaa`, `f1c5f97`)
+
+Tests `pages.spec.ts` : 103 réussis, 3 instables au premier essai (première compilation). Options relevées d'environ 50 % (détail dans `Documentation/commercial/grille_tarifaire.md`), maintenance inchangée (25 / 45 / 75 € par mois). Légende de la colonne collante des fonctionnalités retirée (celle de l'éventail du héros gardée). Open Graph et JSON-LD `Organization` ajoutés.
+
+Restes pour le propriétaire : `saberweb.dev/devis` et `saberweb.dev/contact` dans `fiche_tarifs_client.md` (coordonnées à décider) ; domaine définitif dans `marque.domaine` ; favicon avec le vrai logo ; données légales manquantes (éditeur, statut, SIRET, adresse, e-mail, directeur de la publication, région Supabase ; CGV) ; repère interne de prix pour Diamant. Le bloc curseur de `commercial.css` appartient à l'agent curseurs (non commité par cet agent).
