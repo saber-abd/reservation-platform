@@ -63,6 +63,8 @@ export default function ProfilePanel() {
 				address: values.address || null,
 				avatar_url: avatarKey,
 			});
+			// L'en-tête du site écoute cet événement pour rafraîchir l'avatar affiché (src/lib/useHeaderUser.ts).
+			if (avatarKey) window.dispatchEvent(new CustomEvent('premium:avatar-changed', { detail: { avatarUrl: avatarKey } }));
 			setSaved(true);
 			toast.success('Profil mis à jour.');
 		} catch (err) {

@@ -29,6 +29,13 @@ export default function ClientProfilePanel() {
 		setMessage(null);
 		try {
 			await updateClient(client.id, { full_name: fullName, phone, avatar_url: avatarKey });
+			// Comme Diamant : cache local et événement écouté par l'en-tête (src/lib/useHeaderUser.ts).
+			if (avatarKey) {
+				try {
+					localStorage.setItem('premium_client_avatar', avatarKey);
+				} catch {}
+				window.dispatchEvent(new CustomEvent('premium:avatar-changed', { detail: { avatarUrl: avatarKey } }));
+			}
 			setMessage('Profil mis à jour.');
 			toast.success('Profil mis à jour.');
 		} catch (err) {
