@@ -29,14 +29,14 @@ Captures d'écran des démos du site, refaites le 12 décembre 2026 (tour 3 de l
 | `galerie/premium/clientele` | `/demo-premium/apercu/dashboard/clients` | Fiche du premier client ouverte |
 | `galerie/premium/espace-client` | `/demo-premium/espace-client/` | Espace client |
 | `galerie/premium/fidelite` | `/demo-premium/espace-client/fidelite` | Espace client |
-| `commercial/premium-tableau` (et `galerie/premium/rendez-vous`) | `/demo-premium/apercu/dashboard/` | |
-| `commercial/premium-stats` (et `galerie/premium/statistiques`) | `/demo-premium/apercu/dashboard/statistiques` | |
+| `commercial/premium-tableau` | `/demo-premium/apercu/dashboard/` | |
+| `commercial/premium-stats` | `/demo-premium/apercu/dashboard/statistiques` | |
 | `commercial/<démo>-accueil` (et `galerie/<démo>/site-vitrine`) | `/demo-<démo>/` | Haut de l'accueil |
 | `commercial/<démo>-mobile` | `/demo-<démo>/` | Haut de l'accueil, mobile |
-| `commercial/standard-services`, `-reservation`, `-apropos`, `-contact` (et `galerie/standard/…`) | pages publiques Standard | Haut de page |
+| `commercial/standard-services`, `-reservation`, `-apropos`, `-contact` | pages publiques Standard | Haut de page |
 
 `commercial/galerie-standard-fond-1600` n'est pas une capture (photo de fond de `/galerie/standard`) : non modifiée.
-Les fichiers `galerie/standard/*`, `galerie/premium/{site-vitrine,rendez-vous,statistiques}` et `galerie/diamant/site-vitrine` ne sont pas affichés (les pages utilisent la version `commercial/` à la place) ; ils sont tenus identiques à celle-ci.
+Quand une capture de galerie a une version `commercial/` (champ `commercial` des pages galerie), seule celle-ci est utilisée : les doublons `galerie/standard/*`, `galerie/premium/{site-vitrine,rendez-vous,statistiques}` et `galerie/diamant/site-vitrine` ont été supprimés le 13/12/2026.
 
 ## Vérification (12/12/2026)
 
