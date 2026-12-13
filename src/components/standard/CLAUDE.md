@@ -32,7 +32,7 @@
 ## Animations
 
 - Site public : CSS seul. Socle `data-reveal`, compteurs `data-count`, bandeau `.marquee`. Trait des étapes et vue éclatée en `animation-timeline: view()` sous `@supports` et `prefers-reduced-motion: no-preference` ; la vue éclatée ne se fige (sticky) qu'à partir de 992 px, sinon le dessin est déjà éclaté. Ni GSAP, ni Motion vanilla, ni Lenis, ni three.
-- Curseur « tête de vis » (`StandardCursor.astro`) : seulement `(pointer: fine)` sans mouvement réduit ; le curseur natif n'est jamais masqué ; le repère disparaît sur les champs, la carte et les iframes, devient une règle sur les lignes de prix.
+- Curseur « tête de vis » (`StandardCursor.astro`) : seulement `(hover: hover) and (pointer: fine)` sans mouvement réduit ; il remplace la flèche : le curseur natif est masqué par la classe `html.st-has-cursor`, posée par le script au premier mouvement de souris (règles hors couche en fin de `standard.css`, pour battre les utilitaires `cursor-*` et le bandeau cookies). Le curseur natif revient et la vis disparaît dans les champs, listes, zones éditables, la carte, les iframes et les fenêtres de dialogue (liste `ZONES_NATIVES` identique dans le script et le CSS). Sur un lien ou un bouton (y compris « Réserver » d'une ligne de prix), la vis grossit, tourne et se remplit d'un bleu à 18 %, sans texte ; sur le reste d'une ligne de prix, elle devient une règle de lecture.
 - Espace pro : `motion/react` dans `StandardKit` et `StandardSpaceNav`, soumis à `useReducedMotion()`.
 
 ## Données, stockage, événements

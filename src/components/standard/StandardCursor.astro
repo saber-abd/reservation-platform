@@ -3,7 +3,7 @@
  * Curseur « tête de vis » : une vis cruciforme (le motif du logo) qui remplace la flèche de la souris.
  * - sur un lien ou un bouton : elle s'agrandit, tourne d'un quart de tour (comme une vis qu'on serre) et
  *   se remplit d'un bleu très léger : le texte dessous reste lisible ;
- * - sur une ligne de la carte des prix : elle devient un filet horizontal, une règle de lecture ;
+ * - sur une ligne de la carte des prix (hors lien « Réserver ») : elle devient un filet horizontal, une règle de lecture ;
  * - dans un champ, une liste déroulante, la carte, une iframe ou une fenêtre de dialogue : elle disparaît
  *   et le curseur natif revient (barre de saisie, main de la carte…) ; de même hors de la fenêtre.
  * Le curseur natif n'est masqué que par la classe html.st-has-cursor, posée par ce script au premier
@@ -28,10 +28,11 @@
 	// Zones où le curseur natif revient (même liste que standard.css).
 	const ZONES_NATIVES =
 		'input:not([type="checkbox"], [type="radio"], [type="submit"], [type="button"], [type="reset"], [type="image"], [type="range"], [type="color"], [type="file"]), textarea, select, [contenteditable=""], [contenteditable="true"], .leaflet-container, iframe, dialog[open], [role="dialog"], [role="alertdialog"]';
+	// Ordre : zone native, puis cliquable (y compris le lien « Réserver » d'une ligne de prix), puis règle.
 	const ETATS: [string, string][] = [
 		[ZONES_NATIVES, 'off'],
-		['.st-price', 'rule'],
 		['a[href], button, [role="button"], label, summary, input', 'link'],
+		['.st-price', 'rule'],
 	];
 
 	if (el) {
