@@ -10,7 +10,9 @@ import { useHeaderUser } from '@/lib/useHeaderUser';
 import { AvatarDisplay } from '@/components/diamant/ui/DiamantAvatarPicker';
 
 // Session, compte et avatar de l'utilisateur, déconnexion : src/lib/useHeaderUser.ts (commun à Premium et Diamant).
-export default function HeaderAuthButton({ basePath = '' }: { basePath?: string }) {
+// `dansMenu` : instance du menu mobile ; le menu du compte s'ouvre alors dans le flux (sous le bouton)
+// au lieu de flotter par-dessus le lien « Retour au portfolio » et d'être coupé par le menu.
+export default function HeaderAuthButton({ basePath = '', dansMenu = false }: { basePath?: string; dansMenu?: boolean }) {
 	const [menuOpen, setMenuOpen] = useState(false);
 	const { user, loading, effectiveBasePath, handleSignOut } = useHeaderUser('diamant', basePath);
 
@@ -76,7 +78,13 @@ export default function HeaderAuthButton({ basePath = '' }: { basePath?: string 
 			</button>
 
 			{menuOpen && (
-				<div className="absolute right-0 z-50 mt-2 w-52 overflow-hidden rounded-2xl border border-border bg-card shadow-lg">
+				<div
+					className={
+						dansMenu
+							? 'mt-2 w-full max-w-xs overflow-hidden rounded-2xl border border-border bg-card'
+							: 'absolute right-0 z-50 mt-2 w-52 overflow-hidden rounded-2xl border border-border bg-card shadow-lg'
+					}
+				>
 					<div className="border-b border-border px-4 py-3">
 						<p className="text-xs text-stone-500">Connecté en tant que</p>
 						<p className="truncate text-sm font-semibold text-stone-900">{user.displayName}</p>
