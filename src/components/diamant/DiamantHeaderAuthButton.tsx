@@ -5,138 +5,14 @@
  * - L'avatar + prénom de l'utilisateur connecté (avec menu déconnexion)
  * - Un bouton "Connexion" si non connecté
  */
-import { useEffect, useState } from 'react';
-import { supabase } from '@/lib/supabase';
-import { signOut } from '@/lib/auth';
-import { getAccountType, getDemoTag, hasDemoTag } from '@/lib/queries';
+import { useState } from 'react';
+import { useHeaderUser } from '@/lib/useHeaderUser';
 import { AvatarDisplay } from '@/components/diamant/ui/DiamantAvatarPicker';
 
-interface UserInfo {
-	id: string;
-	email: string;
-	displayName: string;
-	avatarKey: string | null;
-	accountType: 'professional' | 'client' | null;
-}
-
+// Session, compte et avatar de l'utilisateur, déconnexion : src/lib/useHeaderUser.ts (commun à Premium et Diamant).
 export default function HeaderAuthButton({ basePath = '' }: { basePath?: string }) {
-	const [user, setUser] = useState<UserInfo | null>(null);
-	const [loading, setLoading] = useState(true);
 	const [menuOpen, setMenuOpen] = useState(false);
-
-	const effectiveBasePath = basePath || (typeof window !== 'undefined' ? (window.location.pathname.match(/^\/(demo-[^/]+)/)?.[0] || '') : '');
-
-	useEffect(() => {
-		let cancelled = false;
-
-		async function loadUser() {
-			try {
-				const {
-					data: { session },
-				} = await supabase.auth.getSession();
-
-				if (!session || cancelled) {
-					setLoading(false);
-					return;
-				}
-
-				const currentTag = getDemoTag(effectiveBasePath);
-				let accountType = await getAccountType(session.user.id, currentTag);
-
-				// Fallback pour les utilisateurs authentifiés
-				if (!accountType) {
-					const { data: c } = await supabase.from('clients').select('id, full_name, avatar_url, tag_bd').eq('id', session.user.id).maybeSingle();
-					if (c && hasDemoTag(c.tag_bd, currentTag)) {
-						accountType = 'client';
-					} else if (session.user.user_metadata?.account_role === 'professional') {
-						accountType = 'professional';
-					} else {
-						accountType = 'client';
-					}
-				}
-
-				// Try to get avatar and display name from the appropriate source
-				const meta = session.user.user_metadata;
-				let displayName = (meta?.full_name || meta?.name || session.user.email) ?? '';
-				let avatarKey: string | null = meta?.avatar_url || meta?.picture || null;
-
-				if (accountType === 'professional') {
-					const { data } = await supabase
-						.from('professionals')
-						.select('business_name, avatar_url')
-						.eq('user_id', session.user.id)
-						.maybeSingle();
-					if (data) {
-						displayName = data.business_name ?? displayName;
-						avatarKey = data.avatar_url ?? avatarKey;
-					}
-				} else if (accountType === 'client') {
-					const { data } = await supabase
-						.from('clients')
-						.select('full_name, avatar_url')
-						.eq('id', session.user.id)
-						.maybeSingle();
-					if (data) {
-						displayName = data.full_name ?? displayName;
-						avatarKey = data.avatar_url ?? avatarKey;
-					}
-				}
-
-				if (!avatarKey && typeof window !== 'undefined') {
-					const cached = localStorage.getItem('diamant_client_avatar');
-					if (cached) avatarKey = cached;
-				}
-
-				if (!cancelled) {
-					setUser({
-						id: session.user.id,
-						email: session.user.email ?? '',
-						displayName,
-						avatarKey,
-						accountType,
-					});
-				}
-			} catch {
-				// Silently fail — user is just not logged in
-			} finally {
-				if (!cancelled) setLoading(false);
-			}
-		}
-
-		loadUser();
-
-		// Listen to auth state changes (login/logout on other tabs)
-		const {
-			data: { subscription },
-		} = supabase.auth.onAuthStateChange(() => {
-			loadUser();
-		});
-
-		// Listen to custom avatar change events
-		function handleAvatarUpdate(e: any) {
-			const newAvatar = e.detail?.avatarUrl;
-			if (newAvatar) {
-				setUser((prev) => (prev ? { ...prev, avatarKey: newAvatar } : null));
-			}
-		}
-		window.addEventListener('diamant:avatar-changed', handleAvatarUpdate);
-
-		return () => {
-			cancelled = true;
-			subscription.unsubscribe();
-			window.removeEventListener('diamant:avatar-changed', handleAvatarUpdate);
-		};
-	}, []);
-
-	async function handleSignOut() {
-		try {
-			localStorage.removeItem('diamant_client_avatar');
-			await signOut();
-		} catch (e) {
-			console.error(e);
-		}
-		window.location.href = effectiveBasePath ? `${effectiveBasePath}/` : '/';
-	}
+	const { user, loading, effectiveBasePath, handleSignOut } = useHeaderUser('diamant', basePath);
 
 	if (loading) {
 		// Skeleton to avoid layout shift
