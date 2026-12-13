@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { signUp, getSession, getUser } from '@/lib/auth';
+import { signUp, getSession, getUser, resendConfirmationEmail } from '@/lib/auth';
 import { createClient, getDemoTag } from '@/lib/queries';
 import { supabase } from '@/lib/supabase';
 import { getBannedClientRecord, checkIsClientBannedInDb } from '@/lib/permissions';
