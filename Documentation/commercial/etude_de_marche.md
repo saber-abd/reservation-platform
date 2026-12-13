@@ -1,6 +1,6 @@
 # Étude de marché : prix des sites vitrines et des outils de réservation
 
-Relevé du 6 décembre 2026. Document interne : il sert à justifier la grille de `grille_tarifaire.md`. Les chiffres viennent de guides de prix et de pages d'éditeurs, souvent écrits par des acteurs qui vendent eux-mêmes ces services : ce sont des ordres de grandeur, pas des statistiques officielles.
+Relevé du 6 décembre 2026, conclusions mises à jour le 13 décembre 2026 (nom AG2I, nouveaux prix : Standard 700 €, Premium 1 100 €, Diamant sur devis). Document interne : il sert à justifier la grille de `grille_tarifaire.md`. Les chiffres viennent de guides de prix et de pages d'éditeurs, souvent écrits par des acteurs qui vendent eux-mêmes ces services : ce sont des ordres de grandeur, pas des statistiques officielles.
 
 ## 1. Qui vend quoi à nos clients (coiffeurs, garages, instituts, indépendants)
 
@@ -21,26 +21,26 @@ Taux journalier d'un développeur web freelance en France en 2026 : 450 à 600 �
 
 ## 2. Ce qu'on en retient
 
-1. **Le bas du marché est à 250-400 € pour un site vitrine seul**, sans réservation. Une offre Standard à 350 € avec la réservation dans Google Agenda est donc au prix d'un simple site vitrine de place de marché, avec une fonction en plus.
-2. **Une plateforme avec comptes clients et tableau de bord se vend rarement sous 1 000 €.** Premium à 650 € n'a pas d'équivalent direct chez un prestataire : la seule alternative à ce prix est l'abonnement à un logiciel de réservation, qui coûte la même somme en 10 à 12 mois et ne donne pas de site.
+1. **Le bas du marché est à 250-400 € pour un site vitrine seul**, sans réservation ; les offres « site d'artisan » montent à 740 €. Standard à 700 € se place dans ce haut de fourchette, avec la réservation dans Google Agenda en plus, et reste loin du freelance établi (médiane autour de 3 500 €).
+2. **Une plateforme avec comptes clients et tableau de bord se vend rarement sous 1 000 €.** Premium à 1 100 € se place à ce niveau d'entrée : l'abonnement à un logiciel de réservation coûte la même somme en 12 à 18 mois et ne donne pas de site.
 3. **Le vrai concurrent de Premium et Diamant, c'est l'abonnement Planity / Booksy.** Argument à utiliser : le site appartient au client, sans commission et sans abonnement au prestataire ; seuls restent les frais techniques (30 à 75 € par mois), payés à leur prix réel.
-4. **Presque personne n'affiche ses prix.** Agences, freelances établis et Planity répondent « sur devis ». Un prix fixe affiché, un simulateur public et des démos qu'on peut tester sont un moyen simple de se démarquer.
+4. **Presque personne n'affiche ses prix.** Agences, freelances établis et Planity répondent « sur devis ». Un prix fixe affiché pour Standard et Premium, un simulateur public et des démos qu'on peut tester sont un moyen simple de se démarquer. Diamant passe sur devis parce que son périmètre (équipe, intégrations, design) varie trop d'un client à l'autre ; le simulateur en garde une estimation indicative des options.
 5. **Les coûts cachés inquiètent les clients** (domaine non inclus, maintenance obligatoire, coût sur trois ans deux fois plus élevé que le prix affiché). Nos frais de fonctionnement sont détaillés ligne par ligne et refacturés sans marge : à mettre en avant.
 
 ## 3. Coût sur trois ans pour le client
 
-Calcul : prix de réalisation + 36 mois de frais de fonctionnement, sans maintenance ni option. Frais issus de `src/data/devis.json`.
+Calcul : prix de réalisation + 36 mois de frais de fonctionnement, sans maintenance ni option. Frais issus de `src/data/devis.json` (36 mois : Standard 28 à 1 141 €, Premium 1 120 à 2 298 €, Diamant 1 281 à 2 619 €).
 
 | Solution | Création | Frais mensuels | Total sur 3 ans |
 |---|---|---|---|
-| **Standard** | 350 € | 1 à 32 € | **environ 390 à 1 500 €** |
-| **Premium** | 650 € | 31 à 64 € | **environ 1 770 à 2 950 €** |
-| **Diamant** | 1 100 € | 36 à 73 € | **environ 2 400 à 3 730 €** |
+| **Standard** | 700 € | 1 à 32 € | **environ 730 à 1 840 €** |
+| **Premium** | 1 100 € | 31 à 64 € | **environ 2 220 à 3 400 €** |
+| **Diamant** | sur devis | 36 à 73 € | **sur devis + environ 1 280 à 2 620 € de frais** |
 | Booksy, 1 personne | 0 € | 59 € HT | environ 2 120 € HT, sans site à soi |
 | Booksy, 3 personnes | 0 € | 79 € HT | environ 2 840 € HT, sans site à soi |
 | Site freelance médian + maintenance | 3 500 € | 50 à 150 € | environ 5 300 à 8 900 € |
 
-Lecture : Standard coûte moins sur trois ans qu'un site freelance médian seul. Premium et Diamant reviennent au prix d'un abonnement Booksy, avec en plus un site, un espace client et des données qui appartiennent au professionnel. Le haut de la fourchette correspond aux offres payantes conseillées des services tiers (base de données avec sauvegardes, quota d'e-mails plus large).
+Lecture : Standard coûte moins sur trois ans qu'un site freelance médian seul. Premium revient au prix d'un abonnement Booksy sur trois ans (un peu plus haut dans le haut de la fourchette), avec en plus un site, un espace client et des données qui appartiennent au professionnel. Pour Diamant, comparer le devis établi aux 2 840 € d'un Booksy à trois personnes, frais de fonctionnement compris. Le haut de la fourchette correspond aux offres payantes conseillées des services tiers (base de données avec sauvegardes, quota d'e-mails plus large).
 
 ## 4. Risques et points à surveiller
 
