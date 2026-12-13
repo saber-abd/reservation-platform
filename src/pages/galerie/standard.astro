@@ -1,7 +1,8 @@
 ---
 import CommercialLayout from '@/layouts/commercial/CommercialLayout.astro';
 import FormulaGallery, { type GalleryShot } from '@/components/commercial/FormulaGallery.astro';
-import { paliers, MENTION_PAIEMENT, fr, fraisDe } from '@/components/commercial/offre';
+import { paliers, MENTION_PAIEMENT, MENTION_TVA, prixAffiche, fr, fraisDe } from '@/components/commercial/offre';
+import { titrePage } from '@/components/commercial/marque';
 import { Calendar, Zap, LayoutDashboard, Database, Server, CheckCircle2, Euro } from 'lucide-react';
 
 // Prix et frais : src/data/devis.json (via offre.ts), jamais écrits à la main.
@@ -18,7 +19,7 @@ const galleryShots: GalleryShot[] = [
 ];
 ---
 
-<CommercialLayout title="Formule Standard | SaberWeb.dev" description="La formule Standard en détail : site vitrine rapide, réservation dans Google Agenda, écrans de la démo, technologies et coûts.">
+<CommercialLayout title={titrePage('Formule Standard')} description="La formule Standard en détail : site vitrine rapide, réservation dans Google Agenda, écrans de la démo, technologies et coûts.">
 	
 	<!-- Hero Section with Parallax Effect -->
 	<section class="relative min-h-[70vh] flex items-center justify-center overflow-hidden bg-prussian-blue-900">
@@ -183,7 +184,8 @@ const galleryShots: GalleryShot[] = [
 					</div>
 					<div class="shrink-0 text-right">
 						<span class="block whitespace-nowrap text-sm text-stone-500">Réalisation, sans option</span>
-						<span class="whitespace-nowrap text-4xl font-black text-prussian-blue-600 tabular-nums">dès {p.prixBase}</span>
+						<span class="whitespace-nowrap text-4xl font-black text-prussian-blue-600 tabular-nums">{prixAffiche(p)}</span>
+						<span class="block text-xs text-stone-500">{fr(MENTION_TVA)}</span>
 					</div>
 				</div>
 

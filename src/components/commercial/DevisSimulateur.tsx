@@ -6,15 +6,23 @@ import {
 	type Service,
 	aDesFrais,
 	calculerDevis,
+	estMaintenance,
+	estSurDevis,
 	formatEuros,
 	formatFourchette,
+	formatTaux,
 	formulesProposant,
+	fraisMensuels,
 	libellesFrais,
 	mainOeuvre,
+	mentionTva,
 	tarifDe,
 } from '@/lib/devis';
 
 const data = devisJson as DevisData;
+const { tva } = data.meta;
+/** Montant avec centimes si besoin (TVA) : « 264 € », « 12,40 € ». */
+const eurosCentimes = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', minimumFractionDigits: 0, maximumFractionDigits: 2 });
 
 // Classes littérales par formule (Tailwind ne génère que ce qu'il lit dans les sources).
 const ACCENTS: Record<FormuleId, { carte: string; texte: string; case: string; bouton: string }> = {
@@ -87,11 +95,17 @@ export default function DevisSimulateur({ formuleInitiale, optionsInitiales = []
 		});
 
 	const lienContact = `/contact?formule=${formule}${optionsActives.length ? `&options=${optionsActives.join(',')}` : ''}`;
-	const fraisMois = `${formatFourchette(totaux.fraisMensuels)} / mois`;
-	const premiereAnnee = formatFourchette(totaux.premiereAnnee);
+	const surDevis = totaux.surDevis;
+	const maintenance = data.services.find(estMaintenance);
+	const tarifMaintenance = maintenance ? tarifDe(maintenance, formule) : undefined;
+	// Frais de fonctionnement ligne par ligne (services tiers), hors maintenance.
+	const detailFrais = totaux.lignes
+		.filter((l) => !estMaintenance(l.service) && aDesFrais(l.tarif))
+		.map((l) => ({ id: l.service.id, nom: l.service.nom, mois: fraisMensuels(l.tarif) }));
+	const montantPrestation = totaux.prestation ? formatEuros(totaux.prestation.ht) : 'Sur devis';
 
 	return (
-		<div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+		<div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
 			<div className="min-w-0 space-y-8">
 				{/* Choix de la formule */}
 				<fieldset className="print:hidden">
@@ -116,11 +130,19 @@ export default function DevisSimulateur({ formuleInitiale, optionsInitiales = []
 									/>
 									<span className="font-bold text-stone-900">{f.nom}</span>
 									<span className="mt-1 text-sm leading-snug text-stone-600">{f.accroche}</span>
+									<span className="mt-3 text-sm font-semibold text-stone-900">
+										{estSurDevis(f) ? 'Sur devis' : `${formatEuros(f.prix ?? 0)} HT`}
+									</span>
 								</label>
 							);
 						})}
 					</div>
 					<p className="mt-3 text-sm text-stone-600">{formuleCourante.description}</p>
+					{surDevis && formuleCourante.noteSurDevis && (
+						<p className="mt-2 text-sm text-stone-600">
+							{formuleCourante.noteSurDevis} Les montants des options sont indicatifs et ne vous engagent pas.
+						</p>
+					)}
 				</fieldset>
 
 				{/* Titre visible uniquement à l'impression */}
@@ -141,6 +163,7 @@ export default function DevisSimulateur({ formuleInitiale, optionsInitiales = []
 										key={s.id}
 										service={s}
 										formule={formule}
+										surDevis={surDevis}
 										coche={options.has(s.id)}
 										onToggle={basculer}
 										classeCase={accent.case}
@@ -175,33 +198,132 @@ export default function DevisSimulateur({ formuleInitiale, optionsInitiales = []
 				)}
 			</div>
 
-			{/* Récapitulatif : collant sur desktop, dans le flux sur mobile (avec barre fixe en bas) */}
-			<aside id="recapitulatif" className="scroll-mt-24 lg:sticky lg:top-24 print:order-first" aria-labelledby="recap-titre">
+			{/* Récapitulatif : collant sur desktop (défile à l'intérieur s'il dépasse), dans le flux sur mobile (avec barre fixe en bas).
+			    Ordre voulu : notre prestation (forfait + options), TVA, puis à part les frais de fonctionnement et la
+			    maintenance, et seulement ensuite le coût total de la première année. */}
+			<aside
+				id="recapitulatif"
+				className="scroll-mt-24 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:rounded-3xl print:order-first print:max-h-none print:overflow-visible"
+				aria-labelledby="recap-titre"
+				data-lenis-prevent
+			>
 				<div className="rounded-3xl border border-stone-200 bg-white p-5 shadow-sm sm:p-6 print:shadow-none">
 					<h2 id="recap-titre" className="text-lg font-bold text-stone-900">
 						Récapitulatif
 					</h2>
 					<div aria-live="polite" aria-atomic="true">
-						<dl className="mt-4 space-y-2.5 text-sm">
+						<dl className="mt-3 space-y-1.5 text-sm">
 							<Ligne terme="Formule">
 								<span className={`font-semibold ${accent.texte}`}>{formuleCourante.nom}</span>
 							</Ligne>
-							<Ligne terme="Options choisies">{totaux.nbOptions}</Ligne>
 							<Ligne terme="Délai indicatif">{formuleCourante.delai}</Ligne>
-							<Ligne terme="Réalisation HT">{formatEuros(totaux.mainOeuvre)}</Ligne>
-							<Ligne terme="Frais de fonctionnement">{fraisMois}</Ligne>
 						</dl>
-						<div className="mt-4 border-t border-stone-200 pt-4">
-							<p className="text-sm text-stone-600">Coût estimé la première année</p>
-							<p className="mt-1 text-2xl font-extrabold text-stone-900">{premiereAnnee}</p>
-							<p className="mt-1 text-xs text-stone-500">
-								Réalisation + 12 mois de frais. {data.meta.mentionTva}.
+
+						{/* (a) Notre prestation */}
+						<section className="mt-5 border-t border-stone-200 pt-4" aria-labelledby="recap-prestation">
+							<h3 id="recap-prestation" className="font-bold text-stone-900">
+								Notre prestation
+							</h3>
+							<dl className="mt-2 space-y-1.5 text-sm">
+								<Ligne terme={`Formule ${formuleCourante.nom}`}>
+									{totaux.forfait !== null ? formatEuros(totaux.forfait) : 'Sur devis'}
+								</Ligne>
+								{totaux.lignesOptions.map((o) => (
+									<Ligne key={o.id} terme={o.nom}>
+										{surDevis ? <>environ {formatEuros(o.montant)}</> : `+ ${formatEuros(o.montant)}`}
+									</Ligne>
+								))}
+							</dl>
+							<div className="mt-3 flex items-baseline justify-between gap-3 border-t border-dashed border-stone-200 pt-3">
+								<p className="font-bold text-stone-900">{totaux.prestation ? 'Total HT' : 'Total'}</p>
+								<p className="text-2xl font-extrabold text-stone-900">{montantPrestation}</p>
+							</div>
+							{/* (b) TVA selon le réglage meta.tva */}
+							{totaux.prestation && tva.applicable ? (
+								<dl className="mt-1.5 space-y-1.5 text-sm">
+									<Ligne terme={`TVA ${formatTaux(tva)}`}>{eurosCentimes.format(totaux.prestation.tva)}</Ligne>
+									<Ligne terme="Total TTC">
+										<span className="font-bold">{eurosCentimes.format(totaux.prestation.ttc)}</span>
+									</Ligne>
+								</dl>
+							) : (
+								<p className="mt-1 text-xs text-stone-500">{mentionTva(tva)}.</p>
+							)}
+							{surDevis && (
+								<p className="mt-2 text-xs leading-relaxed text-stone-500">
+									{formuleCourante.noteSurDevis}
+									{totaux.lignesOptions.length > 0 && ` Options cochées : environ ${formatEuros(totaux.options)} HT, à titre indicatif.`}
+								</p>
+							)}
+						</section>
+
+						{/* (c) À part : frais de fonctionnement et maintenance facultative */}
+						<section className="mt-5 rounded-2xl bg-stone-100/80 p-4" aria-labelledby="recap-frais">
+							<h3 id="recap-frais" className="text-sm font-semibold text-stone-900">
+								Frais de fonctionnement
+							</h3>
+							<p className="mt-1 text-xs leading-relaxed text-stone-600">
+								Hébergement, nom de domaine, base de données, e-mails : payés à leur prix réel, sur vos propres comptes. Ce n’est pas notre prestation.
 							</p>
-						</div>
+							<dl className="mt-2 space-y-1 text-sm">
+								<Ligne terme="Par mois">{formatFourchette(totaux.fraisMensuels)}</Ligne>
+								<Ligne terme="Sur 12 mois">{formatFourchette(totaux.fraisAnnuels)}</Ligne>
+							</dl>
+							{detailFrais.length > 0 && (
+								<details className="group mt-2 text-xs">
+									<summary className="cursor-pointer font-semibold text-stone-700">Détail par service</summary>
+									<ul className="mt-2 space-y-1">
+										{detailFrais.map((d) => (
+											<li key={d.id} className="flex justify-between gap-3">
+												<span className="text-stone-600">{d.nom}</span>
+												<span className="shrink-0 text-right text-stone-800">{formatFourchette(d.mois)} / mois</span>
+											</li>
+										))}
+									</ul>
+								</details>
+							)}
+
+							<h3 className="mt-4 border-t border-stone-200 pt-3 text-sm font-semibold text-stone-900">Maintenance (facultative)</h3>
+							{totaux.maintenanceMensuelle && totaux.maintenanceAnnuelle ? (
+								<dl className="mt-2 space-y-1 text-sm">
+									<Ligne terme="Par mois">
+										{formatFourchette(totaux.maintenanceMensuelle)}
+										{tva.applicable ? ' HT' : ''}
+									</Ligne>
+									<Ligne terme={tva.applicable ? 'Sur 12 mois TTC' : 'Sur 12 mois'}>{formatFourchette(totaux.maintenanceAnnuelle)}</Ligne>
+								</dl>
+							) : (
+								<p className="mt-1 text-xs text-stone-600">
+									Non retenue
+									{tarifMaintenance?.mensuel ? ` (${formatFourchette(tarifMaintenance.mensuel)} / mois si vous la cochez)` : ''}.
+								</p>
+							)}
+						</section>
+
+						{/* (d) Coût total la première année */}
+						<section className="mt-5 border-t border-stone-200 pt-4" aria-labelledby="recap-annee">
+							<h3 id="recap-annee" className="text-sm text-stone-600">
+								Coût total la première année
+							</h3>
+							<p className="mt-1 text-xl font-extrabold text-stone-900">
+								{totaux.premiereAnnee ? formatFourchette(totaux.premiereAnnee) : 'Sur devis'}
+							</p>
+							<p className="mt-1 text-xs leading-relaxed text-stone-500">
+								{totaux.prestation ? (
+									<>
+										Notre prestation ({eurosCentimes.format(totaux.prestation.ttc)}
+										{tva.applicable ? ' TTC' : ''}) + 12 mois de frais de fonctionnement ({formatFourchette(totaux.fraisAnnuels)})
+										{totaux.maintenanceAnnuelle ? <> + 12 mois de maintenance ({formatFourchette(totaux.maintenanceAnnuelle)})</> : null}.
+									</>
+								) : (
+									<>Notre prestation, établie sur devis, + 12 mois de frais de fonctionnement ({formatFourchette(totaux.fraisAnnuels)}).</>
+								)}
+							</p>
+						</section>
 					</div>
 					<div className="mt-5 flex flex-col gap-2 print:hidden">
 						<a href={lienContact} className={`btn ${accent.bouton} justify-center`}>
-							Demander ce devis
+							{surDevis ? 'Demander un devis' : 'Demander ce devis'}
 						</a>
 						<button type="button" onClick={() => window.print()} className="btn btn-outline justify-center">
 							Imprimer
@@ -210,14 +332,17 @@ export default function DevisSimulateur({ formuleInitiale, optionsInitiales = []
 				</div>
 			</aside>
 
-			{/* Barre fixe mobile : total visible pendant le défilement */}
+			{/* Barre fixe mobile : notre prestation visible pendant le défilement (même montant que l'accueil sans option) */}
 			<div className="fixed inset-x-0 bottom-0 z-40 border-t border-stone-200 bg-white/95 px-4 py-3 shadow-[0_-8px_24px_-12px_rgb(0_0_0/0.25)] backdrop-blur lg:hidden print:hidden">
 				<div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
 					<div className="min-w-0">
 						<p className="truncate text-xs text-stone-500">
-							Formule {formuleCourante.nom}, première année
+							Formule {formuleCourante.nom}, notre prestation
 						</p>
-						<p className="truncate text-base font-extrabold text-stone-900">{premiereAnnee}</p>
+						<p className="truncate text-base font-extrabold text-stone-900">
+							{montantPrestation}
+							{totaux.prestation ? <span className="text-xs font-semibold text-stone-500"> HT</span> : null}
+						</p>
 					</div>
 					<a href="#recapitulatif" className="btn btn-outline btn-sm shrink-0">
 						Détail
@@ -240,12 +365,14 @@ function Ligne({ terme, children }: { terme: string; children: ReactNode }) {
 interface LigneServiceProps {
 	service: Service;
 	formule: FormuleId;
+	/** Formule sur devis : les prix des options sont indicatifs. */
+	surDevis: boolean;
 	coche: boolean;
 	onToggle: (id: string, coche: boolean) => void;
 	classeCase: string;
 }
 
-function LigneService({ service, formule, coche, onToggle, classeCase }: LigneServiceProps) {
+function LigneService({ service, formule, surDevis, coche, onToggle, classeCase }: LigneServiceProps) {
 	const tarif = tarifDe(service, formule)!;
 	const inclus = tarif.statut === 'inclus';
 	const retenu = inclus || coche;
@@ -253,6 +380,8 @@ function LigneService({ service, formule, coche, onToggle, classeCase }: LigneSe
 	const idDetail = `svc-${service.id}-detail`;
 	const frais = aDesFrais(tarif) ? libellesFrais(tarif) : [];
 	const mo = mainOeuvre(tarif);
+	// La maintenance est un abonnement à notre suivi : son prix mensuel remplace le prix unique.
+	const abonnement = estMaintenance(service);
 
 	return (
 		<li className={`flex gap-3 py-4 break-inside-avoid ${retenu ? '' : 'print:hidden'}`}>
@@ -274,16 +403,21 @@ function LigneService({ service, formule, coche, onToggle, classeCase }: LigneSe
 					<p className="shrink-0 text-sm text-stone-700 sm:text-right">
 						{inclus ? (
 							<span className="italic text-stone-500">compris dans la formule</span>
+						) : abonnement && frais.length > 0 ? (
+							<span className="font-semibold text-stone-900">+ {frais.join(' + ')}</span>
 						) : mo > 0 ? (
-							<span className="font-semibold text-stone-900">+ {formatEuros(mo)}</span>
+							<>
+								<span className="font-semibold text-stone-900">{surDevis ? 'environ' : '+'} {formatEuros(mo)}</span>
+								{surDevis && <span className="block text-xs text-stone-500">indicatif</span>}
+							</>
 						) : null}
 					</p>
 				</div>
 				<div id={idDetail}>
 					<p className="mt-1 text-sm leading-relaxed text-stone-600">{service.description}</p>
-					{frais.length > 0 && (
+					{frais.length > 0 && !abonnement && (
 						<p className="mt-1 text-sm text-stone-700">
-							<span className="text-stone-500">Frais récurrents : </span>
+							<span className="text-stone-500">Frais de fonctionnement : </span>
 							{frais.join(' + ')}
 						</p>
 					)}

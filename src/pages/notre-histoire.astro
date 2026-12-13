@@ -4,6 +4,7 @@ import Avatar from '@/components/commercial/Avatar.astro';
 import BrandIcon from '@/components/commercial/BrandIcon.astro';
 import { membres, projets, valeurs } from '@/components/commercial/equipe';
 import { ArrowRight } from 'lucide-react';
+import { marque, titrePage } from '@/components/commercial/marque';
 
 /** Liste en phrase : « Bases en réseaux, programmation orientée objet, ERP. » (les sigles gardent leurs capitales). */
 const enPhrase = (mots: string[]) =>
@@ -28,10 +29,15 @@ const chapitres = [
 		texte:
 			'Nous avons conçu trois niveaux de solution, du site vitrine relié à Google Agenda à la suite complète de gestion d’équipe, pour que chacun trouve la sienne.',
 	},
+	{
+		numero: '04',
+		titre: `Pourquoi ${marque.nom}`,
+		texte: `${marque.nom}, pour ${marque.developpe}. Le nom dit ce que nous faisons : vous accompagner du premier appel à la mise en ligne, et prendre en charge la partie informatique et l’infrastructure qui fait tourner votre site.`,
+	},
 ];
 ---
 
-<CommercialLayout title="Notre histoire | SaberWeb.dev" description="Qui sommes-nous ? Un duo technique et business qui conçoit des sites et plateformes de réservation sur mesure.">
+<CommercialLayout title={titrePage('Notre histoire')} description="Qui sommes-nous ? Un duo technique et business qui conçoit des sites et plateformes de réservation sur mesure.">
 	<!-- HERO : fond sombre, deux photos flottantes -->
 	<section class="relative overflow-hidden bg-stone-900 text-white">
 		

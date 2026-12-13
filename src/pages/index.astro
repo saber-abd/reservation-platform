@@ -1,5 +1,5 @@
 ---
-// Accueil de SaberWeb.dev. Les prix, durées et contenus des formules viennent de src/data/devis.json
+// Accueil d'AG2I (nom dans components/commercial/marque.ts). Les prix, durées et contenus des formules viennent de src/data/devis.json
 // (via components/commercial/offre.ts) ; les captures sont celles des démos refaites.
 // Animations : GSAP (ScrollTrigger, SplitText) dans le <script> en bas de page, toutes dans
 // gsap.matchMedia() ; épinglage des formules et colonne collante au-dessus de 992 px seulement.
@@ -10,7 +10,8 @@ import CadreNavigateur from '@/components/commercial/CadreNavigateur.astro';
 import CadreTelephone from '@/components/commercial/CadreTelephone.astro';
 import { membres } from '@/components/commercial/equipe';
 import { contact } from '@/components/commercial/contact';
-import { paliers, devis, descriptionService, estInclus, MENTION_PAIEMENT, fr } from '@/components/commercial/offre';
+import { paliers, devis, descriptionService, estInclus, MENTION_PAIEMENT, MENTION_TVA, prixAffiche, fr } from '@/components/commercial/offre';
+import { marque, adresseDemo } from '@/components/commercial/marque';
 import { formatEuros, type FormuleId } from '@/lib/devis';
 import { ArrowRight, ArrowUpRight, Phone } from 'lucide-react';
 
@@ -125,13 +126,26 @@ const eventail = [
 	{ id: 'standard', file: 'standard-accueil', alt: 'Accueil de la démo Standard, un dépanneur informatique', sombre: false },
 ];
 const metiers: Record<FormuleId, string> = { standard: 'dépannage informatique', premium: 'garage', diamant: 'salon de coiffure' };
+
+// Données structurées (schema.org) : l'entreprise, sans adresse ni identifiant tant qu'ils ne sont pas connus.
+const jsonLd = {
+	'@context': 'https://schema.org',
+	'@type': 'Organization',
+	name: marque.nom,
+	alternateName: marque.developpe,
+	url: new URL('/', Astro.site ?? Astro.url).href,
+	telephone: `+${contact.telephoneHref.replace(/\D/g, '')}`,
+	description: 'Sites vitrines avec prise de rendez-vous en ligne pour les commerces et les indépendants.',
+};
 ---
 
 <CommercialLayout
 	footerCta={false}
-	title="SaberWeb.dev | Sites vitrines et réservation en ligne pour indépendants"
+	title={`${marque.nom} | Sites vitrines et réservation en ligne pour indépendants`}
 	description="Sites vitrines avec prise de rendez-vous en ligne pour les commerces et les indépendants : trois formules, de l’agenda Google à la plateforme avec espace client et gestion d’équipe."
 >
+	<script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />
+
 	<!-- HÉROS -->
 	<section id="presentation" class="hero" data-hero aria-labelledby="hero-titre">
 		<div class="conteneur hero-grille">
@@ -168,7 +182,7 @@ const metiers: Record<FormuleId, string> = { standard: 'dépannage informatique'
 					<div class="hero-eventail" data-hero-eventail>
 						{eventail.map((v, i) => (
 							<a href={`/galerie/${v.id}`} class={`hero-cadre hero-cadre-${i + 1}`} data-hero-cadre data-curseur="Voir" aria-label={`Formule ${nomFormule(v.id as FormuleId)} : voir le détail`}>
-								<CadreNavigateur file={v.file} alt={v.alt} url={`saberweb.dev/demo-${v.id}`} sizes="(min-width: 992px) 34vw, 70vw" sombre={v.sombre} prioritaire={i === 0} />
+								<CadreNavigateur file={v.file} alt={v.alt} url={adresseDemo(`demo-${v.id}`)} sizes="(min-width: 992px) 34vw, 70vw" sombre={v.sombre} prioritaire={i === 0} />
 							</a>
 						))}
 						<a href="/galerie/standard" class="hero-tel" data-hero-cadre data-curseur="Voir" aria-label="Formule Standard sur téléphone : voir le détail">
@@ -201,8 +215,9 @@ const metiers: Record<FormuleId, string> = { standard: 'dépannage informatique'
 		<div class="conteneur section-tete formules-intro">
 			<h2 id="formules-titre" class="titre-xl" data-reveal>Trois formules. Chacune reprend la précédente et y ajoute des outils.</h2>
 			<p class="chapo" data-reveal data-reveal-delay="100">
-				Les prix ci-dessous sont fixes : la réalisation complète de la formule, sans option. Les frais de
-				fonctionnement (hébergement, nom de domaine, e-mails) sont à votre nom et sans marge.
+				Les prix ci-dessous sont fixes : la réalisation complète de la formule, sans option ; Diamant
+				est chiffré avec vous selon vos besoins. Les frais de fonctionnement (hébergement, nom de domaine,
+				e-mails) sont à votre nom et sans marge. {fr(MENTION_TVA)}.
 			</p>
 		</div>
 
@@ -226,7 +241,7 @@ const metiers: Record<FormuleId, string> = { standard: 'dépannage informatique'
 						return (
 							<article id={`formule-${p.id}`} class:list={['palier', `f-${p.id}`, { 'is-actif': i === 0 }]} data-palier aria-labelledby={`palier-${p.id}`}>
 								<div class="palier-ecran" data-palier-ecran>
-									<CadreNavigateur file={`${p.id}-accueil`} alt={`Accueil de la démo ${p.nom}`} url={`saberweb.dev/demo-${p.id}`} sizes="(min-width: 992px) 46vw, 88vw" sombre={p.id === 'premium'} />
+									<CadreNavigateur file={`${p.id}-accueil`} alt={`Accueil de la démo ${p.nom}`} url={adresseDemo(`demo-${p.id}`)} sizes="(min-width: 992px) 46vw, 88vw" sombre={p.id === 'premium'} />
 								</div>
 								<div class="palier-texte">
 									<div class="palier-tete" data-palier-tete>
@@ -234,7 +249,7 @@ const metiers: Record<FormuleId, string> = { standard: 'dépannage informatique'
 										<h3 id={`palier-${p.id}`} class="palier-nom">Formule <span>{p.nom}</span></h3>
 										<p class="palier-accroche">{p.accroche}</p>
 										<p class="palier-prix">
-											<span class="palier-montant num">dès {p.prixBase}</span>
+											<span class="palier-montant num">{prixAffiche(p)}</span>
 											<span class="palier-frais">puis {p.frais} de frais</span>
 										</p>
 										<p class="palier-paiement">{fr(MENTION_PAIEMENT)}</p>
@@ -270,11 +285,10 @@ const metiers: Record<FormuleId, string> = { standard: 'dépannage informatique'
 					<div class="fonctions-pile">
 						{fonctions.map((f, i) => (
 							<div class:list={['fonctions-img', { 'is-actif': i === 0 }]} data-fonction-img>
-								<CadreNavigateur demo={f.capture.demo} file={f.capture.file} alt="" url={`saberweb.dev/${f.capture.url}`} sizes="(min-width: 1216px) 540px, 44vw" />
+								<CadreNavigateur demo={f.capture.demo} file={f.capture.file} alt="" url={adresseDemo(f.capture.url)} sizes="(min-width: 1216px) 540px, 44vw" />
 							</div>
 						))}
 					</div>
-					<p class="fonctions-legende"><span data-fonction-legende>{fonctions[0].titre}</span> <span class="num text-stone-400" data-fonction-num>01 / {pad(fonctions.length)}</span></p>
 				</div>
 			</div>
 
@@ -286,7 +300,7 @@ const metiers: Record<FormuleId, string> = { standard: 'dépannage informatique'
 				</p>
 				<ol class="fonctions-liste" data-fonctions-liste>
 					{fonctions.map((f, i) => (
-						<li class:list={['fonction', { 'is-actif': i === 0 }]} data-fonction data-titre={f.titre}>
+						<li class:list={['fonction', { 'is-actif': i === 0 }]} data-fonction>
 							<span class="repere num">{pad(i + 1)}</span>
 							<div>
 								<h3 class="fonction-titre">{f.titre}</h3>
@@ -723,9 +737,6 @@ const metiers: Record<FormuleId, string> = { standard: 'dépannage informatique'
 		const liste = fonctions.querySelector<HTMLElement>('[data-fonctions-liste]')!;
 		const lignes = Array.from(fonctions.querySelectorAll<HTMLElement>('[data-fonction]'));
 		const images = Array.from(fonctions.querySelectorAll<HTMLElement>('[data-fonction-img]'));
-		const legende = fonctions.querySelector<HTMLElement>('[data-fonction-legende]');
-		const numero = fonctions.querySelector<HTMLElement>('[data-fonction-num]');
-		const total = String(lignes.length).padStart(2, '0');
 
 		mm.add('(min-width: 992px)', () => {
 			let actif = 0;
@@ -734,8 +745,6 @@ const metiers: Record<FormuleId, string> = { standard: 'dépannage informatique'
 				actif = i;
 				lignes.forEach((l, j) => l.classList.toggle('is-actif', j === i));
 				images.forEach((im, j) => im.classList.toggle('is-actif', j === i));
-				if (legende) legende.textContent = lignes[i].dataset.titre ?? '';
-				if (numero) numero.textContent = `${String(i + 1).padStart(2, '0')} / ${total}`;
 			};
 			fonctions.classList.add('is-js');
 			const suivre = () => {

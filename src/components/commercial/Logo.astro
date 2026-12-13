@@ -1,0 +1,18 @@
+---
+// Logo provisoire : le nom seul en typographie (Bricolage Grotesque, styles .logo dans commercial.css),
+// le chiffre éventuel dans la couleur d'accent. Aucun pictogramme : un vrai logo viendra le remplacer.
+import { marque } from './marque';
+
+interface Props {
+	class?: string;
+}
+
+const { class: className = '' } = Astro.props;
+const parties = marque.nom.match(/^(\D*)(\d+)(.*)$/);
+---
+
+<a href="/" class:list={['logo', className]} aria-label={`${marque.nom}, accueil`}>
+	<span aria-hidden="true">
+		{parties ? <>{parties[1]}<span class="logo-chiffre">{parties[2]}</span>{parties[3]}</> : marque.nom}
+	</span>
+</a>

@@ -2,10 +2,12 @@
 import CommercialLayout from '@/layouts/commercial/CommercialLayout.astro';
 import DevisSimulateur from '@/components/commercial/DevisSimulateur';
 import devisJson from '@/data/devis.json';
-import { type DevisData, FORMULE_PAR_DEFAUT, estFormuleId, formatDate, formatEuros } from '@/lib/devis';
+import { marque, titrePage } from '@/components/commercial/marque';
+import { type DevisData, FORMULE_PAR_DEFAUT, estFormuleId, formatDate, formatTaux } from '@/lib/devis';
 
 const data = devisJson as DevisData;
 const { meta } = data;
+const { tva } = meta;
 
 // Préselection depuis l'URL : /devis?formule=diamant&options=multilingue,maintenance
 const param = Astro.url.searchParams.get('formule');
@@ -19,8 +21,8 @@ const optionsInitiales = (Astro.url.searchParams.get('options') ?? '')
 
 <CommercialLayout
 	footerCta={false}
-	title="Simuler un devis | SaberWeb.dev"
-	description="Estimez le coût de votre site : choisissez une formule, ajoutez des options et obtenez le prix de réalisation et les frais de fonctionnement mensuels."
+	title={titrePage('Simuler un devis')}
+	description="Estimez le coût de votre site : choisissez une formule, ajoutez des options et voyez notre prestation, puis à part les frais de fonctionnement et le coût de la première année."
 >
 	<div class="devis-page mx-auto max-w-6xl px-4 pb-32 pt-28 sm:px-6 lg:pb-24 lg:pt-32">
 		<header class="max-w-2xl">
@@ -28,7 +30,7 @@ const optionsInitiales = (Astro.url.searchParams.get('options') ?? '')
 			<p class="mt-3 text-stone-600 print:hidden">
 				Choisissez une formule et les options qui vous intéressent. Le montant se met à jour au fur et à mesure.
 			</p>
-			<p class="devis-print-only mt-2 text-sm text-stone-500">Estimation indicative SaberWeb.dev, tarifs relevés au {formatDate(meta.dateTarifs)}.</p>
+			<p class="devis-print-only mt-2 text-sm text-stone-500">Estimation indicative {marque.nom}, tarifs relevés au {formatDate(meta.dateTarifs)}.</p>
 		</header>
 
 		<div class="mt-10">
@@ -38,12 +40,14 @@ const optionsInitiales = (Astro.url.searchParams.get('options') ?? '')
 		<section class="mt-12 max-w-3xl rounded-3xl border border-stone-200 bg-stone-100/70 p-5 text-sm leading-relaxed text-stone-700 sm:p-6" aria-labelledby="calcul-titre">
 			<h2 id="calcul-titre" class="text-base font-bold text-stone-900">Comment ce devis est calculé</h2>
 			<ul class="mt-3 list-disc space-y-1.5 pl-5">
-				<li>Le prix de réalisation est fixe : le forfait de la formule choisie, plus le prix de chaque option cochée. Pas de facturation au temps passé.</li>
-				<li>Les frais de fonctionnement (hébergement, nom de domaine, services tiers) sont payés directement par vous sur vos propres comptes, ou refacturés à l’identique, sans marge.</li>
+				<li><strong>Notre prestation</strong> a un prix fixe : le forfait de la formule choisie, plus le prix de chaque option cochée. Pas de facturation au temps passé. C’est le même prix que sur la page d’accueil pour une formule sans option. La formule Diamant est sur devis : son prix est établi avec vous selon les options retenues.</li>
+				<li>{tva.applicable ? `Notre prestation et la maintenance sont soumises à la TVA à ${formatTaux(tva)} : le récapitulatif donne le montant hors taxes, la TVA et le total TTC.` : `Notre prestation est facturée hors taxes, sans TVA (${tva.mention}).`}</li>
+				<li>Les <strong>frais de fonctionnement</strong> (hébergement, nom de domaine, base de données, e-mails) ne sont pas notre prestation : vous les payez directement sur vos propres comptes, ou ils sont refacturés à l’identique, sans marge.</li>
+				<li>La maintenance est facultative : un montant mensuel pour notre suivi après la mise en ligne, présenté à part.</li>
+				<li>Le coût total de la première année additionne notre prestation, 12 mois de frais de fonctionnement et, si vous la cochez, 12 mois de maintenance.</li>
 				<li>Les tarifs des services tiers ont été relevés le {formatDate(meta.dateTarifs)} et peuvent évoluer.</li>
 				<li>Ce montant est une estimation indicative. Le devis définitif est établi après un premier échange sur votre projet.</li>
 			</ul>
-			<p class="mt-3 text-xs text-stone-500">{meta.mentionTva}.</p>
 		</section>
 	</div>
 </CommercialLayout>

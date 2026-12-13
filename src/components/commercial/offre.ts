@@ -7,13 +7,19 @@ import {
 	type Service,
 	type Tarif,
 	calculerDevis,
+	estSurDevis,
 	formatEuros,
 	formatFourchette,
 	libellesFrais,
+	mentionTva,
 	tarifDe,
 } from '@/lib/devis';
 
 export const devis = devisJson as DevisData;
+
+/** Espace insécable avant « : ; ? ! » (typographie française). */
+export const fr = (texte: string) => texte.replace(/ ([:;?!])/g, ' $1');
+
 export const IDS: FormuleId[] = ['standard', 'premium', 'diamant'];
 
 /** Prestations présentes dans toutes les formules (cadrage, maquette, mentions, mise en ligne) :
@@ -37,8 +43,10 @@ export interface Palier {
 	nom: string;
 	accroche: string;
 	description: string;
-	/** Prix de réalisation de la formule, sans option (formatEuros). */
-	prixBase: string;
+	/** Prix de réalisation HT de la formule, sans option (formatEuros) ; null si la formule est sur devis. */
+	prixBase: string | null;
+	/** Explication d'une formule sur devis (affichée à la place du prix). */
+	noteSurDevis?: string;
 	/** Frais de fonctionnement estimés par mois (formatFourchette). */
 	frais: string;
 	/** Délai indicatif de mise en ligne : « 2 semaines ». */
@@ -75,7 +83,8 @@ export const paliers: Palier[] = IDS.map((id, index) => {
 		nom: f.nom,
 		accroche: f.accroche,
 		description: f.description,
-		prixBase: formatEuros(totaux.mainOeuvre),
+		prixBase: estSurDevis(f) || totaux.forfait === null ? null : formatEuros(totaux.forfait),
+		noteSurDevis: f.noteSurDevis ? fr(f.noteSurDevis) : undefined,
 		frais: `${formatFourchette(totaux.fraisMensuels)} / mois`,
 		delai: f.delai,
 		maintenance: tarifMaintenance?.mensuel ? `${formatFourchette(tarifMaintenance.mensuel)} / mois` : undefined,
@@ -96,12 +105,15 @@ export function formulesIncluant(id: string): string {
 	return noms.length > 1 ? `${noms.slice(0, -1).join(', ')} et ${noms.at(-1)}` : `${noms[0] ?? ''} uniquement`;
 }
 
+/** À placer près des prix : mention de franchise de TVA, ou « Prix hors taxes, TVA à 20 % en sus ». */
+export const MENTION_TVA = mentionTva(devis.meta.tva);
+
+/** Prix d'une formule à l'affichage : « dès 700 € » (options en plus) ou « Sur devis ». */
+export const prixAffiche = (p: Palier) => (p.prixBase ? `dès ${p.prixBase}` : 'Sur devis');
+
 /** Mention du paiement en ligne (Stripe), possible plus tard sur demande, sur les fiches et résumés des formules. */
 export const MENTION_PAIEMENT =
 	'Sur demande, le paiement en ligne peut être ajouté plus tard avec Stripe : un acompte à la réservation ou le paiement complet de la prestation.';
-
-/** Espace insécable avant « : ; ? ! » (typographie française). */
-export const fr = (texte: string) => texte.replace(/ ([:;?!])/g, ' $1');
 
 export const descriptionService = (id: string) => fr(service(id)?.description ?? '');
 export const nomService = (id: string) => service(id)?.nom ?? '';

@@ -6,6 +6,7 @@ import { membres } from '@/components/commercial/equipe';
 import { contact, emailjs } from '@/components/commercial/contact';
 import { Mail, Phone, Send, Clock } from 'lucide-react';
 import devis from '@/data/devis.json';
+import { titrePage } from '@/components/commercial/marque';
 
 const sujets = ['Formule Standard', 'Formule Premium', 'Formule Diamant', 'Je ne sais pas encore', 'Autre demande'];
 
@@ -16,7 +17,7 @@ const devisPrefill = JSON.stringify({
 });
 ---
 
-<CommercialLayout footerCta={false} title="Contact | SaberWeb.dev" description="Contactez Saber et Nadir par téléphone, WhatsApp, e-mail ou via le formulaire pour parler de votre projet de site.">
+<CommercialLayout footerCta={false} title={titrePage('Contact')} description="Contactez Saber et Nadir par téléphone, WhatsApp, e-mail ou via le formulaire pour parler de votre projet de site.">
 	<section class="relative overflow-hidden bg-stone-950 text-white">
 		
 		<div class="relative mx-auto max-w-6xl px-4 pb-28 pt-32 sm:px-6 lg:pt-36">
@@ -182,6 +183,8 @@ const devisPrefill = JSON.stringify({
 </style>
 
 <script>
+	import { marque } from '@/components/commercial/marque';
+
 	const form = document.getElementById('contact-form') as HTMLFormElement | null;
 	const status = document.getElementById('cf-status');
 	const submit = document.getElementById('cf-submit') as HTMLButtonElement | null;
@@ -264,7 +267,7 @@ const devisPrefill = JSON.stringify({
 						user_id: form.dataset.key,
 						template_params: {
 							from_name: name,
-							to_name: 'SaberWeb.dev',
+							to_name: marque.nom,
 							name,
 							email,
 							reply_to: email,

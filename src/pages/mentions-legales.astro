@@ -1,11 +1,12 @@
 ---
 import LegalPage from '@/components/commercial/LegalPage.astro';
 import { contact } from '@/components/commercial/contact';
+import { marque } from '@/components/commercial/marque';
 ---
 
 <LegalPage title="Mentions légales" description="Informations sur l’éditeur et l’hébergeur du site (article 6 de la loi n° 2004-575 du 21 juin 2004 pour la confiance dans l’économie numérique)." updated="5 octobre 2026">
 	<h2>Éditeur du site</h2>
-	<p>Le site SaberWeb.dev est édité par :</p>
+	<p>Le site {marque.nom} ({marque.developpe}) est édité par :</p>
 	<ul>
 		<li><strong>Nom :</strong> <mark class="a-completer">À compléter : nom et prénom de l’éditeur, ou dénomination sociale</mark></li>
 		<li><strong>Statut :</strong> <mark class="a-completer">À compléter : statut juridique (ex. entrepreneur individuel, société et capital social)</mark></li>

@@ -2,8 +2,13 @@
   "meta": {
     "dateTarifs": "2026-10-06",
     "devise": "EUR",
-    "mentionTva": "TVA non applicable, art. 293 B du CGI",
-    "notePrix": "Prix de réalisation fixes, HT : un forfait par formule (prix des formules) et un prix par option (prix des tarifs). Tous les montants affichés sur le site en dépendent.",
+    "tva": {
+      "applicable": false,
+      "taux": 20,
+      "mention": "TVA non applicable, art. 293 B du CGI",
+      "note": "Franchise en base de TVA (micro-entreprise) : prix HT sans TVA, avec la mention. Passer applicable à true si l'entreprise devient assujettie : le site affiche alors HT, TVA et TTC pour nos prestations (forfaits, options, maintenance). Les frais de fonctionnement, payés aux fournisseurs, ne sont pas concernés."
+    },
+    "notePrix": "Prix de réalisation fixes, HT : un forfait par formule (prix des formules) et un prix par option (prix des tarifs). Une formule sans prix est sur devis (Diamant) : les prix de ses options sont alors indicatifs. Tous les montants affichés sur le site en dépendent.",
     "noteFrais": "Frais de fonctionnement : abonnements des services tiers, payés directement par le client sur ses propres comptes ou refacturés à l'euro près.",
     "tauxUsdEur": 1.1204,
     "noteChange": "Prix en dollars convertis au taux BCE du 5 octobre 2026 (1 € = 1,1204 $), hors taxes."
@@ -14,7 +19,7 @@
       "nom": "Standard",
       "accroche": "Site vitrine et réservation dans Google Agenda",
       "description": "Un site vitrine rapide, sans base de données, dont les rendez-vous arrivent directement dans l'agenda Google du professionnel.",
-      "prix": 350,
+      "prix": 700,
       "delai": "1 semaine"
     },
     {
@@ -22,7 +27,7 @@
       "nom": "Premium",
       "accroche": "Base de données, espace client et tableau de bord",
       "description": "Une plateforme avec base de données : comptes clients, espace client, tableau de bord, statistiques, messagerie et fidélité.",
-      "prix": 650,
+      "prix": 1100,
       "delai": "2 semaines"
     },
     {
@@ -30,7 +35,7 @@
       "nom": "Diamant",
       "accroche": "Plateforme sur mesure avec gestion d'équipe",
       "description": "Tout Premium, avec gestion d'équipe et des droits, modération des clients, recherche unifiée, fidélité VIP et design exclusif.",
-      "prix": 1100,
+      "noteSurDevis": "Prix établi avec vous selon les options retenues, après un premier échange sur votre projet.",
       "delai": "3 à 4 semaines"
     }
   ],
@@ -62,6 +67,10 @@
     {
       "id": "options",
       "nom": "Options"
+    },
+    {
+      "id": "maintenance",
+      "nom": "Maintenance (facultative)"
     }
   ],
   "services": [
@@ -274,15 +283,15 @@
       "formules": {
         "standard": {
           "statut": "option",
-          "prix": 60
+          "prix": 90
         },
         "premium": {
           "statut": "option",
-          "prix": 60
+          "prix": 90
         },
         "diamant": {
           "statut": "option",
-          "prix": 60
+          "prix": 90
         }
       },
       "fiabilite": "estimation"
@@ -296,15 +305,15 @@
       "formules": {
         "standard": {
           "statut": "option",
-          "prix": 60
+          "prix": 90
         },
         "premium": {
           "statut": "option",
-          "prix": 80
+          "prix": 120
         },
         "diamant": {
           "statut": "option",
-          "prix": 100
+          "prix": 150
         }
       },
       "fiabilite": "estimation"
@@ -318,15 +327,15 @@
       "formules": {
         "standard": {
           "statut": "option",
-          "prix": 90
+          "prix": 140
         },
         "premium": {
           "statut": "option",
-          "prix": 150
+          "prix": 220
         },
         "diamant": {
           "statut": "option",
-          "prix": 200
+          "prix": 300
         }
       },
       "fiabilite": "estimation"
@@ -376,7 +385,7 @@
       "formules": {
         "premium": {
           "statut": "option",
-          "prix": 90
+          "prix": 140
         },
         "diamant": {
           "statut": "inclus"
@@ -428,15 +437,15 @@
       "formules": {
         "standard": {
           "statut": "option",
-          "prix": 60
+          "prix": 90
         },
         "premium": {
           "statut": "option",
-          "prix": 40
+          "prix": 60
         },
         "diamant": {
           "statut": "option",
-          "prix": 40
+          "prix": 60
         }
       },
       "fiabilite": "estimation"
@@ -452,7 +461,7 @@
       "formules": {
         "premium": {
           "statut": "option",
-          "prix": 60,
+          "prix": 90,
           "parUnite": {
             "prix": 0.06,
             "unite": "SMS",
@@ -463,7 +472,7 @@
         },
         "diamant": {
           "statut": "option",
-          "prix": 60,
+          "prix": 90,
           "parUnite": {
             "prix": 0.06,
             "unite": "SMS",
@@ -486,11 +495,11 @@
       "formules": {
         "premium": {
           "statut": "option",
-          "prix": 40
+          "prix": 60
         },
         "diamant": {
           "statut": "option",
-          "prix": 40
+          "prix": 60
         }
       },
       "fiabilite": "estimation"
@@ -506,12 +515,12 @@
       "formules": {
         "premium": {
           "statut": "option",
-          "prix": 150,
+          "prix": 220,
           "note": "Aucun abonnement : Stripe prélève 1,5 % + 0,25 € par paiement par carte européenne."
         },
         "diamant": {
           "statut": "option",
-          "prix": 150,
+          "prix": 220,
           "note": "Aucun abonnement : Stripe prélève 1,5 % + 0,25 € par paiement par carte européenne."
         }
       },
@@ -721,12 +730,12 @@
       "id": "integration-sur-mesure",
       "nom": "Intégration sur mesure",
       "categorie": "options",
-      "description": "Connexion à un logiciel existant (caisse, CRM, ERP) ou fonction métier spécifique. Chiffrage après étude ; montant indiqué pour une intégration simple par API.",
+      "description": "Connexion à un logiciel existant (caisse, CRM, ERP) ou fonction métier spécifique. Chiffrage après étude ; montant indicatif pour une intégration simple par API.",
       "outils": [],
       "formules": {
         "diamant": {
           "statut": "option",
-          "prix": 300
+          "prix": 450
         }
       },
       "fiabilite": "estimation"
@@ -833,7 +842,7 @@
       "formules": {
         "standard": {
           "statut": "option",
-          "prix": 15,
+          "prix": 20,
           "mensuel": {
             "min": 0,
             "max": 8.16
@@ -842,7 +851,7 @@
         },
         "premium": {
           "statut": "option",
-          "prix": 15,
+          "prix": 20,
           "mensuel": {
             "min": 0,
             "max": 8.16
@@ -851,7 +860,7 @@
         },
         "diamant": {
           "statut": "option",
-          "prix": 15,
+          "prix": 20,
           "mensuel": {
             "min": 0,
             "max": 8.16
@@ -864,13 +873,12 @@
     {
       "id": "maintenance",
       "nom": "Maintenance et suivi",
-      "categorie": "options",
+      "categorie": "maintenance",
       "description": "Mises à jour, sauvegardes vérifiées, surveillance de la disponibilité et petites modifications de contenu chaque mois.",
       "outils": [],
       "formules": {
         "standard": {
           "statut": "option",
-          "prix": 0,
           "mensuel": {
             "min": 25,
             "max": 25
@@ -879,7 +887,6 @@
         },
         "premium": {
           "statut": "option",
-          "prix": 0,
           "mensuel": {
             "min": 45,
             "max": 45
@@ -888,7 +895,6 @@
         },
         "diamant": {
           "statut": "option",
-          "prix": 0,
           "mensuel": {
             "min": 75,
             "max": 75

@@ -2,6 +2,7 @@
 // Gabarit commun des pages légales de la page commerciale.
 // Les informations manquantes sont signalées par <mark class="a-completer"> : à remplir avant mise en production.
 import CommercialLayout from '@/layouts/commercial/CommercialLayout.astro';
+import { titrePage } from './marque';
 
 interface Props {
 	title: string;
@@ -20,7 +21,7 @@ const pages = [
 const current = Astro.url.pathname.replace(/\/$/, '');
 ---
 
-<CommercialLayout title={`${title} | SaberWeb.dev`} description={description}>
+<CommercialLayout title={titrePage(title)} description={description}>
 	<section class="border-b border-stone-200 bg-white">
 		<div class="mx-auto max-w-3xl px-6 pb-14 pt-28 sm:pb-20 sm:pt-32">
 			<p class="text-sm text-stone-500">Informations légales</p>

@@ -1,7 +1,8 @@
 ---
 import CommercialLayout from '@/layouts/commercial/CommercialLayout.astro';
 import FormulaGallery, { type GalleryShot } from '@/components/commercial/FormulaGallery.astro';
-import { paliers, fraisDe, descriptionService, MENTION_PAIEMENT, fr } from '@/components/commercial/offre';
+import { paliers, fraisDe, descriptionService, MENTION_PAIEMENT, MENTION_TVA, prixAffiche, fr } from '@/components/commercial/offre';
+import { titrePage } from '@/components/commercial/marque';
 import {
 	Code2,
 	Paintbrush, 
@@ -94,7 +95,7 @@ const galleryShots: GalleryShot[] = [
 ];
 ---
 
-<CommercialLayout title="Formule Diamant | SaberWeb.dev" description="La formule Diamant en détail : gestion d’équipe et des droits, modération, recherche unifiée, fidélité VIP et design dessiné pour le métier. Écrans, technologies et coûts.">
+<CommercialLayout title={titrePage('Formule Diamant')} description="La formule Diamant en détail : gestion d’équipe et des droits, modération, recherche unifiée, fidélité VIP et design dessiné pour le métier. Écrans, technologies et coûts.">
 	
 	<!-- Hero Section with Advanced Parallax and Glassmorphism -->
 	<section class="relative min-h-[85vh] flex items-center justify-center overflow-hidden bg-stone-950">
@@ -277,10 +278,12 @@ const galleryShots: GalleryShot[] = [
 					<Euro className="w-10 h-10 text-deep-teal-400 mb-6" />
 					<h3 class="text-2xl font-bold mb-4 text-stone-900">Développement initial</h3>
 					<p class="text-stone-600 mb-8 leading-relaxed">
-						Chaque projet Diamant part d'un cahier des charges écrit et validé. Le prix ci-dessous correspond aux prestations incluses, sans option ; les intégrations sur mesure s'ajoutent sur devis.
+						Chaque projet Diamant part d'un cahier des charges écrit et validé. Le prix est établi avec vous selon les options retenues et les intégrations dont vous avez besoin.
 					</p>
-					<p class="text-sm text-stone-500">Réalisation, sans option</p>
-					<div class="mt-1 text-3xl font-black text-deep-teal-300 tabular-nums">dès {p.prixBase}</div>
+					<p class="text-sm text-stone-500">Réalisation</p>
+					<div class="mt-1 text-3xl font-black text-deep-teal-300 tabular-nums">{prixAffiche(p)}</div>
+					{p.noteSurDevis && <p class="text-sm text-stone-600 mt-2">{p.noteSurDevis}</p>}
+					<p class="text-xs text-stone-500 mt-1">{fr(MENTION_TVA)}.</p>
 					<p class="text-sm text-stone-500 mt-2">Mise en ligne en {p.delai} environ. Frais de fonctionnement : {p.frais}.</p>
 					<p class="text-sm text-stone-500 mt-2">{fr(MENTION_PAIEMENT)}</p>
 				</div>

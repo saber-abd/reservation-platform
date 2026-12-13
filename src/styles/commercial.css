@@ -6,7 +6,7 @@
 @source "../pages/*.astro";
 
 /*
- * Page commerciale SaberWeb.dev (accueil, galerie, devis, contact, histoire, pages légales).
+ * Page commerciale AG2I (accueil, galerie, devis, contact, histoire, pages légales).
  * Tons d'origine du site : fond blanc / pierre (stone-50/100), encre stone-900, textes stone-500/600,
  * section sombre stone-950, accent rose ; une couleur par formule (Standard sky, Premium rose,
  * Diamant violet). Les pages galerie gardent en plus leurs teintes propres (échelles ci-dessous).
@@ -348,22 +348,11 @@
   .site-nav.is-compact .site-nav-pilule { transform: scale(0.95); }
   .site-nav.is-compact .site-nav-pilule::before { opacity: 1; }
 
-  .logo { display: inline-flex; align-items: center; gap: 0.5rem; font-family: var(--font-heading); font-size: 1.15rem; font-weight: 800; letter-spacing: -0.035em; }
-  .logo-icone {
-    display: flex;
-    height: 2.25rem;
-    width: 2.25rem;
-    align-items: center;
-    justify-content: center;
-    border-radius: 0.7rem;
-    background: var(--color-stone-900);
-    color: #fff;
-    transition: transform 0.3s var(--ease-out);
-  }
-  .logo:hover .logo-icone { transform: rotate(-6deg) scale(1.05); }
-  .sur-nuit .logo-icone { background: #fff; color: var(--color-stone-900); }
-  .logo-ext { font-weight: 500; color: var(--color-stone-400); }
-  .sur-nuit .logo-ext { color: var(--color-stone-500); }
+  /* Logo provisoire : le mot « AG2I » seul, en Bricolage Grotesque, le chiffre dans la couleur d'accent. */
+  .logo { display: inline-flex; align-items: baseline; font-family: var(--font-heading); font-size: 1.5rem; font-weight: 800; line-height: 1; letter-spacing: -0.045em; }
+  .logo-chiffre { margin-inline: 0.03em 0.05em; font-weight: 650; color: var(--color-accent); transition: transform 0.3s var(--ease-out); display: inline-block; }
+  @media (prefers-reduced-motion: no-preference) { .logo:hover .logo-chiffre { transform: translateY(-0.06em) rotate(-4deg); } }
+  .sur-nuit .logo-chiffre { color: var(--color-accent-clair); }
 
   .nav-link {
     position: relative;
@@ -495,7 +484,7 @@
   .footer-marque {
     font-family: var(--font-heading);
     font-weight: 800;
-    font-size: clamp(3.2rem, 15.6vw, 15.5rem);
+    font-size: clamp(7rem, 30vw, 26rem);
     line-height: 0.78;
     letter-spacing: -0.06em;
     color: rgb(255 255 255 / 0.05);
@@ -770,7 +759,6 @@
     .fonctions-pile { position: relative; aspect-ratio: 16 / 10.6; }
     .fonctions-img { position: absolute; inset: 0; opacity: 0; transform: translateY(18px) scale(0.98); transition: opacity 0.5s ease, transform 0.8s var(--ease-out); }
     .fonctions-img.is-actif { opacity: 1; transform: none; }
-    .fonctions-legende { display: flex; justify-content: space-between; gap: 1rem; margin-top: 1.25rem; font-size: 0.9rem; font-weight: 600; color: var(--color-stone-600); }
     .fonction-capture { display: none; }
     .fonctions.is-js .fonction:not(.is-actif) { opacity: 0.55; background: transparent; border-color: transparent; }
     .fonctions.is-js .fonction:hover, .fonctions.is-js .fonction:focus-within { opacity: 1; }
